@@ -93,6 +93,21 @@ impl State {
                 self.narrow_nav.on_back();
             }
             Message::PhoneBack => {
+                // the settings sheet (over everything) goes back like its own buttons: a page to
+                // the page list, the list closes the sheet
+                if self.settings.open {
+                    // the deepest level first, as the sheet's own Back button: an Add Account step
+                    // or an account's details, then a page, then the sheet itself
+                    let page = self.settings.page(&self.store);
+                    let back = crate::settings_view::settings_back_message(&page).unwrap_or(
+                        if self.settings.stacked_tab_open {
+                            Message::SettingsStackedBack
+                        } else {
+                            Message::CloseSettings
+                        },
+                    );
+                    return self.update(back);
+                }
                 // the composer closes like its own back button (saving an edited draft); a message
                 // goes back to the list; at the list the system leaves the app
                 if self.compose.open {
