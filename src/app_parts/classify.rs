@@ -64,6 +64,12 @@ pub(crate) fn classify_event_with_search(
         iced::Event::Window(iced::window::Event::Resized(size)) => {
             Some(Message::WindowResized(*size))
         }
+        iced::Event::Keyboard(iced::keyboard::Event::KeyPressed { key, modifiers, .. })
+            if enzui_iced_widgets::phone::is_phone()
+                && enzui_iced_widgets::phone::is_back_key(key, *modifiers) =>
+        {
+            Some(Message::PhoneBack)
+        }
         iced::Event::Keyboard(kb_event @ iced::keyboard::Event::KeyPressed { .. }) => {
             // Preserve capture and repeat flags so typing cannot trigger bare-key mail commands.
             Some(Message::KeyPressed {

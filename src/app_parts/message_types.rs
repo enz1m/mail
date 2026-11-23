@@ -90,6 +90,8 @@ pub(crate) enum Message {
         range: bool,
     },
     NarrowBack,
+    /// Phone: the system back gesture (a message → the list)
+    PhoneBack,
     SidebarState(enzui_iced_widgets::nav_split::NavSplitState),
     AlwaysAllowSender(String),
     AllowImagesOnce(String),
@@ -514,6 +516,7 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::CenterDeadline => "CenterDeadline",
             Self::SelectConversation { .. } => "SelectConversation",
             Self::NarrowBack => "NarrowBack",
+            Self::PhoneBack => "PhoneBack",
             Self::SidebarState(..) => "SidebarState",
             Self::AlwaysAllowSender(..) => "AlwaysAllowSender",
             Self::AllowImagesOnce(..) => "AllowImagesOnce",

@@ -1040,6 +1040,7 @@ impl State {
             | Message::SelectSidebar(..)
             | Message::SelectConversation { .. }
             | Message::NarrowBack
+            | Message::PhoneBack
             | Message::SidebarState(..)
             | Message::AlwaysAllowSender(..)
             | Message::AllowImagesOnce(..)

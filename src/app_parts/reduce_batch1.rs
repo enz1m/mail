@@ -92,6 +92,12 @@ impl State {
             Message::NarrowBack => {
                 self.narrow_nav.on_back();
             }
+            Message::PhoneBack => {
+                // a message goes back to the list; at the list the system leaves the app
+                if self.narrow_nav.pane() == crate::model::layout::NarrowPane::Detail && !self.compose.open {
+                    self.narrow_nav.on_back();
+                }
+            }
             Message::SidebarState(next) => {
                 self.nav = next;
             }
