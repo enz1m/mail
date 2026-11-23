@@ -93,8 +93,14 @@ impl State {
                 self.narrow_nav.on_back();
             }
             Message::PhoneBack => {
-                // a message goes back to the list; at the list the system leaves the app
-                if self.narrow_nav.pane() == crate::model::layout::NarrowPane::Detail && !self.compose.open {
+                // the composer closes like its own back button (saving an edited draft); a message
+                // goes back to the list; at the list the system leaves the app
+                if self.compose.open {
+                    let save = self.compose.can_save_draft()
+                        && (self.compose.is_user_edited() || self.compose.editing_draft_id.is_some());
+                    return self.update(if save { Message::SaveDraft } else { Message::CloseCompose });
+                }
+                if self.narrow_nav.pane() == crate::model::layout::NarrowPane::Detail {
                     self.narrow_nav.on_back();
                 }
             }
