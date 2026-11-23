@@ -93,6 +93,12 @@ impl State {
                 self.narrow_nav.on_back();
             }
             Message::PhoneBack => {
+                // the in-app file chooser (Attach…) closes first, as its Cancel
+                if self.attach_chooser.fallback_is_open() {
+                    return self.update(Message::AttachFallback(
+                        enzui_iced_widgets::file_chooser::FallbackEvent::Cancel,
+                    ));
+                }
                 // the settings sheet (over everything) goes back like its own buttons: a page to
                 // the page list, the list closes the sheet
                 if self.settings.open {
