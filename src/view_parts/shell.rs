@@ -138,18 +138,19 @@ fn mail_shell(s: &State) -> Element<'_, Msg> {
     // Phone: Inbox, Unread, Flagged, Sent, Drafts in a bottom bar under the list
     use crate::model::sidebar_layout::SmartMailboxKind;
     use crate::model::{FavoriteKind, SidebarSelection};
-    use enzui_iced_widgets::phone::{NavItem, enz_bottom_nav};
+    use enzui_iced_widgets::phone::{NavItem, enz_nav_pages};
     let item = |icon: &'static str, label: &str, sel: SidebarSelection| {
         NavItem::new(icon, crate::l10n::tr(label), s.selection == sel, Msg::SelectSidebar(sel))
     };
-    let nav = enz_bottom_nav(vec![
+    let items = vec![
         item("inbox", "Inbox", SidebarSelection::Favorite(FavoriteKind::Inbox)),
         item("mail-open", "Unread", SidebarSelection::SmartMailbox(SmartMailboxKind::Unread)),
         item("flag", "Flagged", SidebarSelection::Favorite(FavoriteKind::Flagged)),
         item("send", "Sent", SidebarSelection::Favorite(FavoriteKind::Sent)),
         item("file-pen", "Drafts", SidebarSelection::Favorite(FavoriteKind::Drafts)),
-    ]);
-    iced::widget::column![iced::widget::container(shell.into_element()).height(Length::Fill), nav].into()
+    ];
+    // the mailboxes swipe sideways too
+    enz_nav_pages(shell.into_element(), items)
 }
 
 fn mail_titlebar(s: &State, main: bool) -> Element<'_, Msg> {
