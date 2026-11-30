@@ -629,10 +629,11 @@ fn provider_addresses_route_to_a_sign_in_this_build_can_do() {
         });
     assert_eq!(add.draft.auth, AuthMethod::OAuth2);
     assert_eq!(add.route(), SignInRoute::Browser(OAuthProvider::Microsoft));
-    // A browser account switched to a password under Advanced gets a field.
+    // Microsoft 365 remains a browser sign-in even when Advanced sends a
+    // legacy authentication value.
     assert!(!add.configure_step_asks_password());
     add.draft.auth = AuthMethod::Plain;
-    assert!(add.configure_step_asks_password());
+    assert!(!add.configure_step_asks_password());
     TEST_CLIENT.with(|slot| *slot.borrow_mut() = None);
 }
 
