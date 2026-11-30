@@ -2,7 +2,7 @@
   "app-id": "io.github.enzui.Mail",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
-  "runtime-version": "26.08",
+  "runtime-version": "25.08",
   "sdk": "org.freedesktop.Sdk",
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
@@ -38,8 +38,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/mail/releases/download/v0.1.4/mail-cargo-vendor-0.1.4.tar.xz",
-          "sha256": "7a97b4de2858540b6e3d8689b29d7ed6625a57b83a3fe04bd083e06c64a0245b",
+          "url": "https://github.com/enz1m/mail/releases/download/v0.1.5/mail-cargo-vendor-0.1.5.tar.xz",
+          "sha256": "0c52a53629928c5af2d0c11a96eecb8450d3871c4f7255ab375ec5bd48897440",
           "strip-components": 1
         },
         {
