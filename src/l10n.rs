@@ -27,8 +27,17 @@ fn catalog() -> enzui_iced_core::localization::Catalog {
     let mut catalog = CatalogBuilder::new();
     for (locale, source) in [
         ("en-US", include_str!("../assets/locales/en-US.ftl")),
-        ("de", include_str!("../assets/locales/de.ftl")),
+        ("en-GB", include_str!("../assets/locales/en-GB.ftl")),
         ("ar", include_str!("../assets/locales/ar.ftl")),
+        ("de", include_str!("../assets/locales/de.ftl")),
+        ("es", include_str!("../assets/locales/es.ftl")),
+        ("fr", include_str!("../assets/locales/fr.ftl")),
+        ("hu", include_str!("../assets/locales/hu.ftl")),
+        ("it", include_str!("../assets/locales/it.ftl")),
+        ("nl", include_str!("../assets/locales/nl.ftl")),
+        ("pl", include_str!("../assets/locales/pl.ftl")),
+        ("pt-BR", include_str!("../assets/locales/pt-BR.ftl")),
+        ("sv", include_str!("../assets/locales/sv.ftl")),
     ] {
         catalog
             .add_resource(locale, source)
