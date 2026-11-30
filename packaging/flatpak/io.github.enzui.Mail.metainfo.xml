@@ -35,6 +35,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.7" date="2026-11-30">
+      <description><p>Sign in to Gmail, Outlook.com and Microsoft 365 through the browser when the build has a registered client, explain Gmail app passwords otherwise, and sign an expired account in again from Edit Account.</p></description>
+    </release>
     <release version="0.1.6" date="2026-11-30">
       <description><p>Improved drag-and-drop cancellation.</p></description>
     </release>

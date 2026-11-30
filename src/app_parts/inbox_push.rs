@@ -75,9 +75,13 @@ impl State {
         before: &HashSet<String>,
         had_cached: bool,
     ) {
-        if self.inbox_watch_stopped.get(account_id)
-            == Some(&backend::curl_backend::MailFailureKind::Authentication)
-        {
+        if matches!(
+            self.inbox_watch_stopped.get(account_id),
+            Some(
+                backend::curl_backend::MailFailureKind::Authentication
+                    | backend::curl_backend::MailFailureKind::SignInExpired
+            )
+        ) {
             self.inbox_watch_stopped.remove(account_id);
         }
         if !self.startup.preferences.publishable() {

@@ -731,3 +731,27 @@ mail-notification-paused = Automatische Benachrichtigungen bleiben aus, bis gesp
 
 mail-show-quoted-text = Zitierten Text anzeigen
 mail-hide-quoted-text = Zitierten Text ausblenden
+
+mail-app-password = App-Passwort
+
+mail-app-password-placeholder = 16-stelliges App-Passwort
+
+mail-password-placeholder = Kontopasswort oder App-Passwort
+
+mail-gmail-app-password-title = Gmail benötigt ein App-Passwort
+
+mail-gmail-app-password-body = Ihr Google-Passwort funktioniert in Mail nicht. Aktivieren Sie die Bestätigung in zwei Schritten für Ihr Google-Konto, erstellen Sie dann ein App-Passwort und geben Sie es hier ein.
+
+mail-create-app-password = App-Passwort erstellen
+
+mail-microsoft-sign-in-unavailable = Microsoft-Anmeldung nicht verfügbar
+
+mail-microsoft-sign-in-unavailable-body = Outlook.com-, Hotmail- und Microsoft 365-Konten erlauben nur die Anmeldung bei Microsoft im Browser. Dieser Build von Mail hat keine Microsoft-Anmeldung, daher können diese Konten nicht hinzugefügt werden.
+
+mail-password-storage-notice = Im Systemschlüsselbund gespeichert, nie im lokalen Zustand von Mail.
+
+mail-provider-sign-in-next = Im nächsten Schritt meldet { $value } Sie im Browser an. Mail erhält Ihr Passwort niemals.
+
+mail-oauth-wrong-account = Sie haben sich als { $signed_in } angemeldet, dieses Konto ist aber { $expected }. Melden Sie sich als { $expected } an oder gehen Sie zurück und ändern Sie die Adresse.
+
+mail-transport-error-18 = Ihre Anmeldung für dieses Konto ist abgelaufen oder wurde widerrufen. Öffnen Sie in den Einstellungen „Konten“, wählen Sie „Konto bearbeiten“ und melden Sie sich erneut an.

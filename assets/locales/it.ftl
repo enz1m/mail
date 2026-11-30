@@ -623,3 +623,27 @@ mail-notifications-save-failed = Impossibile salvare le impostazioni delle notif
 mail-notification-paused = Le notifiche automatiche sono in pausa finché non sarà possibile caricare le preferenze salvate.
 mail-show-quoted-text = Mostra testo citato
 mail-hide-quoted-text = Nascondi testo citato
+
+mail-app-password = Password per le app
+
+mail-app-password-placeholder = Password per le app di 16 caratteri
+
+mail-password-placeholder = Password dell'account o per le app
+
+mail-gmail-app-password-title = Gmail richiede una password per le app
+
+mail-gmail-app-password-body = La tua password di Google non funziona in Mail. Attiva la verifica in due passaggi per il tuo account Google, poi crea una password per le app e inseriscila qui.
+
+mail-create-app-password = Crea una password per le app
+
+mail-microsoft-sign-in-unavailable = Accesso Microsoft non disponibile
+
+mail-microsoft-sign-in-unavailable-body = Gli account Outlook.com, Hotmail e Microsoft 365 consentono solo l'accesso con Microsoft nel browser. Questa build di Mail non include l'accesso Microsoft, quindi questi account non possono essere aggiunti.
+
+mail-password-storage-notice = Salvata nel portachiavi di sistema; mai nello stato locale di Mail.
+
+mail-provider-sign-in-next = Al passaggio successivo, { $value } ti fa accedere nel browser. Mail non vede mai la tua password.
+
+mail-oauth-wrong-account = Hai effettuato l'accesso come { $signed_in }, ma questo account è { $expected }. Accedi con { $expected } oppure torna indietro e cambia l'indirizzo.
+
+mail-transport-error-18 = L'accesso a questo account è scaduto o è stato revocato. In Impostazioni apri Account, scegli Modifica account e accedi di nuovo.

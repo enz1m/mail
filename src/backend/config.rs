@@ -1,5 +1,8 @@
 //! Validated account configuration excludes credentials; Secret Service owns passwords and grants.
 //! Persisted protocol variants remain readable even when the production transport refuses them.
+
+use super::curl_backend::oauth::OAuthProvider;
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Hash)]
 pub(crate) enum MailProtocol {
     #[default]
@@ -257,8 +260,8 @@ pub(crate) struct ProviderPreset {
     pub(crate) imap_encryption: Encryption,
     pub(crate) smtp_server: &'static str,
     pub(crate) smtp_encryption: Encryption,
-    // Recommended auth method: OAuth 2.0 for Gmail, Outlook and Fastmail, plain
-    // password otherwise.
+    // Recommended auth method: OAuth 2.0 for Gmail and Outlook, a password
+    // otherwise. `preferred_auth` adjusts it to the build's OAuth clients.
     pub(crate) auth: AuthMethod,
 }
 
@@ -323,6 +326,26 @@ pub(crate) const PROVIDER_PRESETS: &[ProviderPreset] = &[
         auth: AuthMethod::OAuth2,
     },
     ProviderPreset {
+        display_name: "Outlook",
+        domain: "live.com",
+        protocol: MailProtocol::Imap,
+        imap_server: "outlook.office365.com",
+        imap_encryption: Encryption::Tls,
+        smtp_server: "smtp.office365.com",
+        smtp_encryption: Encryption::StartTls,
+        auth: AuthMethod::OAuth2,
+    },
+    ProviderPreset {
+        display_name: "Outlook",
+        domain: "msn.com",
+        protocol: MailProtocol::Imap,
+        imap_server: "outlook.office365.com",
+        imap_encryption: Encryption::Tls,
+        smtp_server: "smtp.office365.com",
+        smtp_encryption: Encryption::StartTls,
+        auth: AuthMethod::OAuth2,
+    },
+    ProviderPreset {
         display_name: "Yahoo",
         domain: "yahoo.com",
         protocol: MailProtocol::Imap,
@@ -340,9 +363,49 @@ pub(crate) const PROVIDER_PRESETS: &[ProviderPreset] = &[
         imap_encryption: Encryption::Tls,
         smtp_server: "smtp.fastmail.com",
         smtp_encryption: Encryption::Tls,
-        auth: AuthMethod::OAuth2,
+        auth: AuthMethod::Plain,
     },
 ];
+
+// How an account on an incoming server signs in, given the method chosen for
+// it and the OAuth clients this build has.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum SignInRoute {
+    // The account password, or whatever the server accepts as one.
+    Password,
+    // The provider's browser sign-in.
+    Browser(OAuthProvider),
+    // Gmail without the browser sign-in: an app password, which needs
+    // 2-Step Verification.
+    AppPassword,
+    // Microsoft without a registered client: Outlook.com and Microsoft 365
+    // refuse passwords over IMAP, so there is no way in.
+    Unsupported,
+}
+
+pub(crate) fn sign_in_route(imap_server: &str, auth: AuthMethod) -> SignInRoute {
+    match OAuthProvider::for_server(imap_server) {
+        Some(provider) if provider.has_client() && auth == AuthMethod::OAuth2 => {
+            SignInRoute::Browser(provider)
+        }
+        Some(OAuthProvider::Google) => SignInRoute::AppPassword,
+        Some(OAuthProvider::Microsoft) if !OAuthProvider::Microsoft.has_client() => {
+            SignInRoute::Unsupported
+        }
+        Some(OAuthProvider::Microsoft) | None => SignInRoute::Password,
+    }
+}
+
+// The method a new account on `imap_server` starts with: the browser sign-in
+// where the provider requires or offers it and the build can do it, an app
+// password for Gmail otherwise.
+pub(crate) fn preferred_auth(imap_server: &str, suggested: AuthMethod) -> AuthMethod {
+    match OAuthProvider::for_server(imap_server) {
+        Some(OAuthProvider::Google) if !OAuthProvider::Google.has_client() => AuthMethod::Plain,
+        Some(_) => AuthMethod::OAuth2,
+        None => suggested,
+    }
+}
 
 pub(crate) fn preset_for_domain(domain: &str) -> Option<&'static ProviderPreset> {
     let target = domain.trim().to_ascii_lowercase();
@@ -409,7 +472,7 @@ impl AccountConfigDraft {
         d.smtp_port = preset.smtp_port().to_string();
         d.smtp_username = email.as_string();
         d.smtp_encryption = preset.smtp_encryption;
-        d.auth = preset.auth;
+        d.auth = preferred_auth(preset.imap_server, preset.auth);
         d
     }
 
@@ -423,7 +486,7 @@ impl AccountConfigDraft {
         self.smtp_port = found.smtp_port.to_string();
         self.smtp_username.clone_from(&found.smtp_username);
         self.smtp_encryption = found.smtp_encryption;
-        self.auth = found.auth;
+        self.auth = preferred_auth(&found.imap_server, found.auth);
     }
 
     pub(crate) fn from_email(email: &ParsedEmail) -> Self {

@@ -16,5 +16,5 @@ pub(crate) mod unsubscribe;
 )]
 pub(crate) use config::{
     AccountConfig, AuthMethod, Encryption, ImapConfig, IncomingConfig, MailProtocol, ParsedEmail,
-    ProviderPreset, SmtpConfig,
+    ProviderPreset, SignInRoute, SmtpConfig, sign_in_route,
 };

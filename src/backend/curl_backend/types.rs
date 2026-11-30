@@ -11,6 +11,9 @@ use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum MailFailureKind {
     Authentication,
+    // An OAuth account's stored grant was revoked, expired or is unreadable;
+    // only a new browser sign-in recovers it.
+    SignInExpired,
     // The bounded transport pool refused this generation because every
     // worker and queue slot was already occupied. Distinct from
     // [`MailFailureKind::Worker`] so the reducer can present a
@@ -60,6 +63,9 @@ impl MailFailure {
     pub(crate) fn user_message(&self) -> &'static str {
         match self.kind {
             MailFailureKind::Authentication => "The mail server rejected the account credentials.",
+            MailFailureKind::SignInExpired => {
+                "Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit Account and sign in again."
+            }
             MailFailureKind::Busy => "Another mail operation is running. Try again in a moment.",
             MailFailureKind::Cancelled => "The mail operation was cancelled.",
             MailFailureKind::Configuration => "The mail server settings are not supported.",

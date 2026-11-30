@@ -623,3 +623,27 @@ mail-notifications-save-failed = Impossible d’enregistrer les paramètres de n
 mail-notification-paused = Les notifications automatiques sont en pause jusqu’au chargement des préférences enregistrées.
 mail-show-quoted-text = Afficher le texte cité
 mail-hide-quoted-text = Masquer le texte cité
+
+mail-app-password = Mot de passe d'application
+
+mail-app-password-placeholder = Mot de passe d'application de 16 caractères
+
+mail-password-placeholder = Mot de passe du compte ou d'application
+
+mail-gmail-app-password-title = Gmail exige un mot de passe d'application
+
+mail-gmail-app-password-body = Votre mot de passe Google ne fonctionne pas dans Mail. Activez la validation en deux étapes pour votre compte Google, puis créez un mot de passe d'application et saisissez-le ici.
+
+mail-create-app-password = Créer un mot de passe d'application
+
+mail-microsoft-sign-in-unavailable = Connexion Microsoft indisponible
+
+mail-microsoft-sign-in-unavailable-body = Les comptes Outlook.com, Hotmail et Microsoft 365 n'acceptent que la connexion Microsoft dans le navigateur. Cette version de Mail ne propose pas la connexion Microsoft ; ces comptes ne peuvent donc pas être ajoutés.
+
+mail-password-storage-notice = Enregistré dans le trousseau du système ; jamais dans l'état local de Mail.
+
+mail-provider-sign-in-next = À l'étape suivante, { $value } vous connecte dans votre navigateur. Mail ne voit jamais votre mot de passe.
+
+mail-oauth-wrong-account = Vous êtes connecté en tant que { $signed_in }, mais ce compte est { $expected }. Connectez-vous avec { $expected }, ou revenez en arrière pour changer l'adresse.
+
+mail-transport-error-18 = Votre connexion à ce compte a expiré ou a été révoquée. Dans les Réglages, ouvrez Comptes, choisissez Modifier le compte et reconnectez-vous.

@@ -322,6 +322,8 @@ pub(crate) enum Message {
     AddAccountPasswordEdited(String),
     ToggleAddAccountPasswordRevealed,
     AddAccountOAuthSignIn,
+    EditAccountOAuthSignIn,
+    OpenProviderHelp(model::settings::ProviderHelp),
     AddAccountOAuthCancel,
     // The sign-in worker finished (generation, its result).
     AddAccountOAuthFinished(u64, OAuthHandoff),
@@ -669,6 +671,8 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::AddAccountPasswordEdited(..) => "AddAccountPasswordEdited",
             Self::ToggleAddAccountPasswordRevealed => "ToggleAddAccountPasswordRevealed",
             Self::AddAccountOAuthSignIn => "AddAccountOAuthSignIn",
+            Self::EditAccountOAuthSignIn => "EditAccountOAuthSignIn",
+            Self::OpenProviderHelp(..) => "OpenProviderHelp",
             Self::AddAccountOAuthCancel => "AddAccountOAuthCancel",
             Self::AddAccountOAuthFinished(..) => "AddAccountOAuthFinished",
             Self::SetAddAccountIncomingEncryption(..) => "SetAddAccountIncomingEncryption",

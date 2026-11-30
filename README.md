@@ -63,8 +63,8 @@ the desktop. Select attachment files with the file picker or drop them into a dr
 
 Read receipts are not implemented. HTML/CSS support is bounded by the pinned
 Blitz renderer, and page-link accessibility activation remains incomplete.
-Accounts need compatible IMAP and SMTP servers. OAuth requires a configured
-provider client. Mail blocks remote images by default and asks before opening
+Accounts need compatible IMAP and SMTP servers. Browser sign-in for Gmail and
+Microsoft needs a registered provider client; see [docs/oauth.md](docs/oauth.md). Mail blocks remote images by default and asks before opening
 external links.
 
 Shared enzUI theme settings apply live. Translations are under `assets/locales`;

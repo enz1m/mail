@@ -952,6 +952,8 @@ impl State {
             | Message::AddAccountPasswordEdited(..)
             | Message::ToggleAddAccountPasswordRevealed
             | Message::AddAccountOAuthSignIn
+            | Message::EditAccountOAuthSignIn
+            | Message::OpenProviderHelp(..)
             | Message::AddAccountOAuthCancel
             | Message::AddAccountOAuthFinished(..)
             | Message::SetAddAccountIncomingEncryption(..)

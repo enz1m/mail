@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7 — 2026-11-30
+
+- Sign in to Gmail, Outlook.com, Hotmail and Microsoft 365 through the browser (OAuth 2.0 with PKCE) when the build has a registered client. See [docs/oauth.md](docs/oauth.md).
+- Without a Google client, Gmail asks for an app password and links to the page that creates one. Without a Microsoft client, Outlook.com and Microsoft 365 addresses explain why they cannot be added.
+- Refresh a refused access token once before failing, and sign an expired or revoked account in again from Edit Account.
+
 ## 0.1.5 — 2026-11-30
 
 - Translate the app into the supported desktop languages.

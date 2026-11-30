@@ -58,8 +58,48 @@ pub(crate) struct Provider {
     pub(crate) requests: Recorded,
 }
 
+// An unsigned ID token naming `email`, as the token endpoint returns it.
+pub(crate) fn id_token(email: &str) -> String {
+    let encode = |bytes: &[u8]| {
+        const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        let mut out = String::new();
+        for chunk in bytes.chunks(3) {
+            let n = chunk
+                .iter()
+                .enumerate()
+                .fold(0u32, |n, (i, &b)| n | (u32::from(b) << (16 - 8 * i)));
+            for i in 0..=chunk.len() {
+                out.push(char::from(ALPHABET[(n >> (18 - 6 * i)) as usize & 63]));
+            }
+        }
+        out
+    };
+    format!(
+        "{}.{}.c2lnbmF0dXJl",
+        encode(br#"{"alg":"RS256","typ":"JWT"}"#),
+        encode(
+            format!(
+                r#"{{"iss":"https://accounts.google.com","email":"{email}","email_verified":true}}"#
+            )
+            .as_bytes()
+        )
+    )
+}
+
 impl Provider {
     pub(crate) fn start(expected_code: &'static str) -> Self {
+        Self::start_as(expected_code, None)
+    }
+
+    // A provider whose code exchange also returns an ID token for `email`.
+    pub(crate) fn start_as(expected_code: &'static str, email: Option<&str>) -> Self {
+        let exchange = match email {
+            Some(email) => format!(
+                r#"{{"access_token":"AT1","expires_in":3600,"refresh_token":"RT1","token_type":"Bearer","id_token":"{}"}}"#,
+                id_token(email)
+            ),
+            None => r#"{"access_token":"AT1","expires_in":3600,"refresh_token":"RT1","token_type":"Bearer"}"#.to_owned(),
+        };
         let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind provider");
         let port = listener.local_addr().expect("address").port();
         let requests = Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -95,9 +135,12 @@ impl Provider {
                         if get(&params, "code") == Some(expected_code)
                             && get(&params, "code_verifier").is_some_and(|v| v.len() == 43) =>
                     {
-                        r#"{"access_token":"AT1","expires_in":3600,"refresh_token":"RT1","token_type":"Bearer"}"#
+                        exchange.as_str()
                     }
-                    Some("refresh_token") if get(&params, "refresh_token") == Some("RT1") => {
+                    Some("refresh_token")
+                        if get(&params, "refresh_token")
+                            .is_some_and(|token| token.starts_with("RT1")) =>
+                    {
                         r#"{"access_token":"AT2","expires_in":3600,"token_type":"Bearer"}"#
                     }
                     _ => r#"{"error":"invalid_grant","error_description":"Bad Request"}"#,
@@ -132,12 +175,23 @@ impl Provider {
 
 pub(crate) fn browser_returns(authorization_url: &str, code: &str) {
     let query = form(authorization_url.split_once('?').expect("query").1);
-    let redirect = get(&query, "redirect_uri")
-        .expect("redirect_uri")
-        .to_owned();
     let state = get(&query, "state").expect("state").to_owned();
     assert_eq!(get(&query, "access_type"), Some("offline"));
-    assert_eq!(get(&query, "scope"), Some("https://mail.google.com/"));
+    assert_eq!(
+        get(&query, "scope"),
+        Some("https://mail.google.com/ openid email")
+    );
+    let reply = browser_redirects(authorization_url, &format!("code={code}&state={state}"));
+    assert!(reply.starts_with("HTTP/1.1 200"), "{reply}");
+}
+
+// The browser following the provider's redirect back to the loopback
+// listener with `query`; returns the listener's reply.
+pub(crate) fn browser_redirects(authorization_url: &str, query: &str) -> String {
+    let params = form(authorization_url.split_once('?').expect("query").1);
+    let redirect = get(&params, "redirect_uri")
+        .expect("redirect_uri")
+        .to_owned();
     let address = redirect
         .trim_start_matches("http://")
         .split('/')
@@ -150,10 +204,10 @@ pub(crate) fn browser_returns(authorization_url: &str, code: &str) {
     let mut stream = TcpStream::connect(&address).expect("connect loopback");
     write!(
         stream,
-        "GET {path}?code={code}&state={state} HTTP/1.1\r\nHost: {address}\r\n\r\n"
+        "GET {path}?{query} HTTP/1.1\r\nHost: {address}\r\n\r\n"
     )
     .expect("request");
     let mut reply = String::new();
     stream.read_to_string(&mut reply).ok();
-    assert!(reply.starts_with("HTTP/1.1 200"), "{reply}");
+    reply
 }

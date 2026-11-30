@@ -152,7 +152,19 @@ impl State {
         candidate
             .credential_owner
             .clone_from(&old_config.credential_owner);
-        let password_changed = !self.settings.edit_account.password.is_empty();
+        // A new browser sign-in replaces an OAuth account's grant, but only
+        // the one made for this account, address and server.
+        let binding = model::settings::OAuthBinding::of_edit(&self.settings.edit_account);
+        let new_grant = if candidate.auth == backend::AuthMethod::OAuth2 {
+            self.oauth_grant
+                .as_ref()
+                .filter(|(signed_in_for, _)| *signed_in_for == binding)
+                .map(|(_, grant)| Secret::new(grant.expose_secret().to_vec()))
+        } else {
+            None
+        };
+        let password_changed =
+            !self.settings.edit_account.password.is_empty() || new_grant.is_some();
         let config_changed = &candidate != old_config;
         if !config_changed && !password_changed {
             self.settings.edit_account.reset();
@@ -164,9 +176,11 @@ impl State {
         }
         // An OAuth account's credential is its stored grant; a typed
         // password would replace it with something XOAUTH2 cannot use.
-        if password_changed && candidate.auth == backend::AuthMethod::OAuth2 {
+        if !self.settings.edit_account.password.is_empty()
+            && candidate.auth == backend::AuthMethod::OAuth2
+        {
             self.settings.edit_account.error = Some(
-                "This account signs in through the browser. Remove it and add it again to sign in anew."
+                "This account signs in through the browser. Choose Sign in again instead of typing a password."
                     .to_owned(),
             );
             return Task::none();
@@ -202,7 +216,10 @@ impl State {
             }
         };
         let new_key = Self::credential_key(&candidate);
-        let candidate_secret = if password_changed {
+        let candidate_secret = if let Some(grant) = new_grant {
+            self.oauth_grant = None;
+            Some(grant)
+        } else if password_changed {
             Some(Secret::new(
                 std::mem::take(&mut self.settings.edit_account.password).into_bytes(),
             ))

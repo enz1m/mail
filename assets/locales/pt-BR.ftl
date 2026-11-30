@@ -623,3 +623,27 @@ mail-notifications-save-failed = Não foi possível salvar as configurações de
 mail-notification-paused = As notificações automáticas ficam pausadas até que seja possível carregar as preferências salvas.
 mail-show-quoted-text = Mostrar texto citado
 mail-hide-quoted-text = Ocultar texto citado
+
+mail-app-password = Senha de app
+
+mail-app-password-placeholder = Senha de app de 16 caracteres
+
+mail-password-placeholder = Senha da conta ou senha de app
+
+mail-gmail-app-password-title = O Gmail exige uma senha de app
+
+mail-gmail-app-password-body = Sua senha do Google não funciona no Mail. Ative a verificação em duas etapas na sua Conta do Google, crie uma senha de app e digite-a aqui.
+
+mail-create-app-password = Criar uma senha de app
+
+mail-microsoft-sign-in-unavailable = O login da Microsoft não está disponível
+
+mail-microsoft-sign-in-unavailable-body = Contas do Outlook.com, Hotmail e Microsoft 365 só permitem entrar com a Microsoft no navegador. Esta versão do Mail não tem login da Microsoft, então essas contas não podem ser adicionadas.
+
+mail-password-storage-notice = Guardada no chaveiro do sistema; nunca no estado local do Mail.
+
+mail-provider-sign-in-next = Na próxima etapa, { $value } faz seu login no navegador. O Mail nunca vê sua senha.
+
+mail-oauth-wrong-account = Você entrou como { $signed_in }, mas esta conta é { $expected }. Entre com { $expected } ou volte e altere o endereço.
+
+mail-transport-error-18 = Seu login nesta conta expirou ou foi revogado. Em Configurações, abra Contas, escolha Editar conta e entre novamente.

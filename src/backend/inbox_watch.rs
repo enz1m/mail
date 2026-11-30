@@ -200,6 +200,7 @@ fn worth_retrying(kind: MailFailureKind) -> bool {
     !matches!(
         kind,
         MailFailureKind::Authentication
+            | MailFailureKind::SignInExpired
             | MailFailureKind::Unavailable
             | MailFailureKind::Configuration
             | MailFailureKind::Cancelled

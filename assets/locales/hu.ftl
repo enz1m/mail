@@ -623,3 +623,27 @@ mail-notifications-save-failed = Az értesítési beállítások nem menthetők
 mail-notification-paused = Az automatikus értesítések szünetelnek, amíg a mentett beállítások nem tölthetők be.
 mail-show-quoted-text = Idézett szöveg megjelenítése
 mail-hide-quoted-text = Idézett szöveg elrejtése
+
+mail-app-password = Alkalmazásjelszó
+
+mail-app-password-placeholder = 16 karakteres alkalmazásjelszó
+
+mail-password-placeholder = Fiókjelszó vagy alkalmazásjelszó
+
+mail-gmail-app-password-title = A Gmailhez alkalmazásjelszó kell
+
+mail-gmail-app-password-body = A Google-jelszava nem működik a Mailben. Kapcsolja be a kétlépcsős azonosítást a Google-fiókjában, majd hozzon létre egy alkalmazásjelszót, és írja be ide.
+
+mail-create-app-password = Alkalmazásjelszó létrehozása
+
+mail-microsoft-sign-in-unavailable = A Microsoft-bejelentkezés nem érhető el
+
+mail-microsoft-sign-in-unavailable-body = Az Outlook.com-, Hotmail- és Microsoft 365-fiókok csak a böngészőben, a Microsofttal engedik a bejelentkezést. A Mail ezen változatában nincs Microsoft-bejelentkezés, ezért ezek a fiókok nem adhatók hozzá.
+
+mail-password-storage-notice = A rendszer kulcstartójában tárolva; soha nem a Mail helyi állapotában.
+
+mail-provider-sign-in-next = A következő lépésben a(z) { $value } a böngészőben jelentkezteti be. A Mail sosem látja a jelszavát.
+
+mail-oauth-wrong-account = Ön { $signed_in } néven jelentkezett be, de ez a fiók { $expected }. Jelentkezzen be { $expected } néven, vagy lépjen vissza, és módosítsa a címet.
+
+mail-transport-error-18 = A fiókba való bejelentkezése lejárt vagy visszavonták. A Beállításokban nyissa meg a Fiókokat, válassza a Fiók szerkesztését, és jelentkezzen be újra.

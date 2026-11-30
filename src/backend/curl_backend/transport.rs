@@ -44,6 +44,40 @@ pub(super) fn perform_imap_on(
     command: Option<&str>,
     limit: usize,
 ) -> MailResult<Vec<u8>> {
+    retry_with_fresh_token(config, secret, || {
+        perform_imap_once(easy, config, secret, cancel, url, command, limit)
+    })
+}
+
+// An access token can be revoked or expire early on the server's side while
+// it still looks current here. One refused OAuth login drops the cached
+// token and tries again with a refreshed one.
+fn retry_with_fresh_token<T>(
+    config: &AccountConfig,
+    secret: &Secret,
+    mut attempt: impl FnMut() -> MailResult<T>,
+) -> MailResult<T> {
+    match attempt() {
+        Err(failure)
+            if failure.kind == MailFailureKind::Authentication
+                && config.auth == AuthMethod::OAuth2 =>
+        {
+            super::oauth::expire_access_token(secret);
+            attempt()
+        }
+        other => other,
+    }
+}
+
+fn perform_imap_once(
+    easy: &mut Easy,
+    config: &AccountConfig,
+    secret: &Secret,
+    cancel: &AtomicBool,
+    url: &str,
+    command: Option<&str>,
+    limit: usize,
+) -> MailResult<Vec<u8>> {
     let credential = Credential::for_account(config, secret)?;
     configure_common(easy, url, &config.incoming.username, &credential)?;
     if let Some(command) = command {
@@ -207,9 +241,19 @@ pub(super) fn submit_message(
     transport
         .set_recipients(recipients)
         .map_err(|error| mail_transport_failure(error.source))?;
-    transport
+    let sent = transport
         .perform()
-        .map_err(|error| smtp_transport_failure(error, &cancel, &smtp_wire))
+        .map_err(|error| smtp_transport_failure(error, &cancel, &smtp_wire));
+    // The message is already consumed, so the send is not retried here; the
+    // next attempt refreshes the token.
+    if sent
+        .as_ref()
+        .is_err_and(|failure| failure.kind == MailFailureKind::Authentication)
+        && request.config.auth == AuthMethod::OAuth2
+    {
+        super::oauth::expire_access_token(&request.secret);
+    }
+    sent
 }
 
 // How a connection signs in: the account password, or an OAuth
@@ -224,7 +268,7 @@ impl<'a> Credential<'a> {
         if config.auth == AuthMethod::OAuth2 {
             if !super::oauth::is_grant(secret) {
                 return Err(MailFailure::new(
-                    MailFailureKind::Authentication,
+                    MailFailureKind::SignInExpired,
                     "the account has no OAuth sign-in; sign in again",
                 ));
             }
@@ -466,12 +510,15 @@ impl<'a> ImapSession<'a> {
         cancel: &'a AtomicBool,
         url: &str,
     ) -> MailResult<Self> {
-        let credential = Credential::for_account(config, secret)?;
-        let mut easy = Easy::new();
-        configure_common(&mut easy, url, &config.incoming.username, &credential)?;
-        easy.connect_only(true).map_err(curl_failure)?;
-        easy.perform()
-            .map_err(|error| transfer_failure(error, cancel))?;
+        let easy = retry_with_fresh_token(config, secret, || {
+            let credential = Credential::for_account(config, secret)?;
+            let mut easy = Easy::new();
+            configure_common(&mut easy, url, &config.incoming.username, &credential)?;
+            easy.connect_only(true).map_err(curl_failure)?;
+            easy.perform()
+                .map_err(|error| transfer_failure(error, cancel))?;
+            Ok(easy)
+        })?;
         Ok(Self {
             easy,
             cancel,

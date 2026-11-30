@@ -7,8 +7,8 @@
 //! no secret bytes.
 
 use crate::backend::config::{
-    AccountConfig, AccountConfigDraft, DraftError, ParsedEmail, ProviderPreset, parse_email,
-    preset_for_domain,
+    AccountConfig, AccountConfigDraft, DraftError, ParsedEmail, ProviderPreset, SignInRoute,
+    parse_email, preferred_auth, preset_for_domain, sign_in_route,
 };
 
 use super::types::{Account, MailboxKind, MailboxStore};
@@ -113,20 +113,52 @@ pub(crate) enum DraftField {
     SmtpUsername,
 }
 
-// What a sign-in was obtained for: the address and incoming server of the
-// draft when it started. A grant is committed only for the same pair, so a
-// grant from one address can never be stored as another's credential.
+// What a sign-in was obtained for: the account being edited, if any, and the
+// address and incoming server of the draft when it started. A grant is
+// committed only for the same triple, so a grant from one address can never
+// be stored as another's credential.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct OAuthBinding {
+    account: Option<String>,
     email: String,
     server: String,
 }
 
 impl OAuthBinding {
     pub(crate) fn of(add: &AddAccountState) -> Self {
+        Self::for_draft(None, &add.draft)
+    }
+
+    pub(crate) fn of_edit(edit: &EditAccountState) -> Self {
+        Self::for_draft(edit.account_id.clone(), &edit.draft)
+    }
+
+    fn for_draft(account: Option<String>, draft: &AccountConfigDraft) -> Self {
         Self {
-            email: add.draft.email.trim().to_ascii_lowercase(),
-            server: add.draft.imap_server.trim().to_ascii_lowercase(),
+            account,
+            email: draft.email.trim().to_ascii_lowercase(),
+            server: draft.imap_server.trim().to_ascii_lowercase(),
+        }
+    }
+
+    // The account an edit sign-in belongs to; `None` for a new account.
+    pub(crate) fn edited_account(&self) -> Option<&str> {
+        self.account.as_deref()
+    }
+}
+
+pub(crate) const MICROSOFT_UNSUPPORTED: &str = "Outlook.com, Hotmail and Microsoft 365 accounts only allow signing in with Microsoft in your browser. This build of Mail has no Microsoft sign-in, so these accounts cannot be added.";
+
+// A provider page Mail links to from the account setup.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum ProviderHelp {
+    GoogleAppPasswords,
+}
+
+impl ProviderHelp {
+    pub(crate) fn url(self) -> &'static str {
+        match self {
+            Self::GoogleAppPasswords => "https://myaccount.google.com/apppasswords",
         }
     }
 }
@@ -235,8 +267,43 @@ impl AddAccountState {
             .map(|p| format!("Detected {}", p.display_name))
     }
 
+    // How the typed address will sign in, when its provider is known before
+    // Continue.
+    pub(crate) fn email_step_route(&self) -> Option<SignInRoute> {
+        self.detected_preset().map(|preset| {
+            sign_in_route(
+                preset.imap_server,
+                preferred_auth(preset.imap_server, preset.auth),
+            )
+        })
+    }
+
+    // The first step asks for a password unless the provider signs in
+    // through the browser or cannot be added at all.
+    pub(crate) fn email_step_asks_password(&self) -> bool {
+        !matches!(
+            self.email_step_route(),
+            Some(SignInRoute::Browser(_) | SignInRoute::Unsupported)
+        )
+    }
+
+    // How the configured draft signs in.
+    pub(crate) fn route(&self) -> SignInRoute {
+        sign_in_route(&self.draft.imap_server, self.draft.auth)
+    }
+
+    // The second step asks for the password when the draft needs one that
+    // the first step did not ask for: a browser account switched to a
+    // password under Advanced.
+    pub(crate) fn configure_step_asks_password(&self) -> bool {
+        matches!(
+            self.route(),
+            SignInRoute::Password | SignInRoute::AppPassword
+        ) && !self.email_step_asks_password()
+    }
+
     pub(crate) fn can_continue(&self) -> bool {
-        self.parsed().is_some()
+        self.parsed().is_some() && self.email_step_route() != Some(SignInRoute::Unsupported)
     }
 
     pub(crate) fn continue_to_configure(&mut self) -> bool {
@@ -527,6 +594,9 @@ pub(crate) struct EditAccountState {
     pub(crate) password: String,
     pub(crate) password_revealed: bool,
     pub(crate) error: Option<String>,
+    // A new browser sign-in for an OAuth account; the grant is held by the
+    // app state until Save Changes.
+    pub(crate) oauth: OAuthSignInStatus,
 }
 
 impl std::fmt::Debug for EditAccountState {
@@ -547,7 +617,22 @@ impl EditAccountState {
             password: String::new(),
             password_revealed: false,
             error: None,
+            oauth: OAuthSignInStatus::NotStarted,
         };
+    }
+
+    // The provider to sign in with again, for an OAuth account on a server
+    // Mail knows.
+    pub(crate) fn oauth_provider(
+        &self,
+    ) -> Option<crate::backend::curl_backend::oauth::OAuthProvider> {
+        (self.draft.auth == crate::backend::AuthMethod::OAuth2)
+            .then(|| {
+                crate::backend::curl_backend::oauth::OAuthProvider::for_server(
+                    &self.draft.imap_server,
+                )
+            })
+            .flatten()
     }
 
     pub(crate) fn reset(&mut self) {

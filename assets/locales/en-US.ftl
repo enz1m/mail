@@ -731,3 +731,27 @@ mail-notification-paused = Automatic notifications are paused until saved prefer
 
 mail-show-quoted-text = Show quoted text
 mail-hide-quoted-text = Hide quoted text
+
+mail-app-password = App password
+
+mail-app-password-placeholder = 16-character app password
+
+mail-password-placeholder = Account password or app password
+
+mail-gmail-app-password-title = Gmail needs an app password
+
+mail-gmail-app-password-body = Your Google password does not work in Mail. Turn on 2-Step Verification for your Google account, then create an app password and enter it here.
+
+mail-create-app-password = Create an app password
+
+mail-microsoft-sign-in-unavailable = Microsoft sign-in is not available
+
+mail-microsoft-sign-in-unavailable-body = Outlook.com, Hotmail and Microsoft 365 accounts only allow signing in with Microsoft in your browser. This build of Mail has no Microsoft sign-in, so these accounts cannot be added.
+
+mail-password-storage-notice = Stored in the system keyring; never written into Mail's local state.
+
+mail-provider-sign-in-next = On the next step, { $value } signs you in in your browser. Mail never sees your password.
+
+mail-oauth-wrong-account = You signed in as { $signed_in }, but this account is { $expected }. Sign in with { $expected }, or go back and change the address.
+
+mail-transport-error-18 = Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit Account and sign in again.

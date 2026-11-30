@@ -623,3 +623,27 @@ mail-notifications-save-failed = Det gick inte att spara aviseringsinställninga
 mail-notification-paused = Automatiska aviseringar är pausade tills sparade inställningar kan läsas in.
 mail-show-quoted-text = Visa citerad text
 mail-hide-quoted-text = Dölj citerad text
+
+mail-app-password = Applösenord
+
+mail-app-password-placeholder = Applösenord på 16 tecken
+
+mail-password-placeholder = Kontolösenord eller applösenord
+
+mail-gmail-app-password-title = Gmail kräver ett applösenord
+
+mail-gmail-app-password-body = Ditt Google-lösenord fungerar inte i Mail. Aktivera tvåstegsverifiering för ditt Google-konto, skapa sedan ett applösenord och ange det här.
+
+mail-create-app-password = Skapa ett applösenord
+
+mail-microsoft-sign-in-unavailable = Inloggning med Microsoft är inte tillgänglig
+
+mail-microsoft-sign-in-unavailable-body = Outlook.com-, Hotmail- och Microsoft 365-konton tillåter bara inloggning med Microsoft i webbläsaren. Den här versionen av Mail saknar Microsoft-inloggning, så de här kontona kan inte läggas till.
+
+mail-password-storage-notice = Sparas i systemets nyckelring; aldrig i Mails lokala tillstånd.
+
+mail-provider-sign-in-next = I nästa steg loggar { $value } in dig i webbläsaren. Mail ser aldrig ditt lösenord.
+
+mail-oauth-wrong-account = Du loggade in som { $signed_in }, men det här kontot är { $expected }. Logga in som { $expected } eller gå tillbaka och ändra adressen.
+
+mail-transport-error-18 = Din inloggning för det här kontot har gått ut eller återkallats. Öppna Konton i Inställningar, välj Redigera konto och logga in igen.

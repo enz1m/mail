@@ -1,5 +1,6 @@
 use super::*;
-use crate::model::settings::OAuthSignInStatus;
+use crate::backend::SignInRoute;
+use crate::model::settings::{MICROSOFT_UNSUPPORTED, OAuthSignInStatus, ProviderHelp};
 use iced::widget::column;
 
 pub(crate) fn accounts_pane(s: &State) -> Element<'_, Msg> {
@@ -356,17 +357,28 @@ fn edit_account_form<'a>(s: &'a State, acct: &'a crate::model::types::Account) -
     ]
     .spacing(sp.sm());
 
-    let password = enz_secure_field(
-        &edit.password,
-        Msg::EditAccountPasswordEdited,
-        edit.password_revealed,
-        Msg::ToggleEditAccountPasswordRevealed,
-    )
-    .label(crate::l10n::tr("New password"))
-    .placeholder(crate::l10n::tr("Leave blank to keep the current password"))
-    .enabled(fields_enabled)
-    .id_prefix("mail-edit-account-password")
-    .into_element();
+    // An OAuth account has no password to change; a new browser sign-in
+    // replaces its grant, for instance after the provider revoked it.
+    let (password, sign_in): (Element<Msg>, Element<Msg>) = match edit.oauth_provider() {
+        Some(provider) if provider.has_client() => (
+            Space::new().height(Length::Shrink).into(),
+            oauth_sign_in_row(s, provider, &edit.oauth, Msg::EditAccountOAuthSignIn),
+        ),
+        _ => (
+            enz_secure_field(
+                &edit.password,
+                Msg::EditAccountPasswordEdited,
+                edit.password_revealed,
+                Msg::ToggleEditAccountPasswordRevealed,
+            )
+            .label(crate::l10n::tr("New password"))
+            .placeholder(crate::l10n::tr("Leave blank to keep the current password"))
+            .enabled(fields_enabled)
+            .id_prefix("mail-edit-account-password")
+            .into_element(),
+            Space::new().height(Length::Shrink).into(),
+        ),
+    };
 
     let status_view: Element<Msg> = match status {
         Some((title, body, retryable)) => {
@@ -434,6 +446,7 @@ fn edit_account_form<'a>(s: &'a State, acct: &'a crate::model::types::Account) -
         enz_preferences_group(column![incoming, outgoing, password].spacing(sp.md()))
             .spacing_scale(*sp)
             .into_element(),
+        sign_in,
         status_view,
         actions,
     ]
@@ -506,38 +519,7 @@ pub(crate) fn add_account_email_step(s: &State) -> Element<'_, Msg> {
                 .input_purpose(iced::advanced::input_method::Purpose::Email)
                 .into_element(),
                 detected,
-                // AccountConfig excludes this value; the reducer moves it to
-                // Secret Service before publishing the account row.
-                enz_secure_field(
-                    &add.password,
-                    Msg::AddAccountPasswordEdited,
-                    add.password_revealed,
-                    Msg::ToggleAddAccountPasswordRevealed,
-                )
-                .label(crate::l10n::tr("Password"))
-                .placeholder(
-                    if add
-                        .detected_preset()
-                        .is_some_and(|p| p.auth == crate::backend::AuthMethod::OAuth2)
-                    {
-                        "Leave empty to sign in through your browser"
-                    } else {
-                        "Account password or app password"
-                    },
-                )
-                .id_prefix("mail-add-account-password")
-                .into_element(),
-                // The sub-caption sits against the field so it is announced with the field's
-                // name.
-                Element::from(
-                    enz_text(if s.is_fixture_mode() {
-                        PASSWORD_FIXTURE_NOTICE
-                    } else {
-                        PASSWORD_STORAGE_NOTICE
-                    })
-                    .size(TextSize::Caption)
-                    .color(t::text_tertiary_on(enz, enz.palette.surface_elevated)),
-                ),
+                email_step_sign_in(s),
             ]
             .spacing(sp.sm())
         )
@@ -550,6 +532,99 @@ pub(crate) fn add_account_email_step(s: &State) -> Element<'_, Msg> {
     ]
     .spacing(sp.md())
     .into()
+}
+
+// What the first step shows below the address: the password field, with
+// app-password help for Gmail, or what happens next for a browser sign-in.
+fn email_step_sign_in(s: &State) -> Element<'_, Msg> {
+    let enz = s.theme_ref();
+    let sp = &enz.spacing;
+    let add = &s.settings.add_account;
+    match add.email_step_route() {
+        Some(SignInRoute::Browser(provider)) => enz_text(crate::l10n::message(
+            "mail-provider-sign-in-next",
+            &[("value", provider.label().to_owned())],
+        ))
+        .size(TextSize::Footnote)
+        .color(t::text_secondary(enz))
+        .into(),
+        Some(SignInRoute::Unsupported) => microsoft_unsupported_banner(),
+        route => {
+            let app_password = route == Some(SignInRoute::AppPassword);
+            let mut items = column![].spacing(sp.sm());
+            if app_password {
+                items = items.push(app_password_banner());
+            }
+            items
+                .push(add_account_password_field(s, app_password))
+                .into()
+        }
+    }
+}
+
+// The add-account password and the note on where it is kept.
+fn add_account_password_field(s: &State, app_password: bool) -> Element<'_, Msg> {
+    let enz = s.theme_ref();
+    let add = &s.settings.add_account;
+    // AccountConfig excludes this value; the reducer moves it to Secret
+    // Service before publishing the account row.
+    let field = enz_secure_field(
+        &add.password,
+        Msg::AddAccountPasswordEdited,
+        add.password_revealed,
+        Msg::ToggleAddAccountPasswordRevealed,
+    )
+    .label(crate::l10n::tr(if app_password {
+        "App password"
+    } else {
+        "Password"
+    }))
+    .placeholder(crate::l10n::tr(if app_password {
+        "16-character app password"
+    } else {
+        "Account password or app password"
+    }))
+    .id_prefix("mail-add-account-password")
+    .into_element();
+    column![
+        field,
+        // The sub-caption sits against the field so it is announced with
+        // the field's name.
+        Element::from(
+            enz_text(crate::l10n::tr(if s.is_fixture_mode() {
+                PASSWORD_FIXTURE_NOTICE
+            } else {
+                PASSWORD_STORAGE_NOTICE
+            }))
+            .size(TextSize::Caption)
+            .color(t::text_tertiary_on(enz, enz.palette.surface_elevated)),
+        ),
+    ]
+    .spacing(enz.spacing.sm())
+    .into()
+}
+
+fn app_password_banner<'a>() -> Element<'a, Msg> {
+    enz_banner(crate::l10n::tr("Gmail needs an app password"))
+        .body(crate::l10n::tr(
+            "Your Google password does not work in Mail. Turn on 2-Step Verification for your Google account, then create an app password and enter it here.",
+        ))
+        .tone(BannerTone::Info)
+        .icon("key")
+        .action_text(crate::l10n::tr("Create an app password"))
+        .on_action(Msg::OpenProviderHelp(ProviderHelp::GoogleAppPasswords))
+        .dismissible(false)
+        .id_prefix("mail-app-password-help")
+        .into_element()
+}
+
+fn microsoft_unsupported_banner<'a>() -> Element<'a, Msg> {
+    enz_banner(crate::l10n::tr("Microsoft sign-in is not available"))
+        .body(crate::l10n::tr(MICROSOFT_UNSUPPORTED))
+        .tone(BannerTone::Warning)
+        .dismissible(false)
+        .id_prefix("mail-microsoft-unsupported")
+        .into_element()
 }
 
 pub(crate) fn heading<'a>(text: &'a str, enz: &enzui_iced_theme::EnzTheme) -> Element<'a, Msg> {
@@ -751,7 +826,7 @@ pub(crate) fn add_account_configure_step(s: &State) -> Element<'_, Msg> {
 
     let connection_banner =
         add_account_transport_banner(s, "mail-add-account-connection-configure");
-    let sign_in = oauth_sign_in_row(s);
+    let sign_in = configure_step_sign_in(s);
 
     column![
         heading("Configure Server", enz),
@@ -789,16 +864,12 @@ pub(crate) fn add_account_configure_step(s: &State) -> Element<'_, Msg> {
     .into()
 }
 
-// The browser sign-in for an OAuth account, in place of a password.
-// Nothing renders for a password account.
-fn oauth_sign_in_row(s: &State) -> Element<'_, Msg> {
+// How the configured account signs in: the browser sign-in, app-password
+// help for Gmail, or the password field when the first step had none.
+fn configure_step_sign_in(s: &State) -> Element<'_, Msg> {
     let enz = s.theme_ref();
-    let sp = &enz.spacing;
     let add = &s.settings.add_account;
-    if add.draft.auth != crate::backend::AuthMethod::OAuth2 {
-        return Space::new().height(Length::Shrink).into();
-    }
-    let Some(provider) = add.oauth_provider() else {
+    if add.draft.auth == crate::backend::AuthMethod::OAuth2 && add.oauth_provider().is_none() {
         return enz_badge(&crate::l10n::tr(
             "Mail has no browser sign-in for this server. Choose Password under Advanced.",
         ))
@@ -806,9 +877,37 @@ fn oauth_sign_in_row(s: &State) -> Element<'_, Msg> {
         .size(BadgeSize::Sm)
         .icon("alert-triangle")
         .into_element();
-    };
+    }
+    let route = add.route();
+    let password = add.configure_step_asks_password();
+    match route {
+        SignInRoute::Browser(provider) => {
+            oauth_sign_in_row(s, provider, &add.oauth, Msg::AddAccountOAuthSignIn)
+        }
+        SignInRoute::Unsupported => microsoft_unsupported_banner(),
+        SignInRoute::AppPassword => {
+            let mut items = column![app_password_banner()].spacing(enz.spacing.sm());
+            if password {
+                items = items.push(add_account_password_field(s, true));
+            }
+            items.into()
+        }
+        SignInRoute::Password if password => add_account_password_field(s, false),
+        SignInRoute::Password => Space::new().height(Length::Shrink).into(),
+    }
+}
+
+// The browser sign-in for an OAuth account, in place of a password.
+fn oauth_sign_in_row<'a>(
+    s: &'a State,
+    provider: crate::backend::curl_backend::oauth::OAuthProvider,
+    oauth: &'a OAuthSignInStatus,
+    sign_in: Msg,
+) -> Element<'a, Msg> {
+    let enz = s.theme_ref();
+    let sp = &enz.spacing;
     let label = provider.label();
-    let (status, control): (Element<Msg>, Element<Msg>) = match &add.oauth {
+    let (status, control): (Element<Msg>, Element<Msg>) = match oauth {
         OAuthSignInStatus::NotStarted => (
             enz_text(crate::l10n::message(
                 "mail-provider-sign-in-info",
@@ -819,7 +918,7 @@ fn oauth_sign_in_row(s: &State) -> Element<'_, Msg> {
             .into(),
             enz_button(
                 crate::l10n::message("mail-sign-in-with", &[("value", label.to_owned())]),
-                Msg::AddAccountOAuthSignIn,
+                sign_in.clone(),
             )
             .kind(ButtonKind::Primary)
             .into(),
@@ -848,7 +947,7 @@ fn oauth_sign_in_row(s: &State) -> Element<'_, Msg> {
             .size(BadgeSize::Sm)
             .icon("check")
             .into_element(),
-            enz_button(crate::l10n::tr("Sign in again"), Msg::AddAccountOAuthSignIn)
+            enz_button(crate::l10n::tr("Sign in again"), sign_in.clone())
                 .kind(ButtonKind::Ghost)
                 .into(),
         ),
@@ -858,12 +957,12 @@ fn oauth_sign_in_row(s: &State) -> Element<'_, Msg> {
                 .size(BadgeSize::Sm)
                 .icon("alert-triangle")
                 .into_element(),
-            enz_button(crate::l10n::tr("Try again"), Msg::AddAccountOAuthSignIn)
+            enz_button(crate::l10n::tr("Try again"), sign_in)
                 .kind(ButtonKind::Secondary)
                 .into(),
         ),
     };
-    let announced = match &add.oauth {
+    let announced = match oauth {
         OAuthSignInStatus::NotStarted => None,
         OAuthSignInStatus::Waiting { provider } => Some(crate::l10n::message(
             "mail-waiting-provider-announcement",

@@ -4,30 +4,52 @@ use super::classify::{
 use super::*;
 
 impl State {
-    // Starts the browser sign-in for the account being added. The wait and token
-    // exchange run on a blocking worker until the browser returns, the person
-    // cancels, or five minutes pass.
-    pub(crate) fn start_oauth_sign_in(&mut self) -> Task<Message> {
+    // Starts the browser sign-in for the account being added, or for the
+    // account being edited when `edit` is set. The wait and token exchange run
+    // on a blocking worker until the browser returns, the person cancels, or
+    // five minutes pass.
+    pub(crate) fn start_oauth_sign_in(&mut self, edit: bool) -> Task<Message> {
         use backend::curl_backend::oauth;
         self.end_oauth_sign_in();
-        let add = &mut self.settings.add_account;
-        let Some(provider) = add.oauth_provider() else {
-            add.oauth = OAuthSignInStatus::Failed(
+        let (provider, address, binding) = if edit {
+            let form = &self.settings.edit_account;
+            (
+                form.oauth_provider(),
+                form.draft.email.trim().to_owned(),
+                model::settings::OAuthBinding::of_edit(form),
+            )
+        } else {
+            let form = &self.settings.add_account;
+            (
+                form.oauth_provider(),
+                form.draft.email.trim().to_owned(),
+                model::settings::OAuthBinding::of(form),
+            )
+        };
+        let status = |state: &mut Self| {
+            if edit {
+                &mut state.settings.edit_account.oauth
+            } else {
+                &mut state.settings.add_account.oauth
+            }
+        };
+        let Some(provider) = provider else {
+            *status(self) = OAuthSignInStatus::Failed(
                 "Mail has no browser sign-in for this server; use a password.".into(),
             );
             return Task::none();
         };
         let start = match oauth::OAuthClient::configured(provider)
-            .and_then(|client| oauth::begin_sign_in(client, add.draft.email.trim()))
+            .and_then(|client| oauth::begin_sign_in(client, &address))
         {
             Ok(start) => start,
             Err(message) => {
-                add.oauth = OAuthSignInStatus::Failed(message);
+                *status(self) = OAuthSignInStatus::Failed(message);
                 return Task::none();
             }
         };
         if let Err(outcome) = self.link_opener.start(&start.authorization_url) {
-            self.settings.add_account.oauth = OAuthSignInStatus::Failed(
+            *status(self) = OAuthSignInStatus::Failed(
                 link_launcher::failure_text(&outcome)
                     .unwrap_or_else(|| "The browser could not be opened.".into()),
             );
@@ -37,9 +59,8 @@ impl State {
             return Task::none();
         };
         self.oauth_generation = generation;
-        let binding = model::settings::OAuthBinding::of(&self.settings.add_account);
         self.oauth_sign_in = Some((generation, start.cancel, binding));
-        self.settings.add_account.oauth = OAuthSignInStatus::Waiting {
+        *status(self) = OAuthSignInStatus::Waiting {
             provider: provider.label(),
         };
         let sign_in = start.sign_in;
@@ -49,6 +70,48 @@ impl State {
                 Message::AddAccountOAuthFinished(generation, OAuthHandoff::new(settlement))
             },
         )
+    }
+
+    // Records how a browser sign-in ended, on the form it was started from.
+    pub(crate) fn finish_oauth_sign_in(
+        &mut self,
+        generation: u64,
+        handoff: &OAuthHandoff,
+    ) -> Task<Message> {
+        if self
+            .oauth_sign_in
+            .as_ref()
+            .is_none_or(|(live, _, _)| *live != generation)
+        {
+            // A superseded sign-in; its grant (if any) is dropped.
+            return Task::none();
+        }
+        let Some((_, _, binding)) = self.oauth_sign_in.take() else {
+            return Task::none();
+        };
+        let edit = binding.edited_account().is_some();
+        let provider = if edit {
+            self.settings.edit_account.oauth_provider()
+        } else {
+            self.settings.add_account.oauth_provider()
+        }
+        .map_or("the provider", |p| p.label());
+        let status = match handoff.take() {
+            Some(Ok(grant)) => {
+                self.oauth_grant = Some((binding, grant));
+                OAuthSignInStatus::SignedIn { provider }
+            }
+            Some(Err(backend::curl_backend::oauth::SignInError::Cancelled)) | None => {
+                OAuthSignInStatus::NotStarted
+            }
+            Some(Err(error)) => OAuthSignInStatus::Failed(error.user_message()),
+        };
+        if edit {
+            self.settings.edit_account.oauth = status;
+        } else {
+            self.settings.add_account.oauth = status;
+        }
+        Task::none()
     }
 
     // Look up the typed address's servers off the UI thread. Without a
@@ -78,6 +141,32 @@ impl State {
         }
         self.oauth_grant = None;
         self.settings.add_account.oauth = OAuthSignInStatus::NotStarted;
+        self.settings.edit_account.oauth = OAuthSignInStatus::NotStarted;
+    }
+
+    // Ends a sign-in, or drops a grant, that belongs to the account edit.
+    pub(crate) fn end_edit_oauth_sign_in(&mut self) {
+        let for_edit = self
+            .oauth_sign_in
+            .as_ref()
+            .map(|(_, _, binding)| binding)
+            .or(self.oauth_grant.as_ref().map(|(binding, _)| binding))
+            .is_some_and(|binding| binding.edited_account().is_some());
+        if for_edit {
+            self.end_oauth_sign_in();
+        }
+    }
+
+    // Opens a provider's help page for app passwords. The address is Mail's
+    // own, so it needs no confirmation.
+    pub(crate) fn open_provider_help(
+        &mut self,
+        help: model::settings::ProviderHelp,
+    ) -> Task<Message> {
+        match self.link_opener.start(help.url()) {
+            Ok(()) => Task::none(),
+            Err(outcome) => Task::done(Message::OpenUrlFinished(outcome)),
+        }
     }
 
     pub(crate) fn remove_payloads_task(

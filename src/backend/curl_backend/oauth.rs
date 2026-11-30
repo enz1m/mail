@@ -21,6 +21,7 @@ const GRANT_HEADER: &str = "enzui-mail-oauth/1";
 pub(crate) const SIGN_IN_WAIT: Duration = Duration::from_secs(300);
 
 const EXPIRY_MARGIN: Duration = Duration::from_secs(60);
+const MICROSOFT_CALLBACK_PORT: u16 = 49_731;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub(crate) enum OAuthProvider {
@@ -75,9 +76,25 @@ impl OAuthProvider {
         }
     }
 
+    // `openid email` returns an ID token naming the account that signed in.
     fn scopes(self) -> &'static [&'static str] {
         match self {
-            Self::Google => &["https://mail.google.com/"],
+            Self::Google => &["https://mail.google.com/", "openid", "email"],
+            Self::Microsoft => &[
+                "https://outlook.office.com/IMAP.AccessAsUser.All",
+                "https://outlook.office.com/SMTP.Send",
+                "offline_access",
+                "openid",
+                "email",
+            ],
+        }
+    }
+
+    // Microsoft's v2.0 token endpoint expects the resource scopes again on a
+    // refresh; Google reuses the original grant's.
+    fn refresh_scopes(self) -> &'static [&'static str] {
+        match self {
+            Self::Google => &[],
             Self::Microsoft => &[
                 "https://outlook.office.com/IMAP.AccessAsUser.All",
                 "https://outlook.office.com/SMTP.Send",
@@ -108,14 +125,32 @@ impl OAuthProvider {
                 "ENZUI_MAIL_MICROSOFT_CLIENT_SECRET",
             ),
         };
+        // A run-time value overrides the built-in one, so a client can be
+        // tried without rebuilding.
         let read = |build: Option<&str>, var: &str| {
-            build
-                .map(str::to_owned)
-                .or_else(|| std::env::var(var).ok())
-                .map(|value| value.trim().to_owned())
-                .filter(|value| !value.is_empty())
+            let usable = |value: String| {
+                let value = value.trim().to_owned();
+                (!value.is_empty()).then_some(value)
+            };
+            std::env::var(var)
+                .ok()
+                .and_then(usable)
+                .or_else(|| build.map(str::to_owned).and_then(usable))
         };
         (read(build_id, id_var), read(build_secret, secret_var))
+    }
+
+    // Whether this build can offer the browser sign-in at all. Without a
+    // registered client the provider's button would only fail.
+    pub(crate) fn has_client(self) -> bool {
+        #[cfg(test)]
+        {
+            TEST_CLIENT.with(|slot| slot.borrow().is_some())
+        }
+        #[cfg(not(test))]
+        {
+            self.configured_client().0.is_some()
+        }
     }
 }
 
@@ -210,7 +245,7 @@ impl Grant {
     fn decode(secret: &Secret) -> MailResult<Self> {
         let invalid = || {
             MailFailure::new(
-                MailFailureKind::Authentication,
+                MailFailureKind::SignInExpired,
                 "the stored OAuth grant is unreadable; sign in again",
             )
         };
@@ -238,14 +273,21 @@ impl Grant {
         let refresh = refresh
             .filter(|token| !token.is_empty())
             .ok_or_else(invalid)?;
+        let provider = provider
+            .as_deref()
+            .and_then(OAuthProvider::from_token)
+            .ok_or_else(invalid)?;
+        let token_endpoint = endpoint.ok_or_else(invalid)?;
+        if token_endpoint != provider.token_endpoint()
+            && !(cfg!(test) && token_endpoint.starts_with("http://127.0.0.1:"))
+        {
+            return Err(invalid());
+        }
         Ok(Self {
-            provider: provider
-                .as_deref()
-                .and_then(OAuthProvider::from_token)
-                .ok_or_else(invalid)?,
+            provider,
             client_id: client_id.filter(|id| !id.is_empty()).ok_or_else(invalid)?,
             client_secret: client_secret.map(SecretText::new),
-            token_endpoint: endpoint.ok_or_else(invalid)?,
+            token_endpoint,
             refresh_token: SecretText::new(refresh),
         })
     }
@@ -275,6 +317,8 @@ pub(crate) struct OAuthSignIn {
     redirect: LoopbackRedirect,
     pending: PendingAuthorization,
     client: OAuthClient,
+    // The address the account is being added for.
+    address: String,
 }
 
 impl std::fmt::Debug for OAuthSignIn {
@@ -296,7 +340,11 @@ pub(crate) fn begin_sign_in(
     client: OAuthClient,
     login_hint: &str,
 ) -> Result<OAuthSignInStart, String> {
-    let redirect = LoopbackRedirect::bind("/oauth2/callback")
+    let port = match client.provider {
+        OAuthProvider::Google => 0,
+        OAuthProvider::Microsoft => MICROSOFT_CALLBACK_PORT,
+    };
+    let redirect = LoopbackRedirect::bind_port("/oauth2/callback", port)
         .map_err(|error| format!("Could not start the sign-in listener: {error}"))?
         .with_page(SIGNED_IN_PAGE);
     let mut extra: Vec<(&str, &str)> = client.provider.extra().to_vec();
@@ -314,6 +362,7 @@ pub(crate) fn begin_sign_in(
             redirect,
             pending,
             client,
+            address: login_hint.trim().to_owned(),
         },
     })
 }
@@ -329,6 +378,8 @@ pub(crate) enum SignInError {
     Cancelled,
     // The browser never came back.
     TimedOut,
+    // The person signed in to another account than the one being added.
+    WrongAccount { signed_in: String, expected: String },
     Failed(String),
 }
 
@@ -337,9 +388,62 @@ impl SignInError {
         match self {
             Self::Cancelled => "Sign-in was cancelled.".into(),
             Self::TimedOut => "The browser did not return from the sign-in in time.".into(),
+            Self::WrongAccount {
+                signed_in,
+                expected,
+            } => crate::l10n::message(
+                "mail-oauth-wrong-account",
+                &[
+                    ("signed_in", signed_in.clone()),
+                    ("expected", expected.clone()),
+                ],
+            ),
             Self::Failed(message) => message.clone(),
         }
     }
+}
+
+// The `email` claim of an ID token from the token endpoint. The reply came
+// straight from the provider over TLS, so the claim is read without checking
+// the token's signature (OpenID Connect Core §3.1.3.7).
+fn id_token_email(id_token: &SecretText) -> Option<String> {
+    let payload = id_token.expose_secret().split('.').nth(1)?;
+    let json = base64url_decode(payload)?;
+    let claims: serde_json::Value = serde_json::from_slice(&json).ok()?;
+    claims
+        .get("email")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+}
+
+fn base64url_decode(text: &str) -> Option<Vec<u8>> {
+    let value = |c: u8| match c {
+        b'A'..=b'Z' => Some(c - b'A'),
+        b'a'..=b'z' => Some(c - b'a' + 26),
+        b'0'..=b'9' => Some(c - b'0' + 52),
+        b'-' => Some(62),
+        b'_' => Some(63),
+        _ => None,
+    };
+    let digits = text
+        .trim_end_matches('=')
+        .bytes()
+        .map(value)
+        .collect::<Option<Vec<u8>>>()?;
+    if digits.len() % 4 == 1 {
+        return None;
+    }
+    let mut out = Vec::with_capacity(digits.len() * 3 / 4);
+    for chunk in digits.chunks(4) {
+        let n = chunk
+            .iter()
+            .enumerate()
+            .fold(0u32, |n, (i, &v)| n | (u32::from(v) << (18 - 6 * i)));
+        for i in 0..chunk.len() - 1 {
+            out.push((n >> (16 - 8 * i)) as u8);
+        }
+    }
+    Some(out)
 }
 
 impl OAuthSignIn {
@@ -380,6 +484,18 @@ impl OAuthSignIn {
                 failure.diagnostic()
             ))
         })?;
+        // Gmail accepts XOAUTH2 only for the address that signed in. Microsoft
+        // accounts can sign in with an alias, so their address is not compared.
+        if self.client.provider == OAuthProvider::Google
+            && !self.address.is_empty()
+            && let Some(signed_in) = tokens.id_token.as_ref().and_then(id_token_email)
+            && !signed_in.eq_ignore_ascii_case(&self.address)
+        {
+            return Err(SignInError::WrongAccount {
+                signed_in,
+                expected: self.address.clone(),
+            });
+        }
         let refresh_token = tokens.refresh_token.clone().ok_or_else(|| {
             SignInError::Failed(format!(
                 "{} issued no refresh token, so Mail could not stay signed in.",
@@ -425,11 +541,17 @@ fn tokens() -> &'static Mutex<Vec<(SecretText, CachedToken)>> {
     TOKENS.get_or_init(|| Mutex::new(Vec::new()))
 }
 
+// How long an access token is used before it is refreshed: its stated
+// lifetime less a margin for clock skew and slow connections, or an hour
+// when the provider did not say.
+fn usable_lifetime(reply: &TokenResponse) -> Duration {
+    Duration::from_secs(reply.expires_in.unwrap_or(3600)).saturating_sub(EXPIRY_MARGIN)
+}
+
 fn cache_token(stored_refresh: &SecretText, reply: &TokenResponse, rotated: Option<SecretText>) {
-    let lifetime = Duration::from_secs(reply.expires_in.unwrap_or(3600));
     let entry = CachedToken {
         access: reply.access_token.clone(),
-        expires: Instant::now() + lifetime.saturating_sub(EXPIRY_MARGIN),
+        expires: Instant::now() + usable_lifetime(reply),
         refresh: rotated,
     };
     if let Ok(mut list) = tokens().lock() {
@@ -440,8 +562,25 @@ fn cache_token(stored_refresh: &SecretText, reply: &TokenResponse, rotated: Opti
 
 // The access token for an OAuth account, refreshed when it is near expiry.
 // Blocks on the token endpoint when a refresh is due.
-pub(crate) fn access_token(_config: &AccountConfig, secret: &Secret) -> MailResult<SecretText> {
+pub(crate) fn access_token(config: &AccountConfig, secret: &Secret) -> MailResult<SecretText> {
+    use crate::backend::Encryption;
+
     let grant = Grant::decode(secret)?;
+    let protected = [
+        (&config.incoming.server, config.incoming.encryption),
+        (&config.smtp.server, config.smtp.encryption),
+    ]
+    .into_iter()
+    .all(|(host, mode)| {
+        (mode != Encryption::None && OAuthProvider::for_server(host) == Some(grant.provider))
+            || (cfg!(test) && host == "127.0.0.1")
+    });
+    if !protected {
+        return Err(MailFailure::new(
+            MailFailureKind::Configuration,
+            "OAuth requires encrypted incoming and outgoing servers from the signed-in provider",
+        ));
+    }
     let refresh = {
         let list = tokens()
             .lock()
@@ -459,14 +598,30 @@ pub(crate) fn access_token(_config: &AccountConfig, secret: &Secret) -> MailResu
             None => grant.refresh_token.clone(),
         }
     };
-    let request = grant.client()?.refresh_request(&refresh, &[]);
+    let request = grant
+        .client()?
+        .refresh_request(&refresh, grant.provider.refresh_scopes());
     let reply = post_token_request(&request)?;
     let rotated = reply
         .refresh_token
         .clone()
+        .or(Some(refresh))
         .filter(|token| *token != grant.refresh_token);
     cache_token(&grant.refresh_token, &reply, rotated);
     Ok(reply.access_token)
+}
+
+// Drops the cached access token for a grant, so the next connection
+// refreshes it. Used after a server refuses a token that looked current.
+pub(crate) fn expire_access_token(secret: &Secret) {
+    let Ok(grant) = Grant::decode(secret) else {
+        return;
+    };
+    if let Ok(mut list) = tokens().lock()
+        && let Some((_, cached)) = list.iter_mut().find(|(key, _)| *key == grant.refresh_token)
+    {
+        cached.expires = Instant::now();
+    }
 }
 
 pub(crate) fn forget_tokens() {
@@ -523,7 +678,7 @@ fn post_token_request(request: &TokenRequest) -> MailResult<TokenResponse> {
     TokenResponse::parse(&text).map_err(|error| match error {
         // A revoked or expired refresh token: the account must sign in again.
         TokenError::Provider(provider) if provider.error == "invalid_grant" => MailFailure::new(
-            MailFailureKind::Authentication,
+            MailFailureKind::SignInExpired,
             "the provider revoked the sign-in; sign in again",
         ),
         other => MailFailure::new(

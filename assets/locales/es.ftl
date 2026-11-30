@@ -623,3 +623,27 @@ mail-notifications-save-failed = No se pudieron guardar los ajustes de notificac
 mail-notification-paused = Las notificaciones automáticas están en pausa hasta que se puedan cargar las preferencias guardadas.
 mail-show-quoted-text = Mostrar texto citado
 mail-hide-quoted-text = Ocultar texto citado
+
+mail-app-password = Contraseña de aplicación
+
+mail-app-password-placeholder = Contraseña de aplicación de 16 caracteres
+
+mail-password-placeholder = Contraseña de la cuenta o de aplicación
+
+mail-gmail-app-password-title = Gmail necesita una contraseña de aplicación
+
+mail-gmail-app-password-body = Tu contraseña de Google no funciona en Mail. Activa la verificación en dos pasos en tu cuenta de Google, crea una contraseña de aplicación e introdúcela aquí.
+
+mail-create-app-password = Crear una contraseña de aplicación
+
+mail-microsoft-sign-in-unavailable = El inicio de sesión de Microsoft no está disponible
+
+mail-microsoft-sign-in-unavailable-body = Las cuentas de Outlook.com, Hotmail y Microsoft 365 solo permiten iniciar sesión con Microsoft en el navegador. Esta compilación de Mail no incluye el inicio de sesión de Microsoft, así que no se pueden añadir estas cuentas.
+
+mail-password-storage-notice = Se guarda en el llavero del sistema; nunca en el estado local de Mail.
+
+mail-provider-sign-in-next = En el siguiente paso, { $value } te pedirá iniciar sesión en el navegador. Mail nunca ve tu contraseña.
+
+mail-oauth-wrong-account = Has iniciado sesión como { $signed_in }, pero esta cuenta es { $expected }. Inicia sesión como { $expected } o vuelve atrás y cambia la dirección.
+
+mail-transport-error-18 = Tu sesión en esta cuenta caducó o se revocó. En Ajustes, abre Cuentas, elige Editar cuenta y vuelve a iniciar sesión.

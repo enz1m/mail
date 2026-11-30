@@ -661,3 +661,27 @@ mail-notifications-save-failed = Nie udało się zapisać ustawień powiadomień
 mail-notification-paused = Automatyczne powiadomienia są wstrzymane do czasu wczytania zapisanych ustawień.
 mail-show-quoted-text = Pokaż cytowany tekst
 mail-hide-quoted-text = Ukryj cytowany tekst
+
+mail-app-password = Hasło aplikacji
+
+mail-app-password-placeholder = 16-znakowe hasło aplikacji
+
+mail-password-placeholder = Hasło konta lub hasło aplikacji
+
+mail-gmail-app-password-title = Gmail wymaga hasła aplikacji
+
+mail-gmail-app-password-body = Hasło Google nie działa w Mail. Włącz weryfikację dwuetapową na koncie Google, a następnie utwórz hasło aplikacji i wpisz je tutaj.
+
+mail-create-app-password = Utwórz hasło aplikacji
+
+mail-microsoft-sign-in-unavailable = Logowanie przez Microsoft jest niedostępne
+
+mail-microsoft-sign-in-unavailable-body = Konta Outlook.com, Hotmail i Microsoft 365 pozwalają logować się tylko przez Microsoft w przeglądarce. Ta wersja Mail nie ma logowania przez Microsoft, więc nie można dodać tych kont.
+
+mail-password-storage-notice = Przechowywane w systemowym pęku kluczy; nigdy w lokalnym stanie Mail.
+
+mail-provider-sign-in-next = W następnym kroku { $value } zaloguje Cię w przeglądarce. Mail nigdy nie widzi Twojego hasła.
+
+mail-oauth-wrong-account = Zalogowano jako { $signed_in }, ale to konto to { $expected }. Zaloguj się jako { $expected } albo wróć i zmień adres.
+
+mail-transport-error-18 = Logowanie do tego konta wygasło lub zostało odwołane. W Ustawieniach otwórz Konta, wybierz Edytuj konto i zaloguj się ponownie.

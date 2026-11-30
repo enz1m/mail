@@ -531,3 +531,212 @@ fn account_removal_cancellation_and_stale_completion_keep_current_account() {
     assert_eq!(apply_close_task(&mut state, close), 1);
     assert!(state.close_committed);
 }
+
+#[test]
+fn provider_addresses_route_to_a_sign_in_this_build_can_do() {
+    use crate::backend::curl_backend::oauth::{OAuthProvider, TEST_CLIENT, test_support};
+    use crate::backend::{AuthMethod, SignInRoute};
+    let route = |email: &str| {
+        let mut add = model::settings::AddAccountState::default();
+        add.begin();
+        add.email = email.to_owned();
+        let shown = (
+            add.email_step_route(),
+            add.email_step_asks_password(),
+            add.can_continue(),
+        );
+        add.continue_to_configure();
+        (shown, add.draft.auth, add.route())
+    };
+
+    TEST_CLIENT.with(|slot| *slot.borrow_mut() = None);
+    assert_eq!(
+        route("person@gmail.com"),
+        (
+            (Some(SignInRoute::AppPassword), true, true),
+            AuthMethod::Plain,
+            SignInRoute::AppPassword
+        )
+    );
+    for domain in ["outlook.com", "hotmail.com", "live.com", "msn.com"] {
+        assert_eq!(
+            route(&format!("person@{domain}")),
+            (
+                (Some(SignInRoute::Unsupported), false, false),
+                AuthMethod::OAuth2,
+                SignInRoute::Unsupported
+            ),
+            "{domain}"
+        );
+    }
+    assert_eq!(
+        route("person@fastmail.com"),
+        (
+            (Some(SignInRoute::Password), true, true),
+            AuthMethod::Plain,
+            SignInRoute::Password
+        )
+    );
+    assert_eq!(
+        route("person@example.com"),
+        ((None, true, true), AuthMethod::Plain, SignInRoute::Password)
+    );
+
+    let provider = test_support::Provider::start("UNUSED");
+    TEST_CLIENT.with(|slot| *slot.borrow_mut() = Some(provider.client()));
+    assert_eq!(
+        route("person@gmail.com"),
+        (
+            (
+                Some(SignInRoute::Browser(OAuthProvider::Google)),
+                false,
+                true
+            ),
+            AuthMethod::OAuth2,
+            SignInRoute::Browser(OAuthProvider::Google)
+        )
+    );
+    assert_eq!(
+        route("person@live.com"),
+        (
+            (
+                Some(SignInRoute::Browser(OAuthProvider::Microsoft)),
+                false,
+                true
+            ),
+            AuthMethod::OAuth2,
+            SignInRoute::Browser(OAuthProvider::Microsoft)
+        )
+    );
+    // A Microsoft 365 domain found by lookup signs in through the browser
+    // even when its directory entry also lists a password.
+    let mut add = model::settings::AddAccountState::default();
+    add.begin();
+    add.email = "person@contoso.example".to_owned();
+    add.continue_to_configure();
+    add.draft
+        .apply_discovered(&crate::backend::discovery::Discovered {
+            source: crate::backend::discovery::DiscoverySource::ProviderDirectory,
+            imap_server: "outlook.office365.com".into(),
+            imap_port: 993,
+            imap_encryption: crate::backend::Encryption::Tls,
+            imap_username: "person@contoso.example".into(),
+            smtp_server: "smtp.office365.com".into(),
+            smtp_port: 587,
+            smtp_encryption: crate::backend::Encryption::StartTls,
+            smtp_username: "person@contoso.example".into(),
+            auth: AuthMethod::Plain,
+        });
+    assert_eq!(add.draft.auth, AuthMethod::OAuth2);
+    assert_eq!(add.route(), SignInRoute::Browser(OAuthProvider::Microsoft));
+    // A browser account switched to a password under Advanced gets a field.
+    assert!(!add.configure_step_asks_password());
+    add.draft.auth = AuthMethod::Plain;
+    assert!(add.configure_step_asks_password());
+    TEST_CLIENT.with(|slot| *slot.borrow_mut() = None);
+}
+
+#[test]
+fn a_microsoft_account_without_a_client_is_refused_with_an_explanation() {
+    crate::backend::curl_backend::oauth::TEST_CLIENT.with(|slot| *slot.borrow_mut() = None);
+    let mut state = production_state_for_mail_backend();
+    let credentials =
+        std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
+    state.credential_store = CredentialStoreHandle(std::sync::Arc::<
+        enzui_services::credential_store::MemoryCredentialStore,
+    >::clone(&credentials));
+    state.credential_store_ready = true;
+    state.mail_backend = std::sync::Arc::new(SuccessfulMailBackend::default());
+    state.settings.add_account.begin();
+    let _ = state.update(Message::AddAccountEmailEdited("person@outlook.com".into()));
+    assert!(!state.settings.add_account.can_continue());
+    // Continue is disabled; a commit reached another way is still refused.
+    state.settings.add_account.continue_to_configure();
+    state.settings.add_account.password = "a password".into();
+    let task = state.update(Message::CommitAddAccount);
+    apply_task(&mut state, task);
+    assert_eq!(credentials.entry_count(), 0);
+    assert_eq!(
+        state.settings.add_account.error.as_deref(),
+        Some(model::settings::MICROSOFT_UNSUPPORTED)
+    );
+}
+
+#[test]
+fn an_oauth_account_signs_in_again_from_edit_account() {
+    use crate::backend::curl_backend::oauth::{TEST_CLIENT, test_support};
+    use enzui_services::credential_store::CredentialPresence;
+    let provider = test_support::Provider::start("AGAIN-CODE");
+    TEST_CLIENT.with(|slot| *slot.borrow_mut() = Some(provider.client()));
+    let mock = crate::link_launcher::tests::SharedMockBackend::new();
+    let mut state = production_state_for_mail_backend()
+        .with_link_opener(crate::link_launcher::LinkOpener::with_backend(mock.boxed()));
+    let credentials =
+        std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
+    let mut old = loopback_account_config("acct-oauth-again");
+    old.incoming.server = "imap.gmail.com".into();
+    old.imap = (&old.incoming).into();
+    old.auth = backend::AuthMethod::OAuth2;
+    let key = State::credential_key(&old);
+    let revoked = Secret::new(
+        b"enzui-mail-oauth/1\nprovider=google\nclient_id=c\ntoken_endpoint=https://oauth2.googleapis.com/token\nrefresh_token=revoked\n".to_vec(),
+    );
+    let stored =
+        iced_test::futures::futures::executor::block_on(credentials.set(key.clone(), revoked));
+    assert_eq!(stored, CredentialOutcome::Stored);
+    state.credential_store = CredentialStoreHandle(std::sync::Arc::<
+        enzui_services::credential_store::MemoryCredentialStore,
+    >::clone(&credentials));
+    state.credential_store_ready = true;
+    let backend = std::sync::Arc::new(SuccessfulMailBackend::default());
+    let renewed = format!(
+        "enzui-mail-oauth/1\nprovider=google\nclient_id=test-client.apps.example\ntoken_endpoint=http://127.0.0.1:{}/token\nclient_secret=desktop-secret\nrefresh_token=RT1\n",
+        provider.port
+    );
+    *backend.expected_secret.lock().expect("lock") = Some(renewed.clone().into_bytes());
+    state.mail_backend =
+        std::sync::Arc::<crate::reducer_tests::SuccessfulMailBackend>::clone(&backend);
+    state.store.accounts.push(account_from_config(old.clone()));
+
+    let begin = state.update(Message::BeginEditAccount(old.id.clone()));
+    apply_task(&mut state, begin);
+    assert_eq!(
+        state
+            .settings
+            .edit_account
+            .oauth_provider()
+            .map(|p| p.label()),
+        Some("Google")
+    );
+    let task = state.update(Message::EditAccountOAuthSignIn);
+    assert!(matches!(
+        state.settings.edit_account.oauth,
+        OAuthSignInStatus::Waiting { provider: "Google" }
+    ));
+    let opened = mock
+        .lock()
+        .started
+        .last()
+        .map(|(_, uri, _)| uri.as_str().to_owned())
+        .expect("sign-in URL opened");
+    let browser = std::thread::spawn(move || test_support::browser_returns(&opened, "AGAIN-CODE"));
+    apply_task(&mut state, task);
+    browser.join().expect("browser");
+    assert!(matches!(
+        state.settings.edit_account.oauth,
+        OAuthSignInStatus::SignedIn { .. }
+    ));
+
+    let commit = state.update(Message::CommitEditAccount);
+    apply_task(&mut state, commit);
+    TEST_CLIENT.with(|slot| *slot.borrow_mut() = None);
+    assert_eq!(credentials.contains(&key), CredentialPresence::Present);
+    let current = iced_test::futures::futures::executor::block_on(credentials.get(key));
+    assert!(matches!(current, CredentialOutcome::Retrieved(secret)
+        if secret.expose_secret() == renewed.as_bytes()));
+    assert!(state.oauth_grant.is_none());
+    assert_eq!(
+        backend.calls.lock().expect("mail calls lock").first(),
+        Some(&"probe")
+    );
+}

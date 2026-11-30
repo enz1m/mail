@@ -103,40 +103,21 @@ impl State {
                 self.settings.add_account.begin();
                 self.end_oauth_sign_in();
             }
-            Message::AddAccountOAuthSignIn => return self.start_oauth_sign_in(),
+            Message::AddAccountOAuthSignIn => return self.start_oauth_sign_in(false),
+            Message::EditAccountOAuthSignIn => {
+                if self.account_edit.is_none() {
+                    return self.start_oauth_sign_in(true);
+                }
+            }
             Message::AddAccountOAuthCancel => {
                 if let Some((_, cancel, _)) = &self.oauth_sign_in {
                     cancel.cancel();
                 }
             }
             Message::AddAccountOAuthFinished(generation, handoff) => {
-                if self
-                    .oauth_sign_in
-                    .as_ref()
-                    .is_none_or(|(live, _, _)| *live != generation)
-                {
-                    // A superseded sign-in; its grant (if any) is dropped.
-                    return Task::none();
-                }
-                let Some((_, _, binding)) = self.oauth_sign_in.take() else {
-                    return Task::none();
-                };
-                let provider = self
-                    .settings
-                    .add_account
-                    .oauth_provider()
-                    .map_or("the provider", |p| p.label());
-                self.settings.add_account.oauth = match handoff.take() {
-                    Some(Ok(grant)) => {
-                        self.oauth_grant = Some((binding, grant));
-                        OAuthSignInStatus::SignedIn { provider }
-                    }
-                    Some(Err(backend::curl_backend::oauth::SignInError::Cancelled)) | None => {
-                        OAuthSignInStatus::NotStarted
-                    }
-                    Some(Err(error)) => OAuthSignInStatus::Failed(error.user_message()),
-                };
+                return self.finish_oauth_sign_in(generation, &handoff);
             }
+            Message::OpenProviderHelp(help) => return self.open_provider_help(help),
             Message::CancelAddAccount => {
                 self.settings.add_account.reset();
                 self.end_oauth_sign_in();
@@ -289,6 +270,11 @@ impl State {
                     // Never store one sign-in as another account's credential.
                     self.end_oauth_sign_in();
                 }
+                if self.settings.add_account.route() == backend::SignInRoute::Unsupported {
+                    self.settings.add_account.error =
+                        Some(crate::l10n::tr(model::settings::MICROSOFT_UNSUPPORTED));
+                    return Task::none();
+                }
                 if oauth && self.oauth_grant.is_none() {
                     let provider = self
                         .settings
@@ -405,10 +391,20 @@ impl State {
             }
             Message::BeginEditAccount(account_id) => {
                 let _ = self.invalidate_mailbox_syncs(true);
+                if self.account_edit.is_none() {
+                    self.end_oauth_sign_in();
+                }
                 return self.begin_account_edit(&account_id);
             }
             Message::EditAccountFieldEdited(field, value) => {
                 if self.account_edit.is_none() {
+                    if matches!(
+                        field,
+                        DraftField::IncomingServer | DraftField::IncomingUsername
+                    ) && self.settings.edit_account.draft.auth == backend::AuthMethod::OAuth2
+                    {
+                        self.end_oauth_sign_in();
+                    }
                     self.settings.edit_account.set_field(field, value);
                 }
             }
@@ -467,6 +463,7 @@ impl State {
                             });
                     self.account_edit = None;
                     self.settings.edit_account.reset();
+                    self.end_edit_oauth_sign_in();
                     if let Some(generation) = generation {
                         return self.finish_credential_transition(generation);
                     }

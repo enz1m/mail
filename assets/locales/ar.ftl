@@ -703,3 +703,27 @@ mail-notification-paused = الإشعارات التلقائية متوقفة م
 
 mail-show-quoted-text = إظهار النص المقتبس
 mail-hide-quoted-text = إخفاء النص المقتبس
+
+mail-app-password = كلمة مرور التطبيق
+
+mail-app-password-placeholder = كلمة مرور تطبيق من 16 حرفًا
+
+mail-password-placeholder = كلمة مرور الحساب أو كلمة مرور التطبيق
+
+mail-gmail-app-password-title = يحتاج Gmail إلى كلمة مرور تطبيق
+
+mail-gmail-app-password-body = لا تعمل كلمة مرور Google في البريد. فعّل التحقق بخطوتين لحساب Google، ثم أنشئ كلمة مرور تطبيق وأدخلها هنا.
+
+mail-create-app-password = إنشاء كلمة مرور تطبيق
+
+mail-microsoft-sign-in-unavailable = تسجيل الدخول عبر Microsoft غير متاح
+
+mail-microsoft-sign-in-unavailable-body = لا تسمح حسابات Outlook.com وHotmail وMicrosoft 365 إلا بتسجيل الدخول عبر Microsoft في المتصفح. لا يتضمن هذا الإصدار من البريد تسجيل الدخول عبر Microsoft، لذا لا يمكن إضافة هذه الحسابات.
+
+mail-password-storage-notice = تُحفظ في سلسلة مفاتيح النظام، ولا تُكتب أبدًا في الحالة المحلية للبريد.
+
+mail-provider-sign-in-next = في الخطوة التالية، يسجّل { $value } دخولك في المتصفح. لا يرى البريد كلمة مرورك أبدًا.
+
+mail-oauth-wrong-account = سجّلت الدخول باسم { $signed_in }، لكن هذا الحساب هو { $expected }. سجّل الدخول باسم { $expected } أو ارجع وغيّر العنوان.
+
+mail-transport-error-18 = انتهت صلاحية تسجيل دخولك إلى هذا الحساب أو أُلغيت. في الإعدادات، افتح الحسابات واختر تعديل الحساب ثم سجّل الدخول مرة أخرى.

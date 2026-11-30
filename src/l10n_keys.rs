@@ -65,6 +65,9 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
             Some("mail-transport-error-2")
         }
         "The mail server rejected the account credentials." => Some("mail-transport-error-1"),
+        "Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit Account and sign in again." => {
+            Some("mail-transport-error-18")
+        }
         "A fetched mailbox carried a stale synchronization generation." => {
             Some("mail-a-fetched-mailbox-carried-a-stale-synchronization-generation")
         }
@@ -715,6 +718,21 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         }
         "Show quoted text" => Some("mail-show-quoted-text"),
         "Hide quoted text" => Some("mail-hide-quoted-text"),
+        "App password" => Some("mail-app-password"),
+        "16-character app password" => Some("mail-app-password-placeholder"),
+        "Account password or app password" => Some("mail-password-placeholder"),
+        "Gmail needs an app password" => Some("mail-gmail-app-password-title"),
+        "Your Google password does not work in Mail. Turn on 2-Step Verification for your Google account, then create an app password and enter it here." => {
+            Some("mail-gmail-app-password-body")
+        }
+        "Create an app password" => Some("mail-create-app-password"),
+        "Microsoft sign-in is not available" => Some("mail-microsoft-sign-in-unavailable"),
+        "Outlook.com, Hotmail and Microsoft 365 accounts only allow signing in with Microsoft in your browser. This build of Mail has no Microsoft sign-in, so these accounts cannot be added." => {
+            Some("mail-microsoft-sign-in-unavailable-body")
+        }
+        "Stored in the system keyring; never written into Mail's local state." => {
+            Some("mail-password-storage-notice")
+        }
         _ => None,
     }
 }

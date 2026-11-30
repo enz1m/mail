@@ -623,3 +623,27 @@ mail-notifications-save-failed = Kon meldingsinstellingen niet opslaan
 mail-notification-paused = Automatische meldingen zijn gepauzeerd totdat de opgeslagen instellingen kunnen worden geladen.
 mail-show-quoted-text = Geciteerde tekst tonen
 mail-hide-quoted-text = Geciteerde tekst verbergen
+
+mail-app-password = App-wachtwoord
+
+mail-app-password-placeholder = App-wachtwoord van 16 tekens
+
+mail-password-placeholder = Accountwachtwoord of app-wachtwoord
+
+mail-gmail-app-password-title = Gmail vereist een app-wachtwoord
+
+mail-gmail-app-password-body = Je Google-wachtwoord werkt niet in Mail. Zet verificatie in twee stappen aan voor je Google-account, maak dan een app-wachtwoord en voer het hier in.
+
+mail-create-app-password = App-wachtwoord maken
+
+mail-microsoft-sign-in-unavailable = Aanmelden bij Microsoft is niet beschikbaar
+
+mail-microsoft-sign-in-unavailable-body = Outlook.com-, Hotmail- en Microsoft 365-accounts staan alleen aanmelden bij Microsoft in de browser toe. Deze versie van Mail heeft geen Microsoft-aanmelding, dus deze accounts kunnen niet worden toegevoegd.
+
+mail-password-storage-notice = Opgeslagen in de systeemsleutelbos; nooit in de lokale status van Mail.
+
+mail-provider-sign-in-next = In de volgende stap meldt { $value } je aan in je browser. Mail ziet je wachtwoord nooit.
+
+mail-oauth-wrong-account = Je bent aangemeld als { $signed_in }, maar dit account is { $expected }. Meld je aan als { $expected } of ga terug en wijzig het adres.
+
+mail-transport-error-18 = Je aanmelding voor dit account is verlopen of ingetrokken. Open in Instellingen Accounts, kies Account bewerken en meld je opnieuw aan.
