@@ -47,6 +47,8 @@ mod reduce_batch4;
 mod reduce_batch5;
 #[path = "app_parts/reduce_batch6.rs"]
 mod reduce_batch6;
+#[path = "app_parts/phone.rs"]
+mod phone_reduce;
 #[path = "app_parts/startup.rs"]
 mod startup;
 #[path = "app_parts/sync_adopt.rs"]

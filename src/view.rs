@@ -63,6 +63,8 @@ pub(crate) fn settings_button_id() -> iced::advanced::widget::Id {
 mod conversation;
 #[path = "view_parts/dialogs.rs"]
 mod dialogs;
+#[path = "view_parts/phone.rs"]
+mod phone;
 #[path = "view_parts/reader.rs"]
 mod reader;
 pub(crate) use conversation::address_action_menu_model;
