@@ -26,16 +26,12 @@ impl State {
                 model::settings::OAuthBinding::of(form),
             )
         };
-        let status = |state: &mut Self| {
-            if edit {
-                &mut state.settings.edit_account.oauth
-            } else {
-                &mut state.settings.add_account.oauth
-            }
-        };
         let Some(provider) = provider else {
-            *status(self) = OAuthSignInStatus::Failed(
-                "Mail has no browser sign-in for this server; use a password.".into(),
+            self.set_oauth_sign_in_status(
+                edit,
+                OAuthSignInStatus::Failed(
+                    "Mail has no browser sign-in for this server; use a password.".into(),
+                ),
             );
             return Task::none();
         };
@@ -44,14 +40,17 @@ impl State {
         {
             Ok(start) => start,
             Err(message) => {
-                *status(self) = OAuthSignInStatus::Failed(message);
+                self.set_oauth_sign_in_status(edit, OAuthSignInStatus::Failed(message));
                 return Task::none();
             }
         };
         if let Err(outcome) = self.link_opener.start(&start.authorization_url) {
-            *status(self) = OAuthSignInStatus::Failed(
-                link_launcher::failure_text(&outcome)
-                    .unwrap_or_else(|| "The browser could not be opened.".into()),
+            self.set_oauth_sign_in_status(
+                edit,
+                OAuthSignInStatus::Failed(
+                    link_launcher::failure_text(&outcome)
+                        .unwrap_or_else(|| "The browser could not be opened.".into()),
+                ),
             );
             return Task::none();
         }
@@ -60,9 +59,12 @@ impl State {
         };
         self.oauth_generation = generation;
         self.oauth_sign_in = Some((generation, start.cancel, binding));
-        *status(self) = OAuthSignInStatus::Waiting {
-            provider: provider.label(),
-        };
+        self.set_oauth_sign_in_status(
+            edit,
+            OAuthSignInStatus::Waiting {
+                provider: provider.label(),
+            },
+        );
         let sign_in = start.sign_in;
         Task::perform(
             self.submit_blocking(move || sign_in.finish(oauth::SIGN_IN_WAIT)),
@@ -106,12 +108,16 @@ impl State {
             }
             Some(Err(error)) => OAuthSignInStatus::Failed(error.user_message()),
         };
+        self.set_oauth_sign_in_status(edit, status);
+        Task::none()
+    }
+
+    fn set_oauth_sign_in_status(&mut self, edit: bool, status: OAuthSignInStatus) {
         if edit {
             self.settings.edit_account.oauth = status;
         } else {
             self.settings.add_account.oauth = status;
         }
-        Task::none()
     }
 
     // Look up the typed address's servers off the UI thread. Without a
