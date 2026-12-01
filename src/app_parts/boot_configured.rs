@@ -753,6 +753,7 @@ impl State {
             compose,
             compose_generation: 0,
             draft_save_pending: false,
+            writing_tools: Default::default(),
             body_editor,
             draft_pointer: None,
             draft_bounds: std::cell::Cell::new(None),

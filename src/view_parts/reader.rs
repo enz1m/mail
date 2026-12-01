@@ -106,7 +106,7 @@ pub(crate) fn titlebar_actions(s: &State) -> Element<'_, Msg> {
     action_row
 }
 
-fn focused_messages(s: &State) -> Option<Vec<&Message>> {
+pub(crate) fn focused_messages(s: &State) -> Option<Vec<&Message>> {
     let convo_id = s.selected_conversation.as_ref()?;
     let convos = s.store.conversations_shared(&s.selection);
     let c = convos.iter().find(|c| &c.id == convo_id)?;
@@ -120,7 +120,7 @@ fn focused_messages(s: &State) -> Option<Vec<&Message>> {
 
 fn reader_thread<'a>(s: &'a State, messages: Vec<&'a Message>) -> Element<'a, Msg> {
     let sp = s.themes.theme().spacing;
-    let mut stack: Vec<Element<Msg>> = Vec::new();
+    let mut stack: Vec<Element<Msg>> = vec![crate::writing_tools::reader(s)];
     for message in messages.iter().rev() {
         stack.push(message_card(s, message));
     }

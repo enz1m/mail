@@ -586,6 +586,7 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
             .into(),
         );
     }
+    stacked.push(crate::writing_tools::composer(s));
     stacked.push(body_field.into());
     stacked.push(attachments_row);
     stacked.push(actions);

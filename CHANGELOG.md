@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preview local rewrites and proofreads in the composer and summarize the open thread.
+
 ## 0.1.7 — 2026-11-30
 
 - Sign in to Gmail, Outlook.com, Hotmail and Microsoft 365 through the browser (OAuth 2.0 with PKCE) when the build has a registered client. See [docs/oauth.md](docs/oauth.md).

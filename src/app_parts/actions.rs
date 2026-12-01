@@ -544,6 +544,7 @@ impl State {
         enzui_iced_core::crash_report::observe(&msg);
         self.localizer.clone().scope(|| {
             let task = self.update_localized(msg);
+            self.reconcile_writing_tools();
             self.forget_gone_notices();
             self.refresh_desktop_search();
             task
@@ -783,6 +784,7 @@ impl State {
             return Task::batch([saved, self.update(msg)]);
         }
         match msg {
+            Message::WritingTools(action) => self.update_writing_tools(action),
             Message::DraftClickAway | Message::DraftWindowBlur => {
                 let away = matches!(msg, Message::DraftWindowBlur)
                     || self

@@ -68,6 +68,7 @@ mod context_menu;
 mod credential_mutation;
 mod desktop;
 mod desktop_search;
+mod writing_tools;
 
 #[cfg(test)]
 mod external_uri_tests;
@@ -346,6 +347,7 @@ pub(crate) struct State {
     pub(crate) compose_generation: u64,
     pub(crate) draft_save_pending: bool,
     pub(crate) compose_focus: Option<enzui_iced_widgets::modal_host::ModalFocusLifecycle>,
+    writing_tools: writing_tools::State,
     pub(crate) body_editor: text_editor::Content,
     draft_pointer: Option<iced::Point>,
     draft_bounds: enzui_iced_widgets::LayoutBounds,

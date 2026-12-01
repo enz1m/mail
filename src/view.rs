@@ -74,7 +74,7 @@ use dialogs::{
     with_open_url_confirm,
 };
 pub(crate) use reader::attachment_row_id;
-pub(crate) use reader::reader_pane;
+pub(crate) use reader::{focused_messages, reader_pane};
 pub(crate) use search::{message_matches_query, search_scope_choices, titlebar_search};
 pub(crate) use search::{search_suggestion_list, searched_conversations};
 pub(crate) use shell::{medium_with_titlebar, narrow_with_titlebar, welcome_shell, wide_shell};

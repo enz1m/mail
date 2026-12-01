@@ -10,6 +10,7 @@
   "command": "mail-app",
   "finish-args": [
     "--socket=wayland",
+    "--talk-name=org.enzimos.AI1",
     "--device=dri",
     "--share=network",
     "--talk-name=org.freedesktop.secrets"
@@ -38,8 +39,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/mail/releases/download/v0.1.7/mail-cargo-vendor-0.1.7.tar.xz",
-          "sha256": "1b5b106c75ba1b3eea558088e466b712b8e44f98c7de29eac819304bd09c2995",
+          "url": "https://github.com/enz1m/mail/releases/download/v0.1.8/mail-cargo-vendor-0.1.8.tar.xz",
+          "sha256": "6d567ab0e6558c3498bfb32f6e6c0409b1ec1fe05e192ece2a2328610e13e783",
           "strip-components": 1
         },
         {
