@@ -187,9 +187,18 @@ impl State {
                 self.desktop.dispatching = false;
                 if self.compose.open {
                     self.compose.to = route.to;
+                    self.compose.cc = route.cc;
+                    self.compose.bcc_shown = !route.bcc.is_empty();
+                    self.compose.bcc = route.bcc;
                     self.compose.subject = route.subject;
                     self.compose.body = route.body;
                     self.sync_body_editor();
+                    if !route.attachments.is_empty() {
+                        return Task::batch([
+                            task,
+                            self.stage_compose_attachments(route.attachments),
+                        ]);
+                    }
                 } else {
                     self.desktop.pending.push_front(uri);
                 }
@@ -213,20 +222,105 @@ impl State {
     }
 }
 
-fn compose_route(uri: &str) -> Option<crate::backend::unsubscribe::MailtoRoute> {
+#[derive(Default)]
+struct ComposeRoute {
+    to: String,
+    cc: String,
+    bcc: String,
+    subject: String,
+    body: String,
+    attachments: Vec<std::path::PathBuf>,
+}
+
+fn compose_route(uri: &str) -> Option<ComposeRoute> {
+    use enzui_iced_core::portal::uri::file_uri_to_path;
+
     if uri.len() > 64 * 1024 {
         return None;
     }
-    let route = crate::backend::unsubscribe::parse_mailto(uri)?;
-    if route.to.chars().any(char::is_control) || route.subject.chars().any(char::is_control) {
+    let rest = uri.strip_prefix("mailto:")?;
+    let (to, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let mut route = ComposeRoute {
+        to: percent_decode(to)?,
+        ..ComposeRoute::default()
+    };
+    for pair in query.split('&').filter(|pair| !pair.is_empty()) {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        let value = percent_decode(value)?;
+        match key.to_ascii_lowercase().as_str() {
+            "cc" => route.cc = value,
+            "bcc" => route.bcc = value,
+            "subject" => route.subject = value,
+            "body" => route.body = value,
+            "attachment" => {
+                let path = file_uri_to_path(&value).ok()?;
+                if !path.is_absolute() {
+                    return None;
+                }
+                route.attachments.push(path);
+            }
+            _ => {}
+        }
+    }
+    if [&route.to, &route.cc, &route.bcc, &route.subject]
+        .into_iter()
+        .any(|value| value.chars().any(char::is_control))
+    {
         return None;
     }
     Some(route)
 }
 
+fn percent_decode(value: &str) -> Option<String> {
+    let bytes = value.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'%' {
+            let hex = std::str::from_utf8(bytes.get(index + 1..index + 3)?).ok()?;
+            out.push(u8::from_str_radix(hex, 16).ok()?);
+            index += 3;
+        } else {
+            out.push(bytes[index]);
+            index += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn portal_mailto_opens_a_draft_and_stages_local_attachments() {
+        let route = compose_route(
+            "mailto:?cc=cc@example.invalid&bcc=bcc@example.invalid&subject=A%20%26%20B&body=Hello%0AWorld&attachment=file%3A%2F%2F%2Ftmp%2Fa%2520b",
+        )
+        .expect("portal compose URI");
+        assert!(route.to.is_empty());
+        assert_eq!(route.cc, "cc@example.invalid");
+        assert_eq!(route.bcc, "bcc@example.invalid");
+        assert_eq!(route.attachments, [std::path::PathBuf::from("/tmp/a b")]);
+        assert!(compose_route("mailto:").is_some());
+        assert!(compose_route("mailto:?attachment=https%3A%2F%2Fexample.invalid%2Ffile").is_none());
+        assert!(compose_route("mailto:?bcc=x%0D%0Ay").is_none());
+
+        let (mut state, _) = State::boot_for_test();
+        let _ = state.update(Message::DesktopActivated);
+        state.desktop.enqueue(ApplicationIntent::Open(vec![
+            "mailto:?cc=cc@example.invalid&bcc=bcc@example.invalid&subject=A%20%26%20B&body=Hello%0AWorld&attachment=file%3A%2F%2F%2Ftmp%2Fa%2520b".into(),
+        ]));
+        let _ = state.desktop_pending();
+        assert!(state.compose.open);
+        assert!(state.compose.to.is_empty());
+        assert_eq!(state.compose.cc, "cc@example.invalid");
+        assert_eq!(state.compose.bcc, "bcc@example.invalid");
+        assert!(state.compose.bcc_shown);
+        assert_eq!(state.compose.subject, "A & B");
+        assert_eq!(state.compose.body, "Hello\nWorld");
+        assert_eq!(state.attachment_stage_inflight, 1);
+    }
 
     #[test]
     fn a_desktop_search_choice_opens_its_message_or_mails_own_search() {

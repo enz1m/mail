@@ -25,54 +25,6 @@ pub(crate) fn one_click(url: &str) -> Result<(), String> {
     }
 }
 
-// A `mailto:` route split into its address, subject and body (RFC 6068).
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
-pub(crate) struct MailtoRoute {
-    pub(crate) to: String,
-    pub(crate) subject: String,
-    pub(crate) body: String,
-}
-
-pub(crate) fn parse_mailto(uri: &str) -> Option<MailtoRoute> {
-    let rest = uri.strip_prefix("mailto:")?;
-    let (to, query) = rest.split_once('?').unwrap_or((rest, ""));
-    let to = percent_decode(to)?;
-    if !to.contains('@') {
-        return None;
-    }
-    let mut route = MailtoRoute {
-        to,
-        ..MailtoRoute::default()
-    };
-    for pair in query.split('&').filter(|pair| !pair.is_empty()) {
-        let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
-        let value = percent_decode(value)?;
-        if name.eq_ignore_ascii_case("subject") {
-            route.subject = value;
-        } else if name.eq_ignore_ascii_case("body") {
-            route.body = value;
-        }
-    }
-    Some(route)
-}
-
-fn percent_decode(value: &str) -> Option<String> {
-    let bytes = value.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut index = 0;
-    while index < bytes.len() {
-        if bytes[index] == b'%' {
-            let hex = std::str::from_utf8(bytes.get(index + 1..index + 3)?).ok()?;
-            out.push(u8::from_str_radix(hex, 16).ok()?);
-            index += 3;
-        } else {
-            out.push(bytes[index]);
-            index += 1;
-        }
-    }
-    String::from_utf8(out).ok()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

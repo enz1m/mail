@@ -52,9 +52,16 @@ impl State {
         let paths = receipt.paths().to_vec();
         // Only current-generation private staging may acknowledge source custody.
         self.native_drop.pending = Some((generation, receipt));
+        self.stage_compose_attachments(paths)
+    }
+
+    pub(crate) fn stage_compose_attachments(
+        &mut self,
+        paths: Vec<std::path::PathBuf>,
+    ) -> Task<Message> {
         self.attachment_stage_inflight = self.attachment_stage_inflight.saturating_add(1);
         self.stage_attachments_task(AttachmentRetry::Stage {
-            generation,
+            generation: self.attachment_picker_generation,
             paths,
             existing_count: self.compose.attachments.len(),
             existing_bytes: self
