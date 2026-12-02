@@ -848,9 +848,7 @@ impl State {
             rules: enzui_iced_core::persist::Tracked::new(rules_boot),
             rules_ui: rules_ui_boot,
             rule_dialogs,
-            // `with_baseline`: the loaded document is already on disk, so the first
-            // privacy or rule message must not rewrite an identical file. Both halves
-            // start at revision 0, as boot mutates nothing through `get_mut`.
+            // Treat the loaded document as durable so boot does not rewrite it.
             preferences_gate: enzui_iced_core::persist::SaveGate::with_baseline(
                 preferences_store,
                 (0, 0, 0, 0, 0, 0, 0),

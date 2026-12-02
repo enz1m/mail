@@ -43,9 +43,7 @@ impl State {
                     let old = self.compose.format;
                     match (old, fmt) {
                         (ComposeFormat::Plain, ComposeFormat::Rich | ComposeFormat::Html) => {
-                            // Re-seed only when the plain surface holds text the controller has
-                            // not seen; rebuilding from its own text would drop the carried
-                            // formatting.
+                            // Preserve rich formatting if the plain surface still mirrors the editor.
                             if self.rich_controller.document().text() != self.compose.body {
                                 let doc =
                                     enzui_iced_widgets::rich_edit::RichEditDocument::from_plain(
@@ -614,8 +612,6 @@ impl State {
                 self.search_highlight = None;
             }
             Message::SearchActivated => {
-                // Idempotent: a second click on an open field must not toggle
-                // the dropdown shut under the user's cursor.
                 self.search_open = true;
                 // `enz_search_field` has no focus callback, so the field is focused by its
                 // stable id; otherwise a keyboard user gets an open dropdown they cannot type
@@ -629,7 +625,6 @@ impl State {
                 self.titlebar_overflow_open = false;
             }
             Message::SearchDismissed => {
-                // The query is kept: dismissing the dropdown must not discard typing.
                 self.search_open = false;
                 self.search_highlight = None;
             }
@@ -719,13 +714,11 @@ impl State {
                 }
             }
             Message::SelectSettingsTab(index) => {
-                // Ignored rather than clamped, which would silently select General.
                 if let Some(tab) = SettingsTab::from_index(index) {
                     self.settings.select_tab(tab);
                 }
             }
             Message::SettingsStackedBack => {
-                // Meaningful only at the Narrow rung; a no-op elsewhere.
                 self.settings.stacked_back_to_list();
             }
             Message::SettingsFocusEvent(event) => {

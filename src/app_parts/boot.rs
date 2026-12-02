@@ -34,8 +34,7 @@ impl State {
 
     #[cfg(test)]
     pub(crate) fn boot_for_test() -> (Self, Task<Message>) {
-        // An in-memory override store, so no test reads or writes the developer's
-        // real shortcut file.
+        // Use an in-memory shortcut store to isolate tests from user settings.
         Self::boot_for_test_with_preferences(preferences::memory_store())
     }
 
@@ -97,8 +96,7 @@ impl State {
         } else {
             local_state::file_store_with_path()
         };
-        // Only a production boot names real frames; fixture and test boots carry no
-        // path, so custody never touches a developer's files and reads stay inline.
+        // Fixture and test boots keep frame storage in memory.
         let frames = if fixture_mode {
             PersistedFrames::default()
         } else {

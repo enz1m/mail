@@ -304,11 +304,7 @@ pub(crate) struct PendingSyncAdoption {
     pub(crate) fetched_payloads: Vec<model::types::AttachmentPayloadRef>,
 }
 
-// The production paths of this app's three persisted frames.
-//
-// A path lets a refused load take identity-bound custody of the existing
-// bytes. `deferred` marks the production route, whose reads leave the boot
-// thread.
+// A refused load retains the path to claim the unreadable file by identity.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct PersistedFrames {
     pub(crate) local_state: Option<std::path::PathBuf>,
@@ -329,7 +325,6 @@ pub(crate) enum FrameStatus {
     // The bounded owner holds the read; nothing derived from this frame is
     // installed and this frame publishes nothing.
     Loading,
-    // The read was refused and custody of the unreadable bytes is in flight.
     Retaining,
     Publishable,
     // The frame could not be read, or could not be retained: it stays
@@ -338,14 +333,12 @@ pub(crate) enum FrameStatus {
 }
 
 const FRAME_READ_FAILED: &str = "Saved state could not be read";
-// Shown when the bounded owner cannot admit a frame read.
 const FRAME_READ_BUSY: &str = "Saved state is already being read";
 const FRAME_READ_SHUTDOWN: &str = "The saved-state worker is unavailable";
 const FRAME_READ_PANICKED: &str = "The saved-state worker stopped unexpectedly";
 
 pub(crate) struct FrameOutcome {
     pub(crate) summary: Option<String>,
-    // The unreadable bytes this frame still owes custody of.
     pub(crate) custody: Option<(
         std::path::PathBuf,
         enzui_iced_core::quarantine::ExpectedSourceIdentity,
@@ -402,7 +395,6 @@ impl<T> FrameLoad<T> {
         matches!(self.status, FrameStatus::Loading | FrameStatus::Retaining)
     }
 
-    // Records the worker refusal that produced no read.
     pub(crate) fn refuse_worker(
         &mut self,
         error: enzui_iced_core::blocking_task::BlockingTaskError,

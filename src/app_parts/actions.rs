@@ -1,10 +1,7 @@
 use super::*;
 
 impl State {
-    // A [`Message::MailAction`] running `action` on the highlighted rows.
-    //
-    // `None` when nothing is highlighted, so a triage key with no visible
-    // target does nothing rather than choosing one.
+    // With no visible selection, a triage key has no target.
     fn highlighted_verb(&self, action: mail_actions::MailAction) -> Option<Message> {
         let target = crate::view::action_target_for_breadth(self)?;
         Some(action.message(&target))
@@ -23,13 +20,7 @@ impl State {
         Some(action.message(&target))
     }
 
-    // Resolve a decoded [`shortcuts::ShortcutAction`] into the reducer
-    // [`Message`] it runs against live state, or `None` without a target.
-    //
-    // Triage verbs dispatch [`Message::MailAction`] against
-    // [`crate::view::selection_breadth`], with toggle directions from
-    // [`crate::mail_actions::actions_for`]. Reply and Reply-all target the newest
-    // message of the reader-anchored thread.
+    // Reply and Reply-all target the newest message in the reader-anchored thread.
     pub(crate) fn resolve_shortcut(&self, action: shortcuts::ShortcutAction) -> Option<Message> {
         use shortcuts::ShortcutAction::*;
         match action {
@@ -102,8 +93,7 @@ impl State {
             .unwrap_or_default()
     }
 
-    // The newest message of one conversation, which Reply and Forward compose
-    // against: `last()` of the oldest-first `Conversation::message_ids`.
+    // Conversation message IDs are ordered oldest first.
     pub(crate) fn newest_message_of(&self, conversation_id: &str) -> Option<String> {
         self.store
             .conversations_shared(&self.selection)
@@ -284,9 +274,7 @@ impl State {
         }
     }
 
-    // Opens `conversation_id` in the reader and marks it read. Where read mail
-    // leaves the list, the mark waits until the reader moves on, so the open
-    // row does not vanish under the pointer.
+    // Defer the read mark if it would remove the open conversation from the list.
     pub(crate) fn open_conversation(&mut self, conversation_id: String) {
         if self
             .deferred_read
@@ -530,11 +518,7 @@ impl State {
         self.rules_count_label = crate::settings_view::rules_count_label(self.rules.len());
     }
 
-    // Arm the canonical Block-sender confirmation, the single path every Block
-    // sender row or pill funnels through.
-    //
-    // `self.privacy` is untouched until `ConfirmBlockSender` resolves
-    // affirmatively, so no surface may call `block_sender` directly.
+    // The confirmation must resolve before modifying sender privacy.
     pub(crate) fn arm_block_sender_confirmation(&mut self, addr: String) {
         self.pending_block_sender = Some(addr);
         self.confirm_block_sender = enzui_iced_core::confirm::ConfirmState::new(None);

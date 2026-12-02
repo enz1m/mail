@@ -170,8 +170,6 @@ impl State {
         Task::batch([open, send])
     }
 
-    // How long until the earliest snooze or scheduled send comes due, from the
-    // local clock.
     pub(crate) fn next_snooze_wait(&self) -> Option<std::time::Duration> {
         let snoozed: Vec<model::types::MessageDate> = self
             .store

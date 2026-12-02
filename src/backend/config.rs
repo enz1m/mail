@@ -42,8 +42,6 @@ impl MailProtocol {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct AccountConfig {
-    // Opaque id assigned by the model when the account is added. Kept here so
-    // backends and the sidebar can round-trip it as a plain string.
     pub(crate) id: String,
     // Non-secret Secret Service owner component. New accounts begin with
     // their account id; connection-setting edits rotate it before publication.
@@ -114,7 +112,6 @@ pub(crate) struct SmtpConfig {
     pub(crate) encryption: Encryption,
 }
 
-// Connection encryption. Matches Apple Mail's "Connection Security" picker.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Hash)]
 pub(crate) enum Encryption {
     // Plaintext; only for closed-network testing.
@@ -226,8 +223,7 @@ pub(crate) fn parse_email(input: &str) -> Option<ParsedEmail> {
     {
         return None;
     }
-    // The domain must have at least one dot (so `x@localhost` fails, matching
-    // Apple Mail's Continue gate) and only letters/digits/hyphens/dots.
+    // Require at least one dot and restrict the domain to letters, digits, hyphens and dots.
     if !domain.contains('.') {
         return None;
     }
@@ -429,7 +425,6 @@ pub(crate) struct AccountConfigDraft {
 }
 
 impl AccountConfigDraft {
-    // Fresh draft: encryption defaults to TLS with the matching ports.
     pub(crate) fn new() -> Self {
         Self {
             protocol: MailProtocol::Imap,

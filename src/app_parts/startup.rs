@@ -70,7 +70,6 @@ impl State {
         Task::batch([local_state, preferences, shortcuts])
     }
 
-    // Folds one settled frame and, on refusal, starts its custody.
     pub(crate) fn finish_frame_load(&mut self, completion: FrameCompletion) -> Task<Message> {
         let (kind, outcome) = match completion {
             FrameCompletion::LocalState(identity, outcome) => {
@@ -98,7 +97,6 @@ impl State {
         }
     }
 
-    // Retains the unreadable bytes of one refused frame off the reducer.
     fn start_frame_custody(
         &mut self,
         kind: FrameKind,
@@ -815,10 +813,7 @@ impl State {
         self.credential_task(generation, CredentialStage::LoadForOperation, operation)
     }
 
-    // Encodes the durable Outbox entry on the bounded blocking owner.
-    //
-    // The Outbox copy stays authoritative throughout; a failure to encode is a
-    // retryable notice, never a send.
+    // Keep the durable Outbox entry if encoding fails so the send can be retried.
     fn start_outgoing_mime(&mut self, pending_id: String) -> Task<Message> {
         let Some(pending) = self
             .pending_send
@@ -843,10 +838,7 @@ impl State {
         )
     }
 
-    // Folds one startup custody answer into the visible attachment state.
-    //
-    // A cleanup failure keeps the reconcile pass owed, so close settlement
-    // cannot treat unproven custody as settled.
+    // Failed startup cleanup leaves attachment custody unresolved and can veto close.
     pub(crate) fn apply_attachment_startup_survey(
         &mut self,
         cleanup: Result<(), attachment_store::AttachmentFailure>,

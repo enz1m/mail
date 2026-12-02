@@ -511,11 +511,7 @@ impl State {
         )
     }
 
-    // Whether one message may run while a persisted frame is still pending.
-    //
-    // `install_settled_frames` replaces the mailbox, preferences and shortcuts
-    // wholesale, so anything mutating persisted state is refused first. An
-    // allowlist, so a new message is refused until classified.
+    // Only allow classified messages while pending frame reads can replace persisted state.
     pub(crate) fn startup_message_allowed(&self, message: &Message) -> bool {
         if !self.startup.pending() {
             return true;
@@ -601,8 +597,6 @@ impl State {
         )
     }
 
-    // States that a refused action was not applied, and will work once loading
-    // ends.
     pub(crate) fn notify_startup_loading(&mut self) {
         self.mail_notice = Some(MailNotice {
             title: crate::l10n::tr("Still loading your saved mail"),

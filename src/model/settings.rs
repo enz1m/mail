@@ -1,10 +1,4 @@
-//! Settings-subsystem state: the pure half of the Settings surface, whose view
-//! half is `settings_view.rs`.
-//!
-//! It makes the account-configuration layer in `backend/config.rs` reachable
-//! from the UI. The Add-Account password is moved into the framework
-//! credential store before an account is published; `AccountConfig` carries
-//! no secret bytes.
+//! Mail settings keep account secrets in the credential store, outside AccountConfig.
 
 use crate::backend::config::{
     AccountConfig, AccountConfigDraft, DraftError, ParsedEmail, ProviderPreset, SignInRoute,

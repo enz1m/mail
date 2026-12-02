@@ -1,11 +1,5 @@
-//! One instance per user that also answers the desktop's Search.
-//!
-//! The owner holds the `org.freedesktop.Application` service itself, so the
-//! Search provider is served on the bus name and object path the installed
-//! declaration names, and a chosen result wakes the same subscription as a
-//! forwarded launch. Launch semantics match
-//! `enzui_widgets::single_instance::SingleInstance`: a later launch forwards
-//! its request and exits.
+//! The owner serves desktop search and receives launches over the application bus name.
+//! Later launches forward their requests and exit.
 
 use std::time::Instant;
 
@@ -36,8 +30,6 @@ pub(crate) struct AppInstance {
     searches: Option<SearchInbox>,
 }
 
-// What one wake delivered: launches to route, Search choices to show, and the
-// task that raises the window for each.
 pub(crate) struct Drained<M> {
     pub(crate) launches: Vec<ApplicationIntent>,
     pub(crate) searches: Vec<SearchRequest>,
@@ -78,7 +70,6 @@ impl AppInstance {
         }
     }
 
-    // Whether later launches and the desktop's Search reach this process.
     pub(crate) fn is_shared(&self) -> bool {
         self.service.is_some()
     }

@@ -74,7 +74,6 @@ impl State {
         )
     }
 
-    // Records how a browser sign-in ended, on the form it was started from.
     pub(crate) fn finish_oauth_sign_in(
         &mut self,
         generation: u64,
@@ -85,7 +84,6 @@ impl State {
             .as_ref()
             .is_none_or(|(live, _, _)| *live != generation)
         {
-            // A superseded sign-in; its grant (if any) is dropped.
             return Task::none();
         }
         let Some((_, _, binding)) = self.oauth_sign_in.take() else {
@@ -150,7 +148,6 @@ impl State {
         self.settings.edit_account.oauth = OAuthSignInStatus::NotStarted;
     }
 
-    // Ends a sign-in, or drops a grant, that belongs to the account edit.
     pub(crate) fn end_edit_oauth_sign_in(&mut self) {
         let for_edit = self
             .oauth_sign_in
@@ -207,12 +204,7 @@ impl State {
         )
     }
 
-    // Number of blocking submissions still charged against the shared pool.
-    //
-    // [`enzui_iced_core::blocking_task::BlockingTaskCancellation`] settles a
-    // future as `Cancelled` before the synchronous call exits, so a closure can
-    // still be inside libcurl after `mail_cancel` cleared; close settlement reads
-    // this real occupancy.
+    // A cancelled future can settle while libcurl still occupies the worker.
     pub(crate) fn blocking_pool_live(&self) -> usize {
         self.blocking_tasks.dispatcher().snapshot().live()
     }
@@ -279,12 +271,7 @@ impl State {
         )
     }
 
-    // Route one attach-chooser terminal outcome; every path converges here.
-    //
-    // Success appends the chosen local files to the open compose, and a result
-    // with no local file becomes a notice. User cancellation leaves compose
-    // untouched with no notice. Every failure class shows
-    // [`picker::failure_text`].
+    // Cancelling attachment selection leaves the draft unchanged and produces no notice.
     pub(crate) fn finish_attach_pick(
         &mut self,
         target: picker::PickerTarget,

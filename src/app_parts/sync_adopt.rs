@@ -454,8 +454,6 @@ impl State {
             candidate_state,
             fetched_payloads,
         });
-        // The last saved mailbox stays visible until the snapshot is durable;
-        // a routine save is not news.
         self.mail_notice = None;
         self.save_sync_adoption()
     }

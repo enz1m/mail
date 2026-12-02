@@ -55,9 +55,6 @@ impl State {
                 match outcome {
                     ClickOutcome::Ignored => {}
                     ClickOutcome::Activated(activated) => {
-                        // A plain click opens and empties the set, the only exit from a
-                        // multi-selection. The clicked row becomes the range anchor without
-                        // joining.
                         use enzui_iced_core::drag::ItemId as AnchorId;
                         self.row_selection.replace(
                             std::iter::empty::<AnchorId>(),
@@ -68,9 +65,6 @@ impl State {
                         self.narrow_nav.on_select(true);
                     }
                     ClickOutcome::Selected { .. } => {
-                        // A modifier click multi-selects in place; the set's verbs live on the
-                        // right-click menu and mailbox kebab.
-
                         // With two or more selected, `view::reader_pane` shows an explicit count.
                         // A Ctrl+click that deselected the clicked row must not leave the reader
                         // anchored to it.
@@ -136,8 +130,7 @@ impl State {
                 return task;
             }
             Message::RequestOpenUrl(href) => {
-                // HTML mail can say "your bank" while linking elsewhere, so the dialog shows
-                // the full sanitised href and requires an affirmative action.
+                // Show the full confirmed destination because anchor text can conceal it.
                 self.link_open_notice = None;
                 self.pending_open_url = Some(href);
                 self.confirm_open_url = enzui_iced_core::confirm::ConfirmState::new(None);
@@ -192,8 +185,6 @@ impl State {
                 }
             }
             Message::OpenUrlFinished(outcome) => {
-                // Success creates no "opened" state; typed failures become a global notice,
-                // and cancellation clears it.
                 self.link_open_notice = link_launcher::failure_text(&outcome);
             }
             Message::DismissOpenUrlNotice => {
@@ -581,7 +572,6 @@ impl State {
                 ));
             }
             Message::ComposeRecipientMenuEvent(event) => {
-                // Rebuilt on open so it offers only the lines still hidden.
                 if matches!(
                     event,
                     enzui_iced_widgets::menu_button::MenuButtonEvent::Open(_)

@@ -208,8 +208,6 @@ impl State {
                             self.announce_new_mail(&account_id, mailbox, &before, had_cached);
                         }
                         self.reconcile_selection();
-                        // A finished sync says nothing: the refresh control
-                        // stops spinning, and an earlier failure notice goes.
                         self.mail_notice = None;
                         self.attachment_reconcile_needed = true;
                         let cleanup = self.reconcile_attachment_store_task();
@@ -576,8 +574,6 @@ impl State {
             // arms the shared confirmation; only `ConfirmBlockSender` calls
             // `block_sender`, which keeps the blocklist-beats-allowlist invariant.
             Message::BlockSenderOf(message_id) => {
-                // An unresolved message id is inert (`missing_sender_block_request_is_inert`);
-                // never arm with an empty address.
                 if let Some(addr) = self
                     .store
                     .message(&message_id)

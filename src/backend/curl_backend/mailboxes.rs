@@ -56,7 +56,6 @@ impl ImapMailboxNames {
     }
 }
 
-// Discovered names per account endpoint for the life of the process.
 static DISCOVERED: LazyLock<Mutex<HashMap<String, ImapMailboxNames>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
@@ -74,8 +73,7 @@ fn cached_names(config: &AccountConfig) -> Option<ImapMailboxNames> {
         .and_then(|cache| cache.get(&account_key(config)).cloned())
 }
 
-// Drops the cached names so the next operation lists the server again, as
-// after a refused `STATUS` on a renamed or deleted mailbox.
+// A refused STATUS can indicate a renamed or deleted mailbox, so retire the cached names.
 pub(super) fn forget_mailbox_names(config: &AccountConfig) {
     if let Ok(mut cache) = DISCOVERED.lock() {
         cache.remove(&account_key(config));

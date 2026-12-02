@@ -1,9 +1,4 @@
-//! Settings surface, backed by `model/settings.rs`.
-//!
-//! The framework preset owns page navigation, settings chrome, pinned actions,
-//! modality and adaptive dialog/sheet geometry. Pane controls use catalog
-//! widgets, so this module only maps mail's model and reducer messages into
-//! that vocabulary.
+//! Mail settings use shared navigation, modality and compact sheet placement.
 
 use iced::widget::{Space, row};
 use iced::{Alignment, Element, Length};

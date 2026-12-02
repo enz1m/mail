@@ -449,8 +449,6 @@ impl State {
         if !self.invalidate_mailbox_syncs(true) {
             return Task::none();
         }
-        // The refresh button spins while this runs; a finished or failed
-        // sync replaces any notice an earlier one left.
         self.mail_notice = None;
         self.queue_mailbox_sync(config, mailbox)
     }

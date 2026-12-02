@@ -17,8 +17,6 @@
     </clipPath>
   </defs>
 
-  <!-- landscape keyline; envelope 96 x 68 (16..112 x 30..98); flap edges from (10 26)/(118 26) to the apex (64 69),
-       tip rounded 6 px back along each edge -->
   <g filter="url(#enz-mail-drop)">
     <rect x="16" y="30" width="96" height="68" rx="9" fill="#FFFFFF"/>
   </g>

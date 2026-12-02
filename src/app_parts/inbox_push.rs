@@ -3,9 +3,7 @@ use super::*;
 use backend::inbox_watch::{InboxWatchEvent, InboxWatchUpdate};
 
 impl State {
-    // Watch `config`'s Inbox for pushes with `secret`, the credential its
-    // sync is about to use, unless a watch with these settings runs or the
-    // account's watch gave up.
+    // Watch only when no matching Inbox subscription is active or exhausted.
     pub(crate) fn start_inbox_watch(&mut self, config: &backend::AccountConfig, secret: &Secret) {
         if config.protocol != backend::MailProtocol::Imap
             || self.close_settlement.is_some()
@@ -23,8 +21,7 @@ impl State {
         }
     }
 
-    // A change on the server syncs the Inbox; a watch that gave up is
-    // forgotten until it is worth asking again.
+    // A failed watch remains paused until a later sync can retry it.
     pub(crate) fn reduce_inbox_watch(&mut self, update: InboxWatchUpdate) -> Task<Message> {
         let current = self
             .inbox_watches

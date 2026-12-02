@@ -25,9 +25,6 @@ pub(crate) enum RecipientField {
 pub(crate) enum SearchScope {
     #[default]
     AllMailboxes,
-    // Restrict search to the currently-selected sidebar row (mailbox /
-    // favourite / smart mailbox / folder). Matches only messages that
-    // `selection_matches` accepts under the current [`SidebarSelection`].
     CurrentMailbox,
 }
 
@@ -56,7 +53,6 @@ impl OAuthHandoff {
         Self(std::sync::Arc::new(std::sync::Mutex::new(Some(settlement))))
     }
 
-    // The sign-in's result; a worker that stopped is a failure.
     pub(crate) fn take(&self) -> Option<Result<Secret, backend::curl_backend::oauth::SignInError>> {
         let settlement = self.0.lock().ok()?.take()?;
         Some(settlement.into_result().unwrap_or_else(|_| {
@@ -121,8 +117,6 @@ pub(crate) enum Message {
     CancelQuickReply,
     QuickReplySend,
     QuickReplyExpand,
-    // An attachment preview's bytes arrived, keyed by payload id; `None` when
-    // it cannot be previewed.
     AttachmentPreviewLoaded(String, Option<PreviewPayload>),
     SearchServer,
     Unsubscribe(String),
@@ -131,7 +125,6 @@ pub(crate) enum Message {
     // Terminal typed outcome from the framework OpenURI portal, routed here
     // as the same finish path a request that never started takes.
     OpenUrlFinished(link_launcher::LinkOpenOutcome),
-    // Dismiss the global link-open failure notice.
     DismissOpenUrlNotice,
     // Event-driven wake for the live OpenURI request, from
     // `LinkOpener::completion_subscription`.
@@ -172,9 +165,7 @@ pub(crate) enum Message {
     MailboxSyncRetryTick(u64, Instant),
 
     OpenCompose(ComposeMode),
-    // Dismiss compose without saving.
     CloseCompose,
-    // Reveal the Cc field (hidden until added or seeded).
     ShowCc,
     ShowBcc,
     ComposeRecipientMenuEvent(enzui_iced_widgets::menu_button::MenuButtonEvent),
@@ -238,7 +229,6 @@ pub(crate) enum Message {
         Result<(), attachment_store::AttachmentFailure>,
     ),
     AttachmentReconcileFinished(Result<(), attachment_store::AttachmentFailure>),
-    // Startup attachment custody: the unreferenced-cleanup outcome.
     AttachmentStartupSurveyFinished(Result<(), attachment_store::AttachmentFailure>),
     AttachmentPathResolved(
         u64,
@@ -313,7 +303,6 @@ pub(crate) enum Message {
     SetAccountAppendSignature(String, bool),
     BeginAddAccount,
     CancelAddAccount,
-    // Step-1 email edits; provider detection is derived, so it cannot go stale.
     AddAccountEmailEdited(String),
     AddAccountNameEdited(String),
     AddAccountServersFound(u64, Option<crate::backend::discovery::Discovered>),
@@ -326,7 +315,6 @@ pub(crate) enum Message {
     EditAccountOAuthSignIn,
     OpenProviderHelp(model::settings::ProviderHelp),
     AddAccountOAuthCancel,
-    // The sign-in worker finished (generation, its result).
     AddAccountOAuthFinished(u64, OAuthHandoff),
     SetAddAccountIncomingEncryption(backend::Encryption),
     SetAddAccountSmtpEncryption(backend::Encryption),
@@ -389,7 +377,6 @@ pub(crate) enum Message {
     CancelMessageMove,
     PickerDialogEvent(enzui_iced_widgets::modal_host::DialogEvent<modal_focus::MessageDialog>),
     SetSnoozeChoice(String),
-    // Snooze the armed messages until the chosen time.
     ConfirmSnooze,
     RemoveSnooze,
     CancelSnooze,
@@ -402,7 +389,6 @@ pub(crate) enum Message {
     ConfirmBlockSender(enzui_iced_widgets::confirm_dialog::ConfirmDialogEvent),
     ToggleMailboxOverflow,
     CloseMailboxOverflow,
-    // Toggle one message card's action-row overflow menu.
     ToggleReaderOverflow(String),
     SetPreferPlainText(bool),
     SetDarkHtml(bool),
@@ -426,10 +412,7 @@ pub(crate) enum Message {
     // pointer and Escape dismissal cannot drift apart.
     ContextMenuEvent(u64, enzui_iced_widgets::context_menu_host::ContextMenuEvent),
     MailAction(mail_actions::MailAction, mail_actions::ActionTarget),
-    // `Mark All as Read` from the sidebar context menu, on the right-clicked row.
-    //
-    // Carries the [`SidebarSelection`] because the right-clicked mailbox is
-    // usually not the viewed one that [`Message::MarkAllRead`] acts on.
+    // Use the clicked mailbox because it can differ from the open mailbox.
     ContextMarkAllRead(SidebarSelection),
 
     AddFavorite(SidebarSelection),
@@ -451,15 +434,10 @@ pub(crate) enum Message {
         captured: bool,
     },
     Shortcuts(enzui_iced_widgets::editable_shortcuts::EditableShortcutsEvent),
-    // The off-thread override write finished; a failure becomes visible text in
-    // the pane.
     ShortcutsSaved(u64, Result<(), enzui_iced_core::persist::PersistError>),
     PersistenceBusy(PersistenceDebt),
     BlockingRetryTick,
-    // The off-thread preferences write (rules and privacy decisions) finished.
-    //
-    // The error becomes visible state, reported under the origin that armed the
-    // write.
+    // Report failures at the origin that dispatched the write.
     PreferencesSaved(
         preferences::SaveOrigin,
         preferences::PreferencesToken,

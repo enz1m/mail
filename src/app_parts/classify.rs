@@ -17,10 +17,7 @@ pub(crate) fn classify_open_search_event(
     classify_event_with_search(&event, status, true, id)
 }
 
-// Search-aware event classifier shared by both subscription function pointers
-// and route tests. While the suggestion list is open it owns Escape, arrows,
-// Home/End, Enter and Tab, so Tab advances the highlight instead of moving
-// focus into the obscured shell.
+// Keep navigation keys inside the open suggestion list.
 pub(crate) fn classify_event_with_search(
     event: &iced::Event,
     status: iced::event::Status,
