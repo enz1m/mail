@@ -18,7 +18,7 @@ use enzui_iced_core::persist::{PersistenceKind, XdgResolver};
 use enzui_iced_core::random;
 use enzui_iced_core::secure_dir::SecureRoot;
 use enzui_iced_core::tempstage::RootTempStage;
-use enzui_iced_core::user_file::{self, SavePolicy};
+use enzui_iced_core::user_file;
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -348,7 +348,7 @@ impl AttachmentStore {
         destination: &Path,
     ) -> Result<(), AttachmentFailure> {
         let bytes = self.read(attachment)?;
-        user_file::save(destination, SavePolicy::CreateNew, &bytes).map_err(|error| {
+        user_file::save_new_selection(destination, &bytes).map_err(|error| {
             let category = IoFailureCategory::classify(error.io_error());
             if error.was_published() {
                 AttachmentFailure::SaveUncertain(category)
