@@ -630,12 +630,18 @@ impl MailboxStore {
         convos.retain(|c| c.message_ids.iter().any(|id| anchors.contains(id.as_str())));
         // In Sent and Drafts every sender is the account owner, so participants come
         // from `Message::to` and the row reads "To: Alejandro".
-        if outgoing_mailbox(selection) {
+        if outgoing_mailbox(selection) && !convos.is_empty() {
+            let mut messages_by_id = HashMap::with_capacity(self.messages.len());
+            for message in &self.messages {
+                messages_by_id.entry(message.id.as_str()).or_insert(message);
+            }
             for convo in &mut convos {
                 let mut names: Vec<String> = Vec::new();
                 let mut seen_lower: Vec<String> = Vec::new();
                 for mid in &convo.message_ids {
-                    let Some(m) = self.message(mid) else { continue };
+                    let Some(m) = messages_by_id.get(mid.as_str()) else {
+                        continue;
+                    };
                     for addr in &m.to {
                         let display = display_name_of(addr);
                         if display.is_empty() {
