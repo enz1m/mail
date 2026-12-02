@@ -1,6 +1,41 @@
 use super::*;
 
 #[test]
+fn malformed_recipient_keeps_the_message_in_compose() {
+    let mut state = boot_state();
+    let _ = state.update(Message::OpenCompose(ComposeMode::New));
+    for address in [
+        "notes@@example.com",
+        "notes@",
+        "notes@example.",
+        "valid@example.com, notes@@example.com",
+    ] {
+        let _ = state.update(Message::ComposeToEdited(address.into()));
+        assert!(!state.compose.can_send(), "{address}");
+        let _ = state.update(Message::SendCompose);
+        assert!(state.pending_send.is_none(), "{address}");
+        assert!(state.compose.open);
+        assert_eq!(state.compose.to, address);
+    }
+
+    let _ = state.update(Message::ComposeToEdited(
+        r#"Notes <notes+receipt@example.com>, "notes@desk"@example.com"#.into(),
+    ));
+    assert!(state.compose.can_send());
+    let _ = state.update(Message::SendCompose);
+    let pending = state
+        .pending_send
+        .as_mut()
+        .expect("a valid send was queued");
+    assert_eq!(
+        pending.smtp_envelope_recipients().unwrap(),
+        ["notes+receipt@example.com", r#""notes@desk"@example.com"#]
+    );
+    pending.cc_raw = "notes@@example.com".into();
+    assert!(pending.smtp_envelope_recipients().is_err());
+}
+
+#[test]
 fn the_picked_from_account_is_the_account_the_send_uses() {
     let mut s = boot_state();
 

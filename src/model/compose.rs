@@ -149,9 +149,11 @@ impl ComposeState {
 
     pub(crate) fn has_sendable_address(&self) -> bool {
         let all = format!("{}, {}, {}", self.to, self.cc, self.bcc);
-        split_addresses(&all)
-            .iter()
-            .any(|a| email_token(a).contains('@'))
+        let addresses = split_addresses(&all);
+        !addresses.is_empty()
+            && addresses
+                .iter()
+                .all(|address| validate_address_shape(email_token(address)).is_ok())
     }
 
     pub(crate) fn can_send(&self) -> bool {
@@ -233,7 +235,16 @@ impl EnvelopeRefusal {
 }
 
 fn validate_address_shape(address: &str) -> Result<(), EnvelopeRefusal> {
-    if address.is_empty() || !address.contains('@') {
+    let (local, domain) = address.rsplit_once('@').ok_or(EnvelopeRefusal)?;
+    let quoted_local = local.len() >= 2 && local.starts_with('"') && local.ends_with('"');
+    if local.is_empty()
+        || domain.is_empty()
+        || domain.starts_with('.')
+        || domain.ends_with('.')
+        || domain.contains("..")
+        || domain.contains(char::is_whitespace)
+        || (!quoted_local && (local.contains('@') || local.contains(char::is_whitespace)))
+    {
         Err(EnvelopeRefusal)
     } else {
         Ok(())
@@ -504,7 +515,7 @@ impl ComposeController<'_> {
     pub(crate) fn try_send_compose(
         &mut self,
     ) -> Result<bool, enzui_iced_core::local_time::LocalCivilTimeError> {
-        if !self.compose.has_recipient() {
+        if !self.compose.has_sendable_address() {
             return Ok(false);
         }
         // An earlier pending send commits first so a second Send never loses it.
