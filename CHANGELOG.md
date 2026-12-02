@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10 — 2026-12-02
+
+- Sent mailbox conversations load faster.
+
 ## 0.1.9 — 2026-12-02
 
 - Messages started from other apps keep their cc and bcc recipients and attachments.
