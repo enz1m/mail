@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.9 — 2026-12-02
+
+- Messages started from other apps keep their cc and bcc recipients and attachments.
+
+## 0.1.8 — 2026-12-01
 
 - Preview local rewrites and proofreads in the composer and summarize the open thread.
 
