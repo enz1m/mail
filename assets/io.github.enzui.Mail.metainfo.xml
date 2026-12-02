@@ -30,6 +30,9 @@
   <icon type="stock">io.github.enzui.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.11" date="2026-12-02">
+      <description><p>Compose from the New Message action, catch invalid recipient addresses before sending, and save attachments through the file chooser. The Flatpak follows your system theme.</p></description>
+    </release>
     <release version="0.1.10" date="2026-12-02">
       <description><p>Sent mailbox conversations load faster.</p></description>
     </release>
