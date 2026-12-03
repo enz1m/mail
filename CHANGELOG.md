@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12 — 2026-12-03
+
+- Save attachments to folders selected in the desktop file chooser.
+
 ## 0.1.10 — 2026-12-02
 
 - Sent mailbox conversations load faster.

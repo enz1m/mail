@@ -35,6 +35,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.12" date="2026-12-03">
+      <description><p>Save attachments to folders selected in the desktop file chooser.</p></description>
+    </release>
     <release version="0.1.11" date="2026-12-02">
       <description><p>Compose from the New Message action, catch invalid recipient addresses before sending, and save attachments through the file chooser. The Flatpak follows your system theme.</p></description>
     </release>
