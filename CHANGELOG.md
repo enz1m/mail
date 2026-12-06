@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13 — 2026-12-06
+
+- Older messages you load stay loaded when you change your search, and messages deleted on the server are removed even when they are outside the sync window.
+
 ## 0.1.12 — 2026-12-03
 
 - Save attachments to folders selected in the desktop file chooser.

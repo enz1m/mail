@@ -30,6 +30,9 @@
   <icon type="stock">io.github.enzui.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.13" date="2026-12-06">
+      <description><p>Older messages you load stay loaded when you change your search, and messages deleted on the server are removed even when they are outside the sync window.</p></description>
+    </release>
     <release version="0.1.12" date="2026-12-03">
       <description><p>Save attachments to folders selected in the desktop file chooser.</p></description>
     </release>
