@@ -532,16 +532,22 @@ impl State {
             backend::curl_backend::MailFailure,
         >,
     ) -> Task<Message> {
+        let older_page = query.is_empty();
         let current = self.search_query.trim() == query;
         match result {
-            Ok(backend::curl_backend::MailOperationOutput::Search(batch)) if current => {
-                if query.is_empty() && batch.messages.is_empty() {
+            Ok(backend::curl_backend::MailOperationOutput::Search(batch))
+                if older_page || current =>
+            {
+                if older_page && batch.messages.is_empty() {
                     self.older_mailboxes_exhausted
                         .insert((batch.account_id.clone(), batch.mailbox));
                 }
                 let mut count = 0;
                 for fetched in batch.messages {
                     let mut message = fetched.message;
+                    if older_page {
+                        self.server_search_ids.remove(&message.id);
+                    }
                     if self.store.message(&message.id).is_some() {
                         continue;
                     }
@@ -549,7 +555,9 @@ impl State {
                         attachment.payload_id = None;
                         attachment.payload_identity = None;
                     }
-                    self.server_search_ids.insert(message.id.clone());
+                    if !older_page {
+                        self.server_search_ids.insert(message.id.clone());
+                    }
                     self.store.messages.push(message);
                     count += 1;
                 }
@@ -557,7 +565,9 @@ impl State {
                     self.store.mark_dirty();
                     self.reconcile_after_mutation();
                 }
-                self.server_search = ServerSearch::Found { query, count };
+                if current {
+                    self.server_search = ServerSearch::Found { query, count };
+                }
             }
             Ok(_) => {}
             Err(_) if current => {

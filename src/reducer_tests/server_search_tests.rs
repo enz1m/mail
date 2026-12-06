@@ -72,3 +72,47 @@ fn an_answer_for_an_edited_search_is_dropped() {
             .is_none()
     );
 }
+
+#[test]
+fn editing_and_clearing_search_preserves_loaded_older_mail() {
+    let (mut state, backend, config) = imap_state();
+    let recent = old_message(&config, 200, "Recent");
+    let older = old_message(&config, 150, "Older");
+    let search_only = old_message(&config, 10, "Search hit");
+    state.store.messages.push(recent);
+    for messages in [
+        vec![older.clone()],
+        vec![older.clone(), search_only.clone()],
+    ] {
+        backend
+            .search_batches
+            .lock()
+            .expect("search batches lock")
+            .push_back(backend::curl_backend::SyncBatch {
+                older_than_uid: None,
+                retained: Vec::new(),
+                account_id: config.id.clone(),
+                mailbox: MailboxKind::Inbox,
+                uid_validity: 77,
+                sync_generation: 0,
+                coverage: backend::curl_backend::SyncCoverage::Complete,
+                messages: messages
+                    .into_iter()
+                    .map(|message| fetched_message(message, 0))
+                    .collect(),
+            });
+    }
+    let task = state.load_older_mailbox();
+    let _ = state.update(Message::SearchEdited("Search hit".to_owned()));
+    let _ = apply_task(&mut state, task);
+    assert!(state.store.message(&older.id).is_some());
+
+    let task = state.update(Message::SearchServer);
+    let _ = apply_task(&mut state, task);
+    assert!(state.store.message(&search_only.id).is_some());
+    let _ = state.update(Message::SearchEdited("Different query".to_owned()));
+    assert!(state.store.message(&older.id).is_some());
+    assert!(state.store.message(&search_only.id).is_none());
+    let _ = state.update(Message::SearchCleared);
+    assert!(state.store.message(&older.id).is_some());
+}
