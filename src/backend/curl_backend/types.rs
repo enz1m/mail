@@ -151,6 +151,7 @@ pub(crate) struct FetchedMessage {
 #[derive(Clone, Debug)]
 pub(crate) struct SyncBatch {
     pub(crate) older_than_uid: Option<u32>,
+    pub(crate) missing_older_uids: std::collections::HashSet<u32>,
     pub(crate) retained: Vec<RetainedMessage>,
     pub(crate) account_id: String,
     pub(crate) mailbox: MailboxKind,
@@ -352,6 +353,7 @@ pub(crate) struct SyncRequest {
     // `(uid_validity, uid)` of messages the app already holds in the mailbox
     // being synced; a sync fetches only their flags.
     pub(crate) known: Vec<(u32, u32)>,
+    pub(crate) check_older: Vec<(u32, u32)>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

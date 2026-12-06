@@ -397,6 +397,18 @@ fn mailbox_fixture_with(
                     .to_owned()
                 } else if upper.starts_with("STATUS") {
                     format!("* STATUS INBOX (MESSAGES {count} UIDVALIDITY 7)\r\n")
+                } else if let Some(set) = upper.strip_prefix("UID SEARCH UID ") {
+                    let uids = set
+                        .split(',')
+                        .flat_map(|part| {
+                            let (first, last) = part.split_once(':').unwrap_or((part, part));
+                            first.parse::<u32>().unwrap()..=last.parse::<u32>().unwrap()
+                        })
+                        .filter(|uid| uid % 2 == 0 && *uid <= count * 2)
+                        .map(|uid| uid.to_string())
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    format!("* SEARCH {uids}\r\n")
                 } else if upper.starts_with("UID SEARCH") {
                     let range = upper
                         .strip_prefix("UID SEARCH ")
@@ -489,6 +501,34 @@ fn server_search_and_older_pages_fetch_only_bounded_missing_messages() {
 }
 
 #[test]
+fn sync_checks_only_cached_uids_outside_the_recent_window() {
+    let (port, stop, server) = mailbox_fixture(205);
+    let batch = super::operations::sync_mailbox(
+        6,
+        &loopback_config(port),
+        &Secret::new(b"generated-password".to_vec()),
+        &AtomicBool::new(false),
+        MailboxKind::Inbox,
+        &[],
+        &[(7, 2), (7, 3), (7, 4), (6, 9), (7, 10), (7, 12)],
+    );
+    stop.store(true, Ordering::Relaxed);
+    let commands = server.join().unwrap();
+    let batch = batch.unwrap();
+    assert_eq!(batch.older_than_uid, Some(12));
+    assert_eq!(batch.messages.len(), 200);
+    assert_eq!(batch.missing_older_uids, [3].into());
+    assert_eq!(
+        commands
+            .iter()
+            .filter(|command| command.starts_with("FULL UID SEARCH UID "))
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        ["FULL UID SEARCH UID 2:4,10"],
+    );
+}
+
+#[test]
 fn special_use_mailboxes_are_discovered_and_quoted_on_the_wire() {
     let (port, stop, server) = mailbox_fixture(3);
     let batch = super::operations::sync_mailbox(
@@ -497,6 +537,7 @@ fn special_use_mailboxes_are_discovered_and_quoted_on_the_wire() {
         &Secret::new(b"generated-password".to_vec()),
         &AtomicBool::new(false),
         MailboxKind::Junk,
+        &[],
         &[],
     );
     stop.store(true, Ordering::Relaxed);

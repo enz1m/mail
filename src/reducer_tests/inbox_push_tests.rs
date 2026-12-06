@@ -63,6 +63,7 @@ fn sync_inbox(
         .expect("sync batches lock")
         .push_back(backend::curl_backend::SyncBatch {
             older_than_uid: None,
+            missing_older_uids: Default::default(),
             retained: Vec::new(),
             account_id: config.id.clone(),
             mailbox: MailboxKind::Inbox,

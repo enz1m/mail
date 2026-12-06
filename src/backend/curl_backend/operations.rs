@@ -26,6 +26,7 @@ use curl::easy::Easy;
 use enzui_iced_core::blocking_task::{BlockingTaskDispatcher, BlockingTaskOwner};
 use enzui_services::credential_store::Secret;
 use imap_proto::{AttributeValue, Response};
+use std::collections::HashSet;
 use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -172,6 +173,7 @@ impl MailBackend for CurlMailBackend {
                 &cancel,
                 mailbox,
                 &request.known,
+                &request.check_older,
             )
             .map(MailOperationOutput::Inbox)
         })
@@ -328,6 +330,7 @@ pub(super) fn sync_mailbox(
     cancel: &AtomicBool,
     mailbox: MailboxKind,
     known: &[(u32, u32)],
+    check_older: &[(u32, u32)],
 ) -> MailResult<SyncBatch> {
     validate_supported_config(config)?;
     if cancel.load(Ordering::Relaxed) {
@@ -353,7 +356,7 @@ pub(super) fn sync_mailbox(
     let uid_validity = parse_uid_validity(&status)?;
     let message_count = parse_message_count(&status)?;
     let window_search = window_search_command(message_count, SYNC_WINDOW_MESSAGES);
-    session.run(
+    let selected = session.run(
         &format!("EXAMINE {mailbox_name}"),
         MAX_CONTROL_RESPONSE_BYTES,
     )?;
@@ -411,6 +414,43 @@ pub(super) fn sync_mailbox(
             )
         },
     )?;
+    let older_than_uid = (message_count > SYNC_WINDOW_MESSAGES)
+        .then(|| population.uids.first().copied())
+        .flatten();
+    let mut missing_older_uids = HashSet::new();
+    if let Some(first) = older_than_uid
+        && !check_older.is_empty()
+        && parse_uid_validity(&selected).ok() == Some(uid_validity)
+    {
+        let mut uids: Vec<_> = check_older
+            .iter()
+            .filter_map(|&(validity, uid)| (validity == uid_validity && uid < first).then_some(uid))
+            .collect();
+        uids.sort_unstable();
+        uids.dedup();
+        for page in uids.chunks(500) {
+            let response = session.run(
+                &format!("UID SEARCH UID {}", uid_set(page)),
+                MAX_CONTROL_RESPONSE_BYTES,
+            )?;
+            let present = bounded_uid_population(parse_search_uids(&response)?)?;
+            if !present
+                .uids
+                .iter()
+                .all(|uid| page.binary_search(uid).is_ok())
+            {
+                return Err(MailFailure::new(
+                    MailFailureKind::Protocol,
+                    "IMAP search returned a UID outside the requested set",
+                ));
+            }
+            missing_older_uids.extend(
+                page.iter()
+                    .copied()
+                    .filter(|uid| present.uids.binary_search(uid).is_err()),
+            );
+        }
+    }
     let verified = search_window(&mut session)?;
     let final_status = session.run(&status_command, MAX_CONTROL_RESPONSE_BYTES)?;
     if verified.uids != population.uids || parse_uid_validity(&final_status)? != uid_validity {
@@ -421,11 +461,8 @@ pub(super) fn sync_mailbox(
     }
     let coverage = bounded_sync_coverage(SyncCoverage::Complete, fresh.uids.len(), &messages);
     Ok(SyncBatch {
-        older_than_uid: if message_count > SYNC_WINDOW_MESSAGES {
-            population.uids.first().copied()
-        } else {
-            None
-        },
+        older_than_uid,
+        missing_older_uids,
         retained,
         account_id: config.id.clone(),
         mailbox,
@@ -515,6 +552,7 @@ pub(super) fn search_mailbox(
         if sequence <= 1 {
             return Ok(SyncBatch {
                 older_than_uid: None,
+                missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: config.id.clone(),
                 mailbox,
@@ -569,6 +607,7 @@ pub(super) fn search_mailbox(
     let coverage = bounded_sync_coverage(SyncCoverage::Complete, population.uids.len(), &messages);
     Ok(SyncBatch {
         older_than_uid: None,
+        missing_older_uids: Default::default(),
         retained: Vec::new(),
         account_id: config.id.clone(),
         mailbox,

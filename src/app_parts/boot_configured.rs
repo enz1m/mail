@@ -769,6 +769,7 @@ impl State {
             notifications: enzui_iced_core::persist::Tracked::new(loaded_preferences.notifications),
             message_plain_text: HashMap::new(),
             quoted_text_expanded: HashSet::new(),
+            older_mail_checks: HashMap::new(),
             older_mailboxes_exhausted: HashSet::new(),
             conversation_scroll: enzui_iced_widgets::scroll_view::ScrollTranslation::new(),
             attachment_reminder_open: false,

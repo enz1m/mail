@@ -62,6 +62,7 @@ fn complete_mailbox_snapshot_durably_retires_only_absent_exact_scope_rows() {
         config,
         backend::curl_backend::SyncBatch {
             older_than_uid: None,
+            missing_older_uids: Default::default(),
             retained: Vec::new(),
             account_id: "acct-sync".to_owned(),
             mailbox: MailboxKind::Inbox,
@@ -141,6 +142,7 @@ fn stale_attachment_completion_cannot_attach_bytes_to_a_reused_uid_row() {
         72,
         backend::curl_backend::SyncBatch {
             older_than_uid: None,
+            missing_older_uids: Default::default(),
             retained: Vec::new(),
             account_id: "acct-stale".to_owned(),
             mailbox: MailboxKind::Inbox,
@@ -312,6 +314,7 @@ fn pending_mutation_identity_survives_complete_snapshot_merge() {
             43,
             backend::curl_backend::SyncBatch {
                 older_than_uid: None,
+                missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: "acct-overlap".to_owned(),
                 mailbox: MailboxKind::Inbox,
@@ -365,6 +368,7 @@ fn capped_mailbox_response_never_authorizes_absence_or_replacement() {
         config,
         backend::curl_backend::SyncBatch {
             older_than_uid: None,
+            missing_older_uids: Default::default(),
             retained: Vec::new(),
             account_id: "acct-partial".to_owned(),
             mailbox: MailboxKind::Inbox,
@@ -397,7 +401,7 @@ fn capped_mailbox_response_never_authorizes_absence_or_replacement() {
 }
 
 #[test]
-fn recent_window_sync_preserves_older_cached_mail_but_not_old_uidvalidity() {
+fn recent_window_sync_preserves_older_mail_until_deletion_is_confirmed() {
     let mut state = production_state_for_mail_backend();
     let mut message = model::fixture::seed().messages.remove(0);
     message.account_id = "acct-window".into();
@@ -407,12 +411,27 @@ fn recent_window_sync_preserves_older_cached_mail_but_not_old_uidvalidity() {
     stale.id = "imap-acct-window-6-2".into();
     let mut deleted = message.clone();
     deleted.id = "imap-acct-window-7-205".into();
-    state.store.messages = vec![message, stale, deleted];
+    let mut ghost = message.clone();
+    ghost.id = "imap-acct-window-7-3".into();
+    ghost.body_state = model::types::MessageBodyState::Malformed;
+    let mut protected = message.clone();
+    protected.id = "imap-acct-window-7-4".into();
+    let protected_target = State::imap_server_target(&protected).unwrap();
+    state
+        .pending_server_mutations
+        .push(crate::local_state::PendingServerMutation {
+            id: 1,
+            target_ids: vec![protected.id.clone()],
+            server_targets: vec![protected_target],
+            kind: crate::local_state::ServerMutationKind::SetUnread(false),
+        });
+    state.store.messages = vec![message, stale, deleted, ghost, protected];
     let candidate = state
         .complete_sync_candidate(
             9,
             backend::curl_backend::SyncBatch {
                 older_than_uid: Some(200),
+                missing_older_uids: [3, 4].into(),
                 retained: vec![backend::curl_backend::RetainedMessage {
                     uid: 200,
                     seen: true,
@@ -430,4 +449,6 @@ fn recent_window_sync_preserves_older_cached_mail_but_not_old_uidvalidity() {
     assert!(candidate.message("imap-acct-window-7-2").is_some());
     assert!(candidate.message("imap-acct-window-6-2").is_none());
     assert!(candidate.message("imap-acct-window-7-205").is_none());
+    assert!(candidate.message("imap-acct-window-7-3").is_none());
+    assert!(candidate.message("imap-acct-window-7-4").is_some());
 }

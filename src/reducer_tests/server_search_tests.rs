@@ -53,6 +53,7 @@ fn an_answer_for_an_edited_search_is_dropped() {
         .expect("search batches lock")
         .push_back(backend::curl_backend::SyncBatch {
             older_than_uid: None,
+            missing_older_uids: Default::default(),
             retained: Vec::new(),
             account_id: config.id.clone(),
             mailbox: MailboxKind::Inbox,
@@ -90,6 +91,7 @@ fn editing_and_clearing_search_preserves_loaded_older_mail() {
             .expect("search batches lock")
             .push_back(backend::curl_backend::SyncBatch {
                 older_than_uid: None,
+                missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: config.id.clone(),
                 mailbox: MailboxKind::Inbox,

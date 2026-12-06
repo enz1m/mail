@@ -154,19 +154,28 @@ impl State {
     // Bodies incomplete at the current cap are retained; a larger cap or newer parser permits refetch.
     pub(crate) fn known_uids(&self, account_id: &str, mailbox: MailboxKind) -> Vec<(u32, u32)> {
         use model::types::MessageBodyState;
+        self.mailbox_uids(account_id, mailbox, |message| match message.body_state {
+            MessageBodyState::Malformed => false,
+            MessageBodyState::Incomplete { limit_bytes, .. } => {
+                limit_bytes >= backend::curl_backend::MAX_MESSAGE_BODY_BYTES
+            }
+            _ => true,
+        })
+    }
+
+    pub(crate) fn mailbox_uids(
+        &self,
+        account_id: &str,
+        mailbox: MailboxKind,
+        include: impl Fn(&model::types::Message) -> bool,
+    ) -> Vec<(u32, u32)> {
         self.store
             .messages
             .iter()
             .filter(|message| {
                 message.account_id == account_id
                     && message.location == model::types::MessageLocation::Mailbox(mailbox)
-                    && match message.body_state {
-                        MessageBodyState::Malformed => false,
-                        MessageBodyState::Incomplete { limit_bytes, .. } => {
-                            limit_bytes >= backend::curl_backend::MAX_MESSAGE_BODY_BYTES
-                        }
-                        _ => true,
-                    }
+                    && include(message)
             })
             .filter_map(Self::imap_server_target)
             .filter(|target| target.mailbox == mailbox)
@@ -181,6 +190,7 @@ impl State {
     ) -> Result<MailboxStore, &'static str> {
         let backend::curl_backend::SyncBatch {
             older_than_uid,
+            missing_older_uids,
             retained,
             account_id,
             mailbox,
@@ -283,9 +293,10 @@ impl State {
                 identity.uid,
             );
             protected.contains(&exact)
-                || self.server_search_ids.contains(&message.id)
                 || (identity.uid_validity == uid_validity
-                    && (population.contains(&identity.uid)
+                    && (identity.mailbox != mailbox || !missing_older_uids.contains(&identity.uid))
+                    && (self.server_search_ids.contains(&message.id)
+                        || population.contains(&identity.uid)
                         || older_than_uid.is_some_and(|start| identity.uid < start)))
         });
         // A kept message takes the server's flags unless a local change to it

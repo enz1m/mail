@@ -123,6 +123,7 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
             .pop_front()
             .unwrap_or_else(|| backend::curl_backend::SyncBatch {
                 older_than_uid: None,
+                missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: request.config.id,
                 mailbox: MailboxKind::Inbox,
@@ -195,6 +196,7 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
             .pop_front()
             .unwrap_or_else(|| backend::curl_backend::SyncBatch {
                 older_than_uid: None,
+                missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: request.config.id,
                 mailbox,
@@ -263,6 +265,7 @@ impl backend::curl_backend::MailBackend for RejectingEditMailBackend {
             Ok(backend::curl_backend::MailOperationOutput::Inbox(
                 backend::curl_backend::SyncBatch {
                     older_than_uid: None,
+                    missing_older_uids: Default::default(),
                     retained: Vec::new(),
                     account_id: request.config.id,
                     mailbox: MailboxKind::Inbox,
@@ -359,6 +362,7 @@ impl backend::curl_backend::MailBackend for RetryMailBackend {
             Ok(backend::curl_backend::MailOperationOutput::Inbox(
                 backend::curl_backend::SyncBatch {
                     older_than_uid: None,
+                    missing_older_uids: Default::default(),
                     retained: Vec::new(),
                     account_id: request.config.id,
                     mailbox: MailboxKind::Inbox,

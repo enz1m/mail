@@ -143,25 +143,42 @@ impl State {
                     config: config.clone(),
                     secret,
                     known: Vec::new(),
+                    check_older: Vec::new(),
                 },
             ),
             MailIntent::SyncMailbox {
                 config, mailbox, ..
-            } => self.mail_backend.sync_mailbox(
-                generation,
-                backend::curl_backend::SyncRequest {
-                    config: config.clone(),
-                    secret,
-                    known: self.known_uids(&config.id, *mailbox),
-                },
-                *mailbox,
-            ),
+            } => {
+                let key = (config.id.clone(), *mailbox);
+                let now = Instant::now();
+                let check_older = if self
+                    .older_mail_checks
+                    .get(&key)
+                    .is_none_or(|last| now.duration_since(*last) >= OLDER_MAIL_CHECK_INTERVAL)
+                {
+                    self.older_mail_checks.insert(key, now);
+                    self.mailbox_uids(&config.id, *mailbox, |_| true)
+                } else {
+                    Vec::new()
+                };
+                self.mail_backend.sync_mailbox(
+                    generation,
+                    backend::curl_backend::SyncRequest {
+                        config: config.clone(),
+                        secret,
+                        known: self.known_uids(&config.id, *mailbox),
+                        check_older,
+                    },
+                    *mailbox,
+                )
+            }
             MailIntent::ProbeAccountEdit(config) => self.mail_backend.probe(
                 generation,
                 backend::curl_backend::SyncRequest {
                     config: config.clone(),
                     secret,
                     known: Vec::new(),
+                    check_older: Vec::new(),
                 },
             ),
             MailIntent::SearchServer {
@@ -175,6 +192,7 @@ impl State {
                     config: config.clone(),
                     secret,
                     known: self.known_uids(&config.id, *mailbox),
+                    check_older: Vec::new(),
                 },
                 *mailbox,
                 criteria.clone(),
@@ -880,6 +898,8 @@ impl State {
             .retain(|message| message.account_id != account_id);
         self.store.accounts.retain(|item| item.id != account_id);
         self.forget_inbox_watch(&account_id);
+        self.older_mail_checks
+            .retain(|(id, _), _| *id != account_id);
         self.mail_queue
             .retain(|intent| intent.config().id != account_id);
         if self

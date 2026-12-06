@@ -177,6 +177,7 @@ const CLOSE_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 const CLOSE_RETRY_INTERVAL: Duration = Duration::from_millis(200);
 const BLOCKING_RETRY_INTERVAL: Duration = Duration::from_millis(200);
 const MAILBOX_SYNC_INTERVAL: Duration = Duration::from_secs(5 * 60);
+const OLDER_MAIL_CHECK_INTERVAL: Duration = Duration::from_mins(15);
 const MAILBOX_SYNC_RETRY_DELAYS: [Duration; 6] = [
     Duration::from_secs(2),
     Duration::from_secs(5),
@@ -361,6 +362,7 @@ pub(crate) struct State {
     notifications: enzui_iced_core::persist::Tracked<notification_settings::NotificationSettings>,
     message_plain_text: HashMap<String, bool>,
     quoted_text_expanded: HashSet<String>,
+    older_mail_checks: HashMap<(String, MailboxKind), Instant>,
     older_mailboxes_exhausted: HashSet<(String, MailboxKind)>,
     conversation_scroll: enzui_iced_widgets::scroll_view::ScrollTranslation,
     attachment_reminder_open: bool,
