@@ -647,3 +647,4 @@ mail-provider-sign-in-next = In de volgende stap meldt { $value } je aan in je b
 mail-oauth-wrong-account = Je bent aangemeld als { $signed_in }, maar dit account is { $expected }. Meld je aan als { $expected } of ga terug en wijzig het adres.
 
 mail-transport-error-18 = Je aanmelding voor dit account is verlopen of ingetrokken. Open in Instellingen Accounts, kies Account bewerken en meld je opnieuw aan.
+mail-international-address-unsupported = Deze mailserver kan niet verzenden van of naar adressen met niet-ASCII-tekens. Wijzig die adressen en probeer het opnieuw.

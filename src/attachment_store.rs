@@ -802,7 +802,9 @@ fn encode_mime_part(attachment: &Attachment, bytes: &[u8]) -> Vec<u8> {
         .collect::<String>();
     let encoded = base64(bytes);
     let mut out = format!(
-        "Content-Type: {mime}; name=\"{name}\"\r\nContent-Disposition: attachment; filename=\"{name}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+        "Content-Type: {mime}{}\r\nContent-Disposition: attachment{}\r\nContent-Transfer-Encoding: base64\r\n\r\n",
+        headers::filename_parameters("name", &name),
+        headers::filename_parameters("filename", &name),
     )
     .into_bytes();
     for chunk in encoded.as_bytes().chunks(76) {
@@ -950,17 +952,32 @@ mod tests {
     }
 
     #[test]
-    fn outgoing_messages_carry_an_rfc5322_date() {
-        let store = AttachmentStore::memory();
-        let mime = store
-            .outgoing_mime_bytes(&pending_with(Vec::new()))
-            .expect("MIME");
-        let mime = String::from_utf8(mime).expect("UTF-8 MIME");
+    fn outgoing_headers_are_ascii_dated_and_keep_quoted_names() {
+        let fixture = FixtureDir::new("headers");
+        let source = fixture.0.join("résumé 東京.txt");
+        std::fs::write(&source, b"payload").expect("write source fixture");
+        let store = AttachmentStore::for_root(&fixture.0.join("store")).expect("private store");
+        let attachments = store.stage_paths(vec![source], 0, 0).expect("stage");
+        let mut pending = pending_with(attachments);
+        pending.sender_name = "Jöhn Dœ".into();
+        pending.sender_email = "sender@example.invalid".into();
+        pending.to_raw = "\"Doe, Jane\" <jane@example.invalid>, another@example.invalid".into();
+        pending.cc_raw = "Zoë <zoe@example.invalid>".into();
+        pending.bcc_raw = "hidden@example.invalid".into();
+        pending.subject = "Résumé — 東京".into();
+
+        let mime = store.outgoing_mime_bytes(&pending).expect("MIME");
+        let mime = String::from_utf8(mime).expect("UTF-8 body");
         let (head, _) = mime.split_once("\r\n\r\n").expect("header block");
-        let date = head
-            .lines()
-            .find_map(|line| line.strip_prefix("Date: "))
-            .expect("Date header");
+        assert!(mime.is_ascii(), "{mime}");
+        let unfolded = head.replace("\r\n ", " ");
+        let header = |name: &str| {
+            unfolded
+                .lines()
+                .find_map(|line| line.strip_prefix(&format!("{name}: ")))
+                .map(str::to_owned)
+        };
+        let date = header("Date").expect("Date header");
         let parts = date.split(' ').collect::<Vec<_>>();
         assert_eq!(parts.len(), 6, "{date}");
         assert!(parts[0].ends_with(','));
@@ -968,6 +985,23 @@ mod tests {
             parts[5].starts_with(['+', '-']) && parts[5].len() == 5,
             "{date}"
         );
+        let decode = crate::model::header_text::decode_header_text;
+        assert_eq!(decode(&header("Subject").unwrap()), "Résumé — 東京");
+        assert_eq!(
+            decode(&header("From").unwrap()),
+            "Jöhn Dœ <sender@example.invalid>"
+        );
+        assert_eq!(
+            header("To").unwrap(),
+            "\"Doe, Jane\" <jane@example.invalid>, another@example.invalid"
+        );
+        assert_eq!(decode(&header("Cc").unwrap()), "Zoë <zoe@example.invalid>");
+        assert!(header("Bcc").is_none());
+        assert!(mime.contains("filename*=UTF-8''r%C3%A9sum%C3%A9%20%E6%9D%B1%E4%BA%AC.txt"));
+        assert!(mime.contains("name=\"=?UTF-8?B?"));
+        for line in mime.split("\r\n") {
+            assert!(line.len() <= 78, "{line}");
+        }
     }
 
     #[test]

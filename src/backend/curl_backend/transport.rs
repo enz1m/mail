@@ -194,6 +194,14 @@ pub(super) fn submit_message(
         recipients.add(recipient).map_err(mail_transport_failure)?;
     }
     drop(sender);
+    if needs_smtputf8(&request.envelope_from, &request.recipients)
+        && !smtp_offers_utf8(&request.config, &request.secret, &endpoint, &cancel)?
+    {
+        return Err(MailFailure::new(
+            MailFailureKind::InternationalAddress,
+            "SMTP server does not offer SMTPUTF8 for a non-ASCII address",
+        ));
+    }
     let credential = Credential::for_account(&request.config, &request.secret)?;
     let mut easy = Easy::new();
     configure_common(
@@ -254,6 +262,106 @@ pub(super) fn submit_message(
         super::oauth::expire_access_token(&request.secret);
     }
     sent
+}
+
+// RFC 6531: an address outside ASCII may be transmitted only through
+// SMTPUTF8, and libcurl requests it only when the server offers it.
+pub(super) fn needs_smtputf8(sender: &str, recipients: &[String]) -> bool {
+    !sender.is_ascii() || recipients.iter().any(|recipient| !recipient.is_ascii())
+}
+
+// Asks the submission server for its EHLO extensions on a separate
+// signed-in connection that never starts a mail transaction.
+fn smtp_offers_utf8(
+    config: &AccountConfig,
+    secret: &Secret,
+    endpoint: &SmtpEndpoint,
+    cancel: &AtomicBool,
+) -> MailResult<bool> {
+    let credential = Credential::for_account(config, secret)?;
+    let mut easy = Easy::new();
+    configure_common(&mut easy, &endpoint.url, &config.smtp.username, &credential)?;
+    if endpoint.require_ssl {
+        let mut transport = MailTransport::new(&mut easy);
+        transport
+            .set_require_ssl()
+            .map_err(mail_transport_failure)?;
+        let _ = transport.release();
+    }
+    easy.connect_only(true).map_err(curl_failure)?;
+    easy.perform()
+        .map_err(|error| transfer_failure(error, cancel))?;
+    let deadline = std::time::Instant::now() + CONNECT_TIMEOUT;
+    let mut request: &[u8] = b"EHLO enzui.invalid\r\n";
+    while !request.is_empty() {
+        match easy.send(request) {
+            Ok(sent) => request = &request[sent..],
+            Err(error) if error.is_again() => smtp_probe_wait(cancel, deadline)?,
+            Err(error) => return Err(transfer_failure(error, cancel)),
+        }
+    }
+    let mut response = Vec::new();
+    let mut buf = [0_u8; 4096];
+    let lines = loop {
+        if let Some(lines) = ehlo_reply_lines(&response)? {
+            break lines;
+        }
+        match easy.recv(&mut buf) {
+            Ok(0) => return Err(server_closed()),
+            Ok(read) => response.extend_from_slice(&buf[..read]),
+            Err(error) if error.is_again() => smtp_probe_wait(cancel, deadline)?,
+            Err(error) => return Err(transfer_failure(error, cancel)),
+        }
+    };
+    let _ = easy.send(b"QUIT\r\n");
+    Ok(lines.iter().any(|line| {
+        line.get(4..)
+            .and_then(|keyword| keyword.split_whitespace().next())
+            .is_some_and(|keyword| keyword.eq_ignore_ascii_case("SMTPUTF8"))
+    }))
+}
+
+// The complete multi-line EHLO reply in `response`, or `None` while the final
+// `250 ` line has not arrived.
+pub(super) fn ehlo_reply_lines(response: &[u8]) -> MailResult<Option<Vec<String>>> {
+    if response.len() > MAX_CONTROL_RESPONSE_BYTES {
+        return Err(response_too_large());
+    }
+    let text = String::from_utf8_lossy(response);
+    let mut lines = Vec::new();
+    for line in text.split_inclusive("\r\n") {
+        let Some(line) = line.strip_suffix("\r\n") else {
+            return Ok(None);
+        };
+        if !line.starts_with("250") {
+            return Err(MailFailure::new(
+                MailFailureKind::Protocol,
+                "SMTP EHLO was refused",
+            ));
+        }
+        lines.push(line.to_owned());
+        if line.as_bytes().get(3) != Some(&b'-') {
+            return Ok(Some(lines));
+        }
+    }
+    Ok(None)
+}
+
+fn smtp_probe_wait(cancel: &AtomicBool, deadline: std::time::Instant) -> MailResult<()> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(MailFailure::new(
+            MailFailureKind::Cancelled,
+            "operation cancelled before SMTP upload",
+        ));
+    }
+    if std::time::Instant::now() > deadline {
+        return Err(MailFailure::new(
+            MailFailureKind::Timeout,
+            "SMTP capability check exceeded its deadline",
+        ));
+    }
+    std::thread::sleep(std::time::Duration::from_millis(1));
+    Ok(())
 }
 
 // How a connection signs in: the account password, or an OAuth

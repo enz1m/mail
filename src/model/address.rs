@@ -212,7 +212,6 @@ pub(crate) fn parse_mailbox(text: &str) -> Option<Mailbox> {
     }
 }
 
-#[cfg(test)]
 pub(crate) fn parse_address_list(input: &str) -> Vec<Mailbox> {
     split_mailbox_text(input)
         .iter()

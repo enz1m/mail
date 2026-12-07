@@ -647,3 +647,4 @@ mail-provider-sign-in-next = I nästa steg loggar { $value } in dig i webbläsar
 mail-oauth-wrong-account = Du loggade in som { $signed_in }, men det här kontot är { $expected }. Logga in som { $expected } eller gå tillbaka och ändra adressen.
 
 mail-transport-error-18 = Din inloggning för det här kontot har gått ut eller återkallats. Öppna Konton i Inställningar, välj Redigera konto och logga in igen.
+mail-international-address-unsupported = Den här e-postservern kan inte skicka från eller till adresser med tecken utanför ASCII. Ändra adresserna och försök igen.

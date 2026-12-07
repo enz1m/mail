@@ -335,6 +335,9 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Message accepted; local copy pending" => Some("mail-message-accepted-local-copy-pending"),
         "Message remains in Outbox" => Some("mail-message-remains-in-outbox"),
         "Message sent" => Some("mail-message-sent"),
+        "This mail server cannot send to or from addresses with non-ASCII characters. Change those addresses and try again." => {
+            Some("mail-international-address-unsupported")
+        }
         "Move" => Some("mail-move"),
         "Move down" => Some("mail-move-down"),
         "Move to Junk" => Some("mail-move-to-junk"),

@@ -647,3 +647,4 @@ mail-provider-sign-in-next = A következő lépésben a(z) { $value } a böngés
 mail-oauth-wrong-account = Ön { $signed_in } néven jelentkezett be, de ez a fiók { $expected }. Jelentkezzen be { $expected } néven, vagy lépjen vissza, és módosítsa a címet.
 
 mail-transport-error-18 = A fiókba való bejelentkezése lejárt vagy visszavonták. A Beállításokban nyissa meg a Fiókokat, válassza a Fiók szerkesztését, és jelentkezzen be újra.
+mail-international-address-unsupported = Ez a levelezőszerver nem tud küldeni nem ASCII-karaktereket tartalmazó címekről vagy címekre. Módosítsa ezeket a címeket, majd próbálja újra.

@@ -647,3 +647,4 @@ mail-provider-sign-in-next = En el siguiente paso, { $value } te pedirá iniciar
 mail-oauth-wrong-account = Has iniciado sesión como { $signed_in }, pero esta cuenta es { $expected }. Inicia sesión como { $expected } o vuelve atrás y cambia la dirección.
 
 mail-transport-error-18 = Tu sesión en esta cuenta caducó o se revocó. En Ajustes, abre Cuentas, elige Editar cuenta y vuelve a iniciar sesión.
+mail-international-address-unsupported = Este servidor de correo no puede enviar desde ni hacia direcciones con caracteres que no sean ASCII. Cambia esas direcciones y vuelve a intentarlo.

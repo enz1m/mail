@@ -1,4 +1,155 @@
-//! Outgoing RFC 5322 dates.
+//! Outgoing header encoding: RFC 2047 encoded-words, RFC 2231 parameters,
+//! RFC 5322 dates and line folding.
+
+use crate::model::address::{Mailbox, parse_address_list, quote_phrase};
+
+const ENCODED_WORD_PREFIX: &str = "=?UTF-8?B?";
+const ENCODED_WORD_SUFFIX: &str = "?=";
+// 39 input bytes give 52 Base64 characters, so an encoded-word after a
+// header name still fits within 78 characters.
+const ENCODED_WORD_INPUT_BYTES: usize = 39;
+const FOLD_COLUMN: usize = 76;
+
+fn needs_encoding(value: &str) -> bool {
+    !value.is_ascii() || value.contains("=?")
+}
+
+// `value` as space-separated UTF-8 Base64 encoded-words, each split on a
+// character boundary.
+pub(super) fn encoded_words(value: &str) -> String {
+    let mut words = Vec::new();
+    let mut chunk = String::new();
+    for character in value.chars() {
+        if chunk.len() + character.len_utf8() > ENCODED_WORD_INPUT_BYTES {
+            words.push(encoded_word(&chunk));
+            chunk.clear();
+        }
+        chunk.push(character);
+    }
+    if !chunk.is_empty() || words.is_empty() {
+        words.push(encoded_word(&chunk));
+    }
+    words.join(" ")
+}
+
+fn encoded_word(chunk: &str) -> String {
+    format!(
+        "{ENCODED_WORD_PREFIX}{}{ENCODED_WORD_SUFFIX}",
+        super::base64(chunk.as_bytes())
+    )
+}
+
+// An unstructured header value such as `Subject`.
+pub(super) fn unstructured(value: &str) -> String {
+    let value = super::clean_header(value);
+    if needs_encoding(&value) {
+        encoded_words(&value)
+    } else {
+        value
+    }
+}
+
+fn phrase(name: &str) -> String {
+    let name = super::clean_header(name);
+    let name = name.trim();
+    if needs_encoding(name) {
+        encoded_words(name)
+    } else {
+        quote_phrase(name)
+    }
+}
+
+pub(super) fn mailbox(entry: &Mailbox) -> String {
+    let email = super::clean_header(&entry.email);
+    let email = email.trim();
+    if entry.name.trim().is_empty() {
+        email.to_owned()
+    } else {
+        format!("{} <{email}>", phrase(&entry.name))
+    }
+}
+
+pub(super) fn address_list(raw: &str) -> String {
+    parse_address_list(raw)
+        .iter()
+        .map(mailbox)
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+// One header field, folded at existing spaces so no line exceeds the
+// recommended length where a space allows it.
+pub(super) fn field(name: &str, value: &str) -> String {
+    let mut out = String::with_capacity(name.len() + value.len() + 8);
+    out.push_str(name);
+    out.push(':');
+    let mut column = out.len();
+    for (index, word) in value.split(' ').enumerate() {
+        if index > 0 || !word.is_empty() {
+            if index > 0 && column + 1 + word.len() > FOLD_COLUMN && column > name.len() + 1 {
+                out.push_str("\r\n");
+                column = 0;
+            }
+            out.push(' ');
+            column += 1;
+        }
+        out.push_str(word);
+        column += word.len();
+    }
+    out.push_str("\r\n");
+    out
+}
+
+const RFC2231_SEGMENT_BYTES: usize = 48;
+
+fn attribute_char(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric()
+        || matches!(
+            byte,
+            b'!' | b'#' | b'$' | b'&' | b'+' | b'-' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~'
+        )
+}
+
+// `; name="..."` for an ASCII value, otherwise RFC 2231 `name*` (with
+// continuations for long values) followed by an RFC 2047 quoted fallback
+// for clients that read only the plain parameter.
+pub(super) fn filename_parameters(parameter: &str, value: &str) -> String {
+    if !needs_encoding(value) {
+        return format!("; {parameter}=\"{value}\"");
+    }
+    let mut segments = Vec::new();
+    let mut segment = String::new();
+    for character in value.chars() {
+        let mut encoded = String::new();
+        let mut bytes = [0_u8; 4];
+        for byte in character.encode_utf8(&mut bytes).bytes() {
+            if attribute_char(byte) {
+                encoded.push(char::from(byte));
+            } else {
+                encoded.push_str(&format!("%{byte:02X}"));
+            }
+        }
+        if !segment.is_empty() && segment.len() + encoded.len() > RFC2231_SEGMENT_BYTES {
+            segments.push(std::mem::take(&mut segment));
+        }
+        segment.push_str(&encoded);
+    }
+    segments.push(segment);
+    let mut out = String::new();
+    if segments.len() == 1 {
+        out.push_str(&format!(";\r\n {parameter}*=UTF-8''{}", segments[0]));
+    } else {
+        for (index, segment) in segments.iter().enumerate() {
+            let charset = if index == 0 { "UTF-8''" } else { "" };
+            out.push_str(&format!(";\r\n {parameter}*{index}*={charset}{segment}"));
+        }
+    }
+    out.push_str(&format!(
+        ";\r\n {parameter}=\"{}\"",
+        encoded_words(value).replace(' ', "\r\n ")
+    ));
+    out
+}
 
 const WEEKDAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
 const MONTHS: [&str; 12] = [
@@ -61,6 +212,63 @@ mod tests {
     use super::*;
     use enzui_iced_core::civil_date::Date;
     use enzui_iced_core::local_time::LocalCivilTime;
+
+    fn decode_words(value: &str) -> String {
+        crate::model::header_text::decode_header_text(value)
+    }
+
+    #[test]
+    fn non_ascii_subjects_and_names_become_ascii_encoded_words() {
+        let subject = unstructured("Résumé — 東京");
+        assert!(subject.is_ascii(), "{subject}");
+        assert_eq!(decode_words(&subject), "Résumé — 東京");
+        let long = "Ünïcödé ".repeat(20);
+        let words = unstructured(long.trim());
+        assert!(words.split(' ').all(|word| word.len() <= 75));
+        assert_eq!(decode_words(&words), long.trim());
+        assert_eq!(unstructured("Plain subject"), "Plain subject");
+        assert!(unstructured("a =?x?= b").starts_with("=?UTF-8?B?"));
+
+        let from = mailbox(&Mailbox {
+            name: "Jöhn Dœ".to_owned(),
+            email: "sender@example.invalid".to_owned(),
+        });
+        assert!(from.is_ascii());
+        assert!(from.ends_with(" <sender@example.invalid>"));
+        assert_eq!(
+            address_list("\"Doe, Jane\" <jane@example.invalid>, b@example.invalid"),
+            "\"Doe, Jane\" <jane@example.invalid>, b@example.invalid"
+        );
+    }
+
+    #[test]
+    fn folded_fields_stay_short_and_unfold_losslessly() {
+        let value = encoded_words(&"東京".repeat(40));
+        let folded = field("Subject", &value);
+        for line in folded.trim_end_matches("\r\n").split("\r\n") {
+            assert!(line.len() <= 78, "{line}");
+        }
+        let unfolded = folded.trim_end_matches("\r\n").replace("\r\n", "");
+        assert_eq!(unfolded, format!("Subject: {value}"));
+    }
+
+    #[test]
+    fn filenames_use_rfc2231_with_an_encoded_word_fallback() {
+        assert_eq!(
+            filename_parameters("filename", "plain.txt"),
+            "; filename=\"plain.txt\""
+        );
+        let params = filename_parameters("filename", "résumé 東京.txt");
+        assert!(params.is_ascii());
+        assert!(params.contains("filename*=UTF-8''r%C3%A9sum%C3%A9%20%E6%9D%B1%E4%BA%AC.txt"));
+        assert!(params.contains("filename=\"=?UTF-8?B?"));
+        let long = filename_parameters("filename", &format!("{}.pdf", "ü".repeat(40)));
+        assert!(long.contains("filename*0*=UTF-8''"));
+        assert!(long.contains("filename*1*="));
+        for line in long.split("\r\n") {
+            assert!(line.len() <= 78, "{line}");
+        }
+    }
 
     #[test]
     fn dates_carry_local_time_and_offset() {

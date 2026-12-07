@@ -647,3 +647,4 @@ mail-provider-sign-in-next = À l'étape suivante, { $value } vous connecte dans
 mail-oauth-wrong-account = Vous êtes connecté en tant que { $signed_in }, mais ce compte est { $expected }. Connectez-vous avec { $expected }, ou revenez en arrière pour changer l'adresse.
 
 mail-transport-error-18 = Votre connexion à ce compte a expiré ou a été révoquée. Dans les Réglages, ouvrez Comptes, choisissez Modifier le compte et reconnectez-vous.
+mail-international-address-unsupported = Ce serveur de messagerie ne peut pas envoyer depuis ou vers des adresses contenant des caractères non ASCII. Modifiez ces adresses et réessayez.

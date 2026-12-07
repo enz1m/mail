@@ -65,5 +65,8 @@ pub(crate) use types::{
 };
 
 #[cfg(test)]
+#[path = "curl_backend/submit_tests.rs"]
+mod submit_tests;
+#[cfg(test)]
 #[path = "curl_backend_tests.rs"]
 mod tests;

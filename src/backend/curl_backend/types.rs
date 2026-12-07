@@ -27,6 +27,8 @@ pub(crate) enum MailFailureKind {
     // the recorded UID identity before it can issue another command.
     MutationUncertain,
     Envelope,
+    // A sender or recipient address needs SMTPUTF8, which the server lacks.
+    InternationalAddress,
     MessageTooLarge,
     Network,
     Unavailable,
@@ -76,6 +78,9 @@ impl MailFailure {
                 "The server mutation outcome is unknown. Its durable identity was kept for reconciliation before retry."
             }
             MailFailureKind::Envelope => "The outgoing sender or recipient list is invalid.",
+            MailFailureKind::InternationalAddress => {
+                "This mail server cannot send to or from addresses with non-ASCII characters. Change those addresses and try again."
+            }
             MailFailureKind::MessageTooLarge => "The outgoing message exceeds the safety limit.",
             MailFailureKind::Network => "The mail server could not be reached.",
             MailFailureKind::Unavailable => {
