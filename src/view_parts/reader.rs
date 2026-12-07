@@ -727,6 +727,19 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
         Space::new().into()
     };
 
+    // Parts the HTML body already shows keep their row but not a second preview.
+    let shown_inline = match s.inline_images.get(&m.id) {
+        Some(Some(images)) if m.body_html.is_some() && !s.shows_plain_text(&m.id) => Some(images),
+        _ => None,
+    };
+    let is_shown_inline = |attachment: &Attachment| {
+        shown_inline.is_some_and(|images| {
+            attachment
+                .content_id
+                .as_deref()
+                .is_some_and(|id| images.contains_key(&id.trim().to_ascii_lowercase()))
+        })
+    };
     let attach_strip: Element<Msg> = if m.attachments.is_empty() {
         Space::new().into()
     } else {
@@ -739,7 +752,10 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
                         &s.attachment_store,
                         a,
                     );
-                    match attachment_preview(s, a) {
+                    match (!is_shown_inline(a))
+                        .then(|| attachment_preview(s, a))
+                        .flatten()
+                    {
                         Some(preview) => column![preview, row].spacing(sp.xs()).into(),
                         None => row,
                     }
@@ -753,14 +769,15 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
     // The message is not a card: the surface is transparent and square, kept
     // only for its text inset. The inline image note covers MIME-bundled images,
     // not remote `<img src>`.
-    let inline_image_note: Element<Msg> = if m.has_inline_image {
-        enz_text(crate::l10n::tr("Inline image bundled with the message"))
-            .size(TextSize::Caption)
-            .color(t::text_secondary(enz))
-            .into()
-    } else {
-        Space::new().height(0).into()
-    };
+    let inline_image_note: Element<Msg> =
+        if m.has_inline_image && !shown_inline.is_some_and(|images| !images.is_empty()) {
+            enz_text(crate::l10n::tr("Inline image bundled with the message"))
+                .size(TextSize::Caption)
+                .color(t::text_secondary(enz))
+                .into()
+        } else {
+            Space::new().height(0).into()
+        };
 
     let selectable = enz_selection_scope(column![
         header,

@@ -21,6 +21,23 @@ fn same_inline_images(left: &InlineImages, right: &InlineImages) -> bool {
 // The inline part a `cid:` URL (RFC 2392) names, percent-decoded and compared
 // case-insensitively.
 fn cid_key(value: &str, inline: &InlineImages) -> Option<String> {
+    let key = decoded_cid(value)?;
+    inline.contains_key(&key).then_some(key)
+}
+
+// Whether `html` names the part with `content_id` in a `cid:` URL.
+pub(crate) fn references_cid(html: &str, content_id: &str) -> bool {
+    let wanted = content_id.trim().to_ascii_lowercase();
+    let lower = html.to_ascii_lowercase();
+    lower.match_indices("cid:").any(|(start, _)| {
+        let end = html[start..]
+            .find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | ')' | '<' | '>'))
+            .map_or(html.len(), |len| start + len);
+        decoded_cid(&html[start..end]).is_some_and(|key| key == wanted)
+    })
+}
+
+fn decoded_cid(value: &str) -> Option<String> {
     let scheme = value.get(..4)?;
     if !scheme.eq_ignore_ascii_case("cid:") {
         return None;
@@ -40,8 +57,7 @@ fn cid_key(value: &str, inline: &InlineImages) -> Option<String> {
             }
         }
     }
-    let key = String::from_utf8(bytes).ok()?.trim().to_ascii_lowercase();
-    inline.contains_key(&key).then_some(key)
+    Some(String::from_utf8(bytes).ok()?.trim().to_ascii_lowercase())
 }
 
 // The document URL for a resolved inline part: hex keeps any Content-ID
@@ -888,6 +904,16 @@ impl MailHtml {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn cid_references_are_matched_by_decoded_content_id() {
+        let html = r#"<img src="CID:Logo%40Example"><div style="background:url(cid:bg@x)">"#;
+        use super::references_cid;
+        assert!(references_cid(html, "logo@example"));
+        assert!(references_cid(html, " BG@x "));
+        assert!(!references_cid(html, "unused@example"));
+        assert!(!references_cid("<p>cid: none</p>", "none"));
+    }
 
     #[test]
     fn cid_images_resolve_to_their_inline_parts_while_remote_images_stay_blocked() {

@@ -396,14 +396,20 @@ const PREVIEW_TEXT_CHARS: usize = 600;
 const INLINE_IMAGE_MAX_BYTES: u64 = 4 * 1024 * 1024;
 const INLINE_IMAGES_MAX_TOTAL_BYTES: u64 = 8 * 1024 * 1024;
 
-// The message's stored image parts that HTML can name by `cid:`.
+// The message's stored image parts that its HTML names by `cid:`.
 fn inline_image_attachments(message: &model::types::Message) -> Vec<model::types::Attachment> {
+    let Some(html) = message.body_html.as_deref() else {
+        return Vec::new();
+    };
     let mut total = 0_u64;
     message
         .attachments
         .iter()
         .filter(|attachment| {
-            attachment.content_id.is_some()
+            attachment
+                .content_id
+                .as_deref()
+                .is_some_and(|content_id| crate::mail_html::references_cid(html, content_id))
                 && attachment.payload_id.is_some()
                 && attachment.mime.starts_with("image/")
                 && attachment.size <= INLINE_IMAGE_MAX_BYTES
