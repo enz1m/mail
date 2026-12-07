@@ -151,9 +151,10 @@ impl ComposeState {
         let all = format!("{}, {}, {}", self.to, self.cc, self.bcc);
         let addresses = split_addresses(&all);
         !addresses.is_empty()
-            && addresses
-                .iter()
-                .all(|address| validate_address_shape(email_token(address)).is_ok())
+            && addresses.iter().all(|address| {
+                mailbox_structure_ok(address)
+                    && validate_address_shape(email_token(address)).is_ok()
+            })
     }
 
     pub(crate) fn can_send(&self) -> bool {
@@ -265,6 +266,9 @@ impl PendingSend {
         let mut bounded = RecipientList::new();
         for field in [&self.to_raw, &self.cc_raw, &self.bcc_raw] {
             for address in split_addresses(field) {
+                if !mailbox_structure_ok(&address) {
+                    return Err(EnvelopeRefusal);
+                }
                 let email = email_token(&address).trim();
                 validate_address_shape(email)?;
                 if recipients
