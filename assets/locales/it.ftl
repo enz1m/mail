@@ -647,4 +647,6 @@ mail-provider-sign-in-next = Al passaggio successivo, { $value } ti fa accedere 
 mail-oauth-wrong-account = Hai effettuato l'accesso come { $signed_in }, ma questo account è { $expected }. Accedi con { $expected } oppure torna indietro e cambia l'indirizzo.
 
 mail-transport-error-18 = L'accesso a questo account è scaduto o è stato revocato. In Impostazioni apri Account, scegli Modifica account e accedi di nuovo.
+mail-message-sent-server-copy-not-saved = Messaggio inviato; copia sul server non salvata
+mail-sent-copy-not-stored-on-server = Il messaggio è stato consegnato, ma la cartella Posta inviata del server non ha potuto salvarne una copia. La copia in Posta inviata su questo dispositivo viene mantenuta.
 mail-international-address-unsupported = Questo server di posta non può inviare da o verso indirizzi con caratteri non ASCII. Modifica quegli indirizzi e riprova.

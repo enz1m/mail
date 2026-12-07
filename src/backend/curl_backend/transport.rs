@@ -168,7 +168,7 @@ pub(super) fn validate_submission_config(config: &AccountConfig) -> MailResult<(
 }
 
 pub(super) fn submit_message(
-    request: SendRequest,
+    request: &SendRequest,
     cancel: Arc<AtomicBool>,
     smtp_wire: Arc<SmtpWireState>,
 ) -> MailResult<()> {
@@ -219,7 +219,7 @@ pub(super) fn submit_message(
     })?)
     .map_err(curl_failure)?;
     let mut offset = 0usize;
-    let mime = request.mime;
+    let mime = Arc::clone(&request.mime);
     // libcurl requests upload bytes only after SMTP accepts the DATA command.
     let wire_flag = Arc::clone(&smtp_wire);
     easy.read_function(move |buffer| {
@@ -658,6 +658,44 @@ impl<'a> ImapSession<'a> {
                 ));
             }
             response.extend_from_slice(&line);
+        }
+    }
+
+    // `APPEND` of `message` to `mailbox` (already quoted) with `flags`,
+    // sending the literal only after the server's continuation request.
+    pub(super) fn append(&mut self, mailbox: &str, flags: &str, message: &[u8]) -> MailResult<()> {
+        self.deadline = std::time::Instant::now() + TOTAL_TIMEOUT;
+        let tag = format!("E{}", self.next_tag);
+        self.next_tag = self.next_tag.wrapping_add(1);
+        self.send_all(
+            format!("{tag} APPEND {mailbox} {flags} {{{}}}\r\n", message.len()).as_bytes(),
+        )?;
+        let tagged = format!("{tag} ");
+        loop {
+            let line = self.read_response_line(MAX_CONTROL_RESPONSE_BYTES)?;
+            if line.starts_with(b"+") {
+                break;
+            }
+            if line.starts_with(tagged.as_bytes()) {
+                return Err(MailFailure::new(
+                    MailFailureKind::Protocol,
+                    "IMAP APPEND was refused",
+                ));
+            }
+        }
+        self.send_all(message)?;
+        self.send_all(b"\r\n")?;
+        loop {
+            let line = self.read_response_line(MAX_CONTROL_RESPONSE_BYTES)?;
+            if let Some(status) = line.strip_prefix(tagged.as_bytes()) {
+                if status.starts_with(b"OK") {
+                    return Ok(());
+                }
+                return Err(MailFailure::new(
+                    MailFailureKind::Protocol,
+                    "IMAP APPEND was refused",
+                ));
+            }
         }
     }
 

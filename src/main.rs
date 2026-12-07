@@ -389,6 +389,8 @@ pub(crate) struct State {
     // Previews of the open conversation's attachments, by payload id, and the
     // conversation and store generation they were gathered for.
     attachment_previews: std::collections::HashMap<String, AttachmentPreview>,
+    // The submitted MIME of the Outbox item in flight, kept for its Sent APPEND.
+    sent_copy_mime: Option<(String, std::sync::Arc<[u8]>)>,
     previews_for: Option<(String, u64)>,
     // Messages a server search added; kept from sync retirement until the
     // search changes, then dropped.

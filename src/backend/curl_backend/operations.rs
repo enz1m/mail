@@ -12,7 +12,7 @@ use super::transport::{
     uid_set, validate_submission_config, validate_supported_config,
 };
 use super::types::{
-    MailBackend, MailFailure, MailFailureKind, MailOperation, MailOperationInner,
+    AppendRequest, MailBackend, MailFailure, MailFailureKind, MailOperation, MailOperationInner,
     MailOperationOutput, MailResult, MutationDisposition, MutationRequest, MutationResult,
     OperationCancel, RetainedMessage, SendRequest, SmtpWireState, SyncBatch, SyncCoverage,
     SyncRequest,
@@ -214,8 +214,15 @@ impl MailBackend for CurlMailBackend {
         let validation = self.validate_submission(&request.config);
         submit_smtp_operation(&self.dispatcher, generation, move |cancel, smtp_wire| {
             validation?;
-            submit_message(request, cancel, smtp_wire)?;
+            submit_message(&request, cancel, smtp_wire)?;
             Ok(MailOperationOutput::Submitted)
+        })
+    }
+
+    fn append_sent(&self, generation: u64, request: AppendRequest) -> MailOperation {
+        submit_operation(&self.dispatcher, generation, move |cancel| {
+            append_sent_copy(&request, &cancel)?;
+            Ok(MailOperationOutput::SentAppended)
         })
     }
 
@@ -471,6 +478,25 @@ pub(super) fn sync_mailbox(
         coverage,
         messages,
     })
+}
+
+// Stores an accepted message in the account's Sent mailbox, marked read.
+pub(super) fn append_sent_copy(request: &AppendRequest, cancel: &AtomicBool) -> MailResult<()> {
+    let config = &request.config;
+    validate_supported_config(config)?;
+    let root_url = imap_endpoint_url(
+        &config.incoming.server,
+        config.incoming.port,
+        config.incoming.encryption,
+        "",
+    )?;
+    let mut session = ImapSession::open(config, &request.secret, cancel, &root_url)?;
+    let mailbox = imap_quoted(&session_mailbox_name(
+        &mut session,
+        config,
+        MailboxKind::Sent,
+    )?);
+    session.append(&mailbox, "(\\Seen)", &request.mime)
 }
 
 pub(crate) const SERVER_SEARCH_LIMIT: usize = 50;

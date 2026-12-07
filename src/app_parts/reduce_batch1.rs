@@ -333,7 +333,7 @@ impl State {
                                 self.mail_notice = None;
                                 return self.restore_cancelled_outbox();
                             }
-                            MailIntent::SyncMailbox { .. } => {
+                            MailIntent::SyncMailbox { .. } | MailIntent::AppendSent { .. } => {
                                 self.mail_intent = None;
                                 return self.start_next_mail_operation();
                             }
@@ -470,7 +470,9 @@ impl State {
                             self.outgoing_mime = None;
                             self.restore_cancelled_outbox()
                         }
-                        MailIntent::SyncMailbox { .. } => self.start_next_mail_operation(),
+                        MailIntent::SyncMailbox { .. } | MailIntent::AppendSent { .. } => {
+                            self.start_next_mail_operation()
+                        }
                         MailIntent::SearchServer { .. } => {
                             self.server_search = ServerSearch::Idle;
                             self.start_next_mail_operation()

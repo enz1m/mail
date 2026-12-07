@@ -647,4 +647,6 @@ mail-provider-sign-in-next = Na próxima etapa, { $value } faz seu login no nave
 mail-oauth-wrong-account = Você entrou como { $signed_in }, mas esta conta é { $expected }. Entre com { $expected } ou volte e altere o endereço.
 
 mail-transport-error-18 = Seu login nesta conta expirou ou foi revogado. Em Configurações, abra Contas, escolha Editar conta e entre novamente.
+mail-message-sent-server-copy-not-saved = Mensagem enviada; cópia no servidor não salva
+mail-sent-copy-not-stored-on-server = A mensagem foi entregue, mas a caixa Enviadas do servidor não conseguiu armazenar uma cópia. A cópia em Enviadas neste dispositivo foi mantida.
 mail-international-address-unsupported = Este servidor de e-mail não pode enviar de ou para endereços com caracteres fora do ASCII. Altere esses endereços e tente novamente.

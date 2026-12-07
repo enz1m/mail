@@ -40,6 +40,17 @@ impl State {
         })
     }
 
+    pub(crate) fn sent_copy_failure_notice() -> MailNotice {
+        MailNotice {
+            title: crate::l10n::tr("Message sent; server copy not saved"),
+            body: crate::l10n::tr(
+                "The message was delivered, but the server’s Sent mailbox could not store a copy. The copy in Sent on this device is kept.",
+            ),
+            retryable: false,
+            can_cancel_outbox: false,
+        }
+    }
+
     fn publish_inbound_attachments(
         store: &attachment_store::AttachmentStore,
         mut batch: backend::curl_backend::SyncBatch,
@@ -299,6 +310,22 @@ impl State {
                         || population.contains(&identity.uid)
                         || older_than_uid.is_some_and(|start| identity.uid < start)))
         });
+        // A local Sent copy gives way to the server copy APPEND stored.
+        if mailbox == MailboxKind::Sent {
+            let fetched_ids = messages
+                .iter()
+                .filter_map(|message| message.message_id.as_deref())
+                .collect::<HashSet<_>>();
+            candidate.messages.retain(|message| {
+                message.account_id != account_id
+                    || message.location != model::types::MessageLocation::Mailbox(mailbox)
+                    || Self::imap_server_target(message).is_some()
+                    || message
+                        .message_id
+                        .as_deref()
+                        .is_none_or(|id| !fetched_ids.contains(id))
+            });
+        }
         // A kept message takes the server's flags unless a local change to it
         // is still on its way there.
         for message in &mut candidate.messages {
@@ -682,7 +709,7 @@ impl State {
                     self.mail_intent = None;
                     return self.delete_account_credential(generation, &config);
                 }
-                (MailIntent::SyncMailbox { .. }, _) => {
+                (MailIntent::SyncMailbox { .. } | MailIntent::AppendSent { .. }, _) => {
                     return self.start_next_mail_operation();
                 }
                 (MailIntent::ReconcileServerMutation { .. }, _) => {
@@ -893,6 +920,19 @@ impl State {
                         can_cancel_outbox: false,
                     });
                 }
+                if let Some((submitted_id, mime)) = self.sent_copy_mime.take()
+                    && submitted_id == *pending_id
+                {
+                    self.mail_queue.push_back(MailIntent::AppendSent {
+                        config: intent.config().clone(),
+                        mime,
+                    });
+                }
+                self.start_next_mail_operation()
+            }
+            Ok(backend::curl_backend::MailOperationOutput::SentAppended)
+                if matches!(&intent, MailIntent::AppendSent { .. }) =>
+            {
                 self.start_next_mail_operation()
             }
             Ok(_) => {
@@ -908,6 +948,11 @@ impl State {
                     self.mail_retry = Some(intent);
                 }
                 Task::none()
+            }
+            Err(_) if matches!(&intent, MailIntent::AppendSent { .. }) => {
+                // SMTP already accepted the message; it is never resubmitted.
+                self.mail_notice = Some(Self::sent_copy_failure_notice());
+                self.start_next_mail_operation()
             }
             Err(error) => {
                 if matches!(&intent, MailIntent::ProbeAccount(_)) {

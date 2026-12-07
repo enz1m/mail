@@ -335,6 +335,10 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Message accepted; local copy pending" => Some("mail-message-accepted-local-copy-pending"),
         "Message remains in Outbox" => Some("mail-message-remains-in-outbox"),
         "Message sent" => Some("mail-message-sent"),
+        "Message sent; server copy not saved" => Some("mail-message-sent-server-copy-not-saved"),
+        "The message was delivered, but the server’s Sent mailbox could not store a copy. The copy in Sent on this device is kept." => {
+            Some("mail-sent-copy-not-stored-on-server")
+        }
         "This mail server cannot send to or from addresses with non-ASCII characters. Change those addresses and try again." => {
             Some("mail-international-address-unsupported")
         }

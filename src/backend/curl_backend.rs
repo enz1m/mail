@@ -53,15 +53,15 @@ pub(crate) use operations::{CurlMailBackend, WatchProgress, watch_inbox};
 use operations::{internal_owner, submit_smtp_operation};
 #[cfg(test)]
 use transport::{SmtpEndpoint, imap_endpoint_url, smtp_endpoint};
+pub(crate) use types::{
+    AppendRequest, ImapContentIdentity, MailBackend, MailFailure, MailFailureKind,
+    MailOperationOutput, MutationDisposition, MutationRequest, OperationCancel, SendRequest,
+    SyncBatch, SyncCoverage, SyncRequest,
+};
 #[cfg(test)]
 pub(crate) use types::{
     AttachmentCompletion, FetchedMessage, MailOperation, MailResult, MutationResult,
     RetainedMessage,
-};
-pub(crate) use types::{
-    ImapContentIdentity, MailBackend, MailFailure, MailFailureKind, MailOperationOutput,
-    MutationDisposition, MutationRequest, OperationCancel, SendRequest, SyncBatch, SyncCoverage,
-    SyncRequest,
 };
 
 #[cfg(test)]

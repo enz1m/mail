@@ -788,6 +788,7 @@ impl State {
             unsubscribes: std::collections::HashMap::new(),
             server_search: ServerSearch::default(),
             attachment_previews: std::collections::HashMap::new(),
+            sent_copy_mime: None,
             previews_for: None,
             server_search_ids: HashSet::new(),
             settings: settings_boot,

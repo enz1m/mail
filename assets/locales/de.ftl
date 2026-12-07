@@ -755,4 +755,6 @@ mail-provider-sign-in-next = Im nächsten Schritt meldet { $value } Sie im Brows
 mail-oauth-wrong-account = Sie haben sich als { $signed_in } angemeldet, dieses Konto ist aber { $expected }. Melden Sie sich als { $expected } an oder gehen Sie zurück und ändern Sie die Adresse.
 
 mail-transport-error-18 = Ihre Anmeldung für dieses Konto ist abgelaufen oder wurde widerrufen. Öffnen Sie in den Einstellungen „Konten“, wählen Sie „Konto bearbeiten“ und melden Sie sich erneut an.
+mail-message-sent-server-copy-not-saved = Nachricht gesendet; Serverkopie nicht gespeichert
+mail-sent-copy-not-stored-on-server = Die Nachricht wurde zugestellt, aber im Postfach „Gesendet“ auf dem Server konnte keine Kopie gespeichert werden. Die Kopie unter „Gesendet“ auf diesem Gerät bleibt erhalten.
 mail-international-address-unsupported = Dieser Mailserver kann nicht von oder an Adressen mit Nicht-ASCII-Zeichen senden. Ändern Sie diese Adressen und versuchen Sie es erneut.

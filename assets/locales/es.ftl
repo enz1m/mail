@@ -647,4 +647,6 @@ mail-provider-sign-in-next = En el siguiente paso, { $value } te pedirá iniciar
 mail-oauth-wrong-account = Has iniciado sesión como { $signed_in }, pero esta cuenta es { $expected }. Inicia sesión como { $expected } o vuelve atrás y cambia la dirección.
 
 mail-transport-error-18 = Tu sesión en esta cuenta caducó o se revocó. En Ajustes, abre Cuentas, elige Editar cuenta y vuelve a iniciar sesión.
+mail-message-sent-server-copy-not-saved = Mensaje enviado; no se guardó la copia en el servidor
+mail-sent-copy-not-stored-on-server = El mensaje se entregó, pero el buzón Enviados del servidor no pudo guardar una copia. Se conserva la copia en Enviados de este dispositivo.
 mail-international-address-unsupported = Este servidor de correo no puede enviar desde ni hacia direcciones con caracteres que no sean ASCII. Cambia esas direcciones y vuelve a intentarlo.

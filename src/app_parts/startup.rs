@@ -772,10 +772,15 @@ impl State {
             | MailIntent::SyncMailbox { config, .. }
             | MailIntent::ProbeAccountEdit(config)
             | MailIntent::ReconcileServerMutation { config, .. }
-            | MailIntent::SearchServer { config, .. } => {
+            | MailIntent::SearchServer { config, .. }
+            | MailIntent::AppendSent { config, .. } => {
                 self.mail_backend.validate_configuration(config)
             }
         };
+        if availability.is_err() && matches!(&intent, MailIntent::AppendSent { .. }) {
+            self.mail_notice = Some(Self::sent_copy_failure_notice());
+            return self.start_next_mail_operation();
+        }
         if let Err(error) = availability {
             self.mail_notice = Some(MailNotice {
                 title: crate::l10n::message(

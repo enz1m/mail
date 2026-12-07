@@ -685,4 +685,6 @@ mail-provider-sign-in-next = W następnym kroku { $value } zaloguje Cię w przeg
 mail-oauth-wrong-account = Zalogowano jako { $signed_in }, ale to konto to { $expected }. Zaloguj się jako { $expected } albo wróć i zmień adres.
 
 mail-transport-error-18 = Logowanie do tego konta wygasło lub zostało odwołane. W Ustawieniach otwórz Konta, wybierz Edytuj konto i zaloguj się ponownie.
+mail-message-sent-server-copy-not-saved = Wysłano wiadomość; nie zapisano kopii na serwerze
+mail-sent-copy-not-stored-on-server = Wiadomość została dostarczona, ale folder Wysłane na serwerze nie mógł zapisać kopii. Kopia w folderze Wysłane na tym urządzeniu zostaje zachowana.
 mail-international-address-unsupported = Ten serwer poczty nie może wysyłać z adresów ani na adresy zawierające znaki spoza ASCII. Zmień te adresy i spróbuj ponownie.

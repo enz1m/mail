@@ -251,6 +251,8 @@ impl State {
                     });
                     return Task::none();
                 };
+                let mime: std::sync::Arc<[u8]> = mime.into();
+                self.sent_copy_mime = Some((pending_id.clone(), std::sync::Arc::clone(&mime)));
                 self.mail_backend.submit(
                     generation,
                     backend::curl_backend::SendRequest {
@@ -262,6 +264,14 @@ impl State {
                     },
                 )
             }
+            MailIntent::AppendSent { config, mime } => self.mail_backend.append_sent(
+                generation,
+                backend::curl_backend::AppendRequest {
+                    config: config.clone(),
+                    mime: std::sync::Arc::clone(mime),
+                    secret,
+                },
+            ),
         };
         self.mail_cancel = Some((generation, operation.cancel_handle()));
         Task::perform(operation.finish(), |(generation, result)| {

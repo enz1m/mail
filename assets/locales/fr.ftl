@@ -647,4 +647,6 @@ mail-provider-sign-in-next = À l'étape suivante, { $value } vous connecte dans
 mail-oauth-wrong-account = Vous êtes connecté en tant que { $signed_in }, mais ce compte est { $expected }. Connectez-vous avec { $expected }, ou revenez en arrière pour changer l'adresse.
 
 mail-transport-error-18 = Votre connexion à ce compte a expiré ou a été révoquée. Dans les Réglages, ouvrez Comptes, choisissez Modifier le compte et reconnectez-vous.
+mail-message-sent-server-copy-not-saved = Message envoyé ; copie sur le serveur non enregistrée
+mail-sent-copy-not-stored-on-server = Le message a été remis, mais la boîte Envoyés du serveur n’a pas pu en stocker une copie. La copie dans Envoyés sur cet appareil est conservée.
 mail-international-address-unsupported = Ce serveur de messagerie ne peut pas envoyer depuis ou vers des adresses contenant des caractères non ASCII. Modifiez ces adresses et réessayez.

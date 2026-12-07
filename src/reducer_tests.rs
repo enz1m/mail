@@ -66,6 +66,8 @@ struct SuccessfulMailBackend {
 
     search_batches: std::sync::Mutex<std::collections::VecDeque<backend::curl_backend::SyncBatch>>,
     searched: std::sync::Mutex<Vec<String>>,
+    appended: std::sync::Mutex<Vec<Vec<u8>>>,
+    refuse_append: std::sync::atomic::AtomicBool,
 }
 
 impl SuccessfulMailBackend {
@@ -155,6 +157,30 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
                 },
             )),
         )
+    }
+
+    fn append_sent(
+        &self,
+        generation: u64,
+        request: backend::curl_backend::AppendRequest,
+    ) -> backend::curl_backend::MailOperation {
+        self.assert_secret(&request.secret);
+        self.calls.lock().expect("calls lock").push("append_sent");
+        self.appended
+            .lock()
+            .expect("appended lock")
+            .push(request.mime.to_vec());
+        let result = if self
+            .refuse_append
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            Err(backend::curl_backend::MailFailure::for_test(
+                backend::curl_backend::MailFailureKind::Protocol,
+            ))
+        } else {
+            Ok(backend::curl_backend::MailOperationOutput::SentAppended)
+        };
+        backend::curl_backend::ready_operation(generation, result)
     }
 
     fn submit(
@@ -291,6 +317,17 @@ impl backend::curl_backend::MailBackend for RejectingEditMailBackend {
         )
     }
 
+    fn append_sent(
+        &self,
+        generation: u64,
+        _request: backend::curl_backend::AppendRequest,
+    ) -> backend::curl_backend::MailOperation {
+        backend::curl_backend::ready_operation(
+            generation,
+            Ok(backend::curl_backend::MailOperationOutput::SentAppended),
+        )
+    }
+
     fn submit(
         &self,
         generation: u64,
@@ -385,6 +422,17 @@ impl backend::curl_backend::MailBackend for RetryMailBackend {
             Err(backend::curl_backend::MailFailure::for_test(
                 backend::curl_backend::MailFailureKind::Unavailable,
             )),
+        )
+    }
+
+    fn append_sent(
+        &self,
+        generation: u64,
+        _request: backend::curl_backend::AppendRequest,
+    ) -> backend::curl_backend::MailOperation {
+        backend::curl_backend::ready_operation(
+            generation,
+            Ok(backend::curl_backend::MailOperationOutput::SentAppended),
         )
     }
 
@@ -790,3 +838,5 @@ mod undo_move_tests;
 mod mailbox_tests;
 #[path = "reducer_tests/reply_header_tests.rs"]
 mod reply_header_tests;
+#[path = "reducer_tests/sent_copy_tests.rs"]
+mod sent_copy_tests;

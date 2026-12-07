@@ -755,4 +755,6 @@ mail-provider-sign-in-next = On the next step, { $value } signs you in in your b
 mail-oauth-wrong-account = You signed in as { $signed_in }, but this account is { $expected }. Sign in with { $expected }, or go back and change the address.
 
 mail-transport-error-18 = Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit Account and sign in again.
+mail-message-sent-server-copy-not-saved = Message sent; server copy not saved
+mail-sent-copy-not-stored-on-server = The message was delivered, but the server’s Sent mailbox could not store a copy. The copy in Sent on this device is kept.
 mail-international-address-unsupported = This mail server cannot send to or from addresses with non-ASCII characters. Change those addresses and try again.

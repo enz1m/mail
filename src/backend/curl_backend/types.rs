@@ -189,6 +189,8 @@ pub(crate) enum MailOperationOutput {
     Search(SyncBatch),
     Mutation(MutationResult),
     Submitted,
+    // The accepted message was stored in the server's Sent mailbox.
+    SentAppended,
 }
 
 const SMTP_PRE_WIRE: u8 = 0;
@@ -347,7 +349,15 @@ pub(crate) struct SendRequest {
     pub(crate) config: AccountConfig,
     pub(crate) envelope_from: String,
     pub(crate) recipients: Vec<String>,
-    pub(crate) mime: Vec<u8>,
+    pub(crate) mime: Arc<[u8]>,
+    pub(crate) secret: Secret,
+}
+
+// A copy of an accepted message for the account's Sent mailbox.
+#[derive(Debug)]
+pub(crate) struct AppendRequest {
+    pub(crate) config: AccountConfig,
+    pub(crate) mime: Arc<[u8]>,
     pub(crate) secret: Secret,
 }
 
@@ -387,6 +397,7 @@ pub(crate) trait MailBackend: Send + Sync {
     ) -> MailOperation;
     fn mutate(&self, generation: u64, request: MutationRequest) -> MailOperation;
     fn submit(&self, generation: u64, request: SendRequest) -> MailOperation;
+    fn append_sent(&self, generation: u64, request: AppendRequest) -> MailOperation;
     fn search_mailbox(
         &self,
         generation: u64,
