@@ -10,28 +10,52 @@ pub(crate) fn add_subject_prefix(subject: &str, prefix: &str) -> String {
 }
 
 pub(crate) fn format_address(name: &str, email: &str) -> String {
-    if name.is_empty() {
-        email.to_owned()
-    } else {
-        format!("{name} <{email}>")
+    crate::model::address::Mailbox {
+        name: name.to_owned(),
+        email: email.to_owned(),
     }
+    .display()
 }
 
+// Mailbox entries of an RFC 5322 address list; quoted or commented commas
+// stay inside their mailbox and groups expand to their members.
 pub(crate) fn split_addresses(s: &str) -> Vec<String> {
-    s.split(',')
-        .map(str::trim)
-        .filter(|part| !part.is_empty())
-        .map(str::to_owned)
-        .collect()
+    crate::model::address::split_mailbox_text(s)
 }
 
+// The address of one mailbox entry: the angle address when present,
+// otherwise the text before any comment.
 pub(crate) fn email_token(addr: &str) -> &str {
-    if let Some((_, tail)) = addr.rsplit_once('<')
-        && let Some((email, _)) = tail.split_once('>')
-    {
-        return email.trim();
+    let mut quoted = false;
+    let mut escaped = false;
+    let mut comment_depth = 0_u32;
+    let mut comment_start = None;
+    for (index, character) in addr.char_indices() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match character {
+            '\\' if quoted || comment_depth > 0 => escaped = true,
+            '"' if comment_depth == 0 => quoted = !quoted,
+            '(' if !quoted => {
+                comment_depth += 1;
+                comment_start.get_or_insert(index);
+            }
+            ')' if !quoted && comment_depth > 0 => comment_depth -= 1,
+            '<' if !quoted && comment_depth == 0 => {
+                let tail = &addr[index + 1..];
+                let email = tail.split_once('>').map_or(tail, |(email, _)| email);
+                let email = email
+                    .rsplit_once(':')
+                    .filter(|(route, _)| route.trim_start().starts_with('@'))
+                    .map_or(email, |(_, rest)| rest);
+                return email.trim();
+            }
+            _ => {}
+        }
     }
-    addr.trim()
+    comment_start.map_or(addr, |start| &addr[..start]).trim()
 }
 
 pub(crate) fn reply_all_cc(originals: &[String], exclude: &[&str]) -> String {

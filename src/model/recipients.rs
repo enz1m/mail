@@ -19,21 +19,11 @@ impl Contact {
 // Parse one raw recipient token (`"Name <a@b.com>"` or `"a@b.com"`) into a
 // name and lower-cased email, or `None` without a usable email.
 pub(crate) fn parse_recipient(raw: &str) -> Option<(String, String)> {
-    let raw = raw.trim();
-    if raw.is_empty() {
+    let mailbox = crate::model::address::parse_mailbox(raw)?;
+    if mailbox.email.is_empty() {
         return None;
     }
-    if let Some((phrase, tail)) = raw.rsplit_once('<')
-        && let Some((email, _)) = tail.split_once('>')
-    {
-        let email = email.trim();
-        if email.is_empty() {
-            return None;
-        }
-        let name = phrase.trim().trim_matches('"').trim();
-        return Some((name.to_owned(), email.to_ascii_lowercase()));
-    }
-    Some((String::new(), raw.to_ascii_lowercase()))
+    Some((mailbox.name, mailbox.email.to_ascii_lowercase()))
 }
 
 #[must_use]

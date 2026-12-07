@@ -600,3 +600,26 @@ fn imap_dates_apply_the_server_offset_before_local_calendar_formatting() {
     assert!(super::mime::parse_internal_date("31-Feb-2026 00:30:00 +0000").is_none());
     assert!(super::mime::parse_internal_date("01-Jan-2026 00:30:00 +0261").is_none());
 }
+
+#[test]
+fn fetch_keeps_recipient_display_names() {
+    let raw = b"Content-Type: text/plain; charset=utf-8\r\n\r\nhello";
+    let mut response = format!(
+        "* 1 FETCH (UID 7 FLAGS () INTERNALDATE \"15-Sep-2026 13:42:00 +0000\" ENVELOPE (\"Tue, 15 Sep 2026 13:42:00 +0000\" \"Subject\" ((\"Sender\" NIL \"sender\" \"example.com\")) NIL NIL ((\"Doe, Jane\" NIL \"jane\" \"example.invalid\") (NIL NIL \"bare\" \"example.invalid\")) ((\"=?UTF-8?B?SsO2aG4=?=\" NIL \"john\" \"example.invalid\")) NIL NIL NIL) BODY[] {{{}}}\r\n",
+        raw.len()
+    )
+    .into_bytes();
+    response.extend_from_slice(raw);
+    response.extend_from_slice(b")\r\nA3 OK fetch\r\n");
+    let fetched = parse_fetch_messages(1, "acct-names", MailboxKind::Inbox, 9, &[7], &response)
+        .expect("fetch parses");
+    let message = &fetched[0].message;
+    assert_eq!(
+        message.to,
+        vec![
+            "\"Doe, Jane\" <jane@example.invalid>".to_owned(),
+            "bare@example.invalid".to_owned()
+        ]
+    );
+    assert_eq!(message.cc, vec!["Jöhn <john@example.invalid>".to_owned()]);
+}

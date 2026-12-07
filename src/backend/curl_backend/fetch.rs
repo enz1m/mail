@@ -565,8 +565,9 @@ pub(super) fn parse_fetch_messages_with_admission(
             .as_deref()
             .unwrap_or_default()
             .iter()
-            .map(|address| address_parts(address).1)
-            .filter(|address| !address.is_empty())
+            .map(address_parts)
+            .filter(|(_, email)| !email.is_empty())
+            .map(|(name, email)| crate::model::compose::format_address(&name, &email))
             .collect();
         let subject = envelope
             .subject
@@ -687,16 +688,18 @@ pub(super) fn parse_fetch_messages_with_admission(
                 .as_deref()
                 .unwrap_or_default()
                 .iter()
-                .map(|address| address_parts(address).1)
-                .filter(|address| !address.is_empty())
+                .map(address_parts)
+                .filter(|(_, email)| !email.is_empty())
+                .map(|(name, email)| crate::model::compose::format_address(&name, &email))
                 .collect(),
             bcc: envelope
                 .bcc
                 .as_deref()
                 .unwrap_or_default()
                 .iter()
-                .map(|address| address_parts(address).1)
-                .filter(|address| !address.is_empty())
+                .map(address_parts)
+                .filter(|(_, email)| !email.is_empty())
+                .map(|(name, email)| crate::model::compose::format_address(&name, &email))
                 .collect(),
             unsubscribe: list_unsubscribe(raw_message),
         };

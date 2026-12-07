@@ -788,3 +788,5 @@ mod sync_tests;
 mod undo_move_tests;
 
 mod mailbox_tests;
+#[path = "reducer_tests/reply_header_tests.rs"]
+mod reply_header_tests;

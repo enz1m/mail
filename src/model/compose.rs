@@ -261,12 +261,8 @@ impl PendingSend {
         let mut recipients = Vec::new();
         let mut bounded = RecipientList::new();
         for field in [&self.to_raw, &self.cc_raw, &self.bcc_raw] {
-            for address in field
-                .split(',')
-                .map(str::trim)
-                .filter(|part| !part.is_empty())
-            {
-                let email = email_token(address).trim();
+            for address in split_addresses(field) {
+                let email = email_token(&address).trim();
                 validate_address_shape(email)?;
                 if recipients
                     .iter()
