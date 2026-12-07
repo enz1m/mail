@@ -106,6 +106,9 @@ pub(crate) struct Attachment {
     // `None` denotes a metadata-only record whose bytes are unavailable.
     pub(crate) payload_id: Option<AttachmentPayloadId>,
     pub(crate) payload_identity: Option<AttachmentPayloadIdentity>,
+    // The MIME `Content-ID` without angle brackets, which `cid:` URLs in the
+    // message's HTML name.
+    pub(crate) content_id: Option<String>,
 }
 
 impl Attachment {

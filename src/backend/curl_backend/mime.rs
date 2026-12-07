@@ -13,6 +13,7 @@ pub(super) struct DecodedAttachment {
     pub(super) part: String,
     pub(super) name: String,
     pub(super) mime: String,
+    pub(super) content_id: Option<String>,
     pub(super) bytes: Vec<u8>,
 }
 
@@ -70,6 +71,7 @@ pub(super) fn parse_mime_message(raw: &[u8]) -> Result<ParsedMessageContent, Mim
                     .filename
                     .unwrap_or_else(|| format!("attachment-{}", attachments.len() + 1)),
                 mime: leaf.media_type,
+                content_id: leaf.content_id,
                 bytes: leaf.bytes,
             });
         } else if leaf.media_type == "text/plain" && plain.is_none() {

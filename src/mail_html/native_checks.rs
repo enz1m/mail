@@ -2,11 +2,11 @@ use super::*;
 use enzui_webkit::input::{Modifiers, PointerButton, ViewPoint};
 
 fn ready(reader: &mut MailHtml, id: &str, source: &str, width: u32) -> Arc<Rgba8Frame> {
-    reader.prepare(id, source, false, width);
+    reader.prepare(id, source, false, &Default::default(), width);
     reader.report_visibility(id.into(), true, width);
     let deadline = std::time::Instant::now() + Duration::from_secs(5);
     loop {
-        reader.prepare(id, source, false, width);
+        reader.prepare(id, source, false, &Default::default(), width);
         reader.drain();
         let pane = &reader.panes[id];
         assert!(!pane.failed);
@@ -91,7 +91,7 @@ pub(crate) fn native_html_paints_css_and_reserves_blocked_image_dimensions_witho
     );
     let token = reader.next_token;
     for width in [360, 361, 359, 360] {
-        reader.prepare("css", source, false, width);
+        reader.prepare("css", source, false, &Default::default(), width);
         assert_eq!(reader.next_token, token);
     }
     assert!(Arc::ptr_eq(
@@ -99,7 +99,7 @@ pub(crate) fn native_html_paints_css_and_reserves_blocked_image_dimensions_witho
         &first
     ));
     eprintln!("Blitz cold styled document: {:?}", started.elapsed());
-    reader.prepare("css", source, false, 640);
+    reader.prepare("css", source, false, &Default::default(), 640);
     assert!(Arc::ptr_eq(
         reader.panes["css"].frame.as_ref().unwrap(),
         &first

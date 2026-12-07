@@ -76,7 +76,7 @@ impl State {
                     let _ = store.remove_payloads(&published);
                     return Err(attachment_store::AttachmentFailure::InvalidPayload);
                 }
-                let staged = match store.stage_inbound(
+                let mut staged = match store.stage_inbound(
                     &attachment.name,
                     &attachment.mime,
                     &completion.decoded_bytes,
@@ -92,6 +92,7 @@ impl State {
                     return Err(attachment_store::AttachmentFailure::InvalidPayload);
                 };
                 published.push(payload.clone());
+                staged.content_id = attachment.content_id.take();
                 *attachment = staged;
                 completion.payload_id = Some(payload.id);
                 completion.payload_identity = Some(payload.identity);

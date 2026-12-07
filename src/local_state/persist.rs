@@ -212,6 +212,7 @@ impl Persistable for LocalState {
                         identity[4].clone(),
                         identity[5].clone(),
                         identity[6].clone(),
+                        attachment.content_id.clone().unwrap_or_default(),
                     ],
                 );
             }
@@ -792,6 +793,7 @@ impl Persistable for LocalState {
                         size: parse_u64(&fields, 4, line, "attachment size")?,
                         payload_id: parse_payload_id(&fields, 5, line)?,
                         payload_identity: parse_payload_identity(&fields, 6, line)?,
+                        content_id: fields.get(13).filter(|value| !value.is_empty()).cloned(),
                     });
                 }
                 "pending" => {
@@ -874,6 +876,7 @@ impl Persistable for LocalState {
                         size: parse_u64(&fields, 4, line, "attachment size")?,
                         payload_id: parse_payload_id(&fields, 5, line)?,
                         payload_identity: parse_payload_identity(&fields, 6, line)?,
+                        content_id: None,
                     });
                 }
                 "pending-reference" => {

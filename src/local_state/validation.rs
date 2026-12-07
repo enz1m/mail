@@ -92,6 +92,9 @@ fn validate_attachment(
     if let Some(payload_id) = &attachment.payload_id {
         budget.identity(payload_id.as_str(), "attachment payload identity")?;
     }
+    if let Some(content_id) = &attachment.content_id {
+        budget.identity(content_id, "attachment content identity")?;
+    }
     if attachment.payload_identity.is_some() && attachment.payload_id.is_none() {
         return Err("attachment payload metadata has no payload id".to_owned());
     }

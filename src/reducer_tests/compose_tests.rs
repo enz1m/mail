@@ -167,6 +167,7 @@ fn missing_attachment_payload_prevents_pending_send() {
         size: 42,
         payload_id: None,
         payload_identity: None,
+        content_id: None,
     });
 
     let _ = state.update(Message::SendCompose);

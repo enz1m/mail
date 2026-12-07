@@ -377,12 +377,21 @@ fn journaled_empty_of_a_non_trash_mailbox_resumes_as_a_move_to_trash() {
 }
 
 #[test]
-fn header_identities_survive_a_restart() {
+fn header_identities_and_content_ids_survive_a_restart() {
     let mut state = LocalState::persist_default();
     let mut message = crate::model::fixture::seed().messages[0].clone();
     message.id = "imap-acct-1-7".to_owned();
     message.message_id = Some("<original@example.com>".to_owned());
     message.to = vec!["\"Doe, Jane\" <jane@example.invalid>".to_owned()];
+    message.attachments = vec![crate::model::types::Attachment {
+        name: "logo.png".to_owned(),
+        mime: "image/png".to_owned(),
+        size: 4,
+        payload_id: None,
+        payload_identity: None,
+        content_id: Some("Logo@Example".to_owned()),
+    }];
+    message.has_attachment = true;
     let account_id = message.account_id.clone();
     state.messages = vec![message.clone()];
     state.accounts = crate::model::fixture::seed()
@@ -395,6 +404,10 @@ fn header_identities_survive_a_restart() {
     let back = &restored.messages[0];
     assert_eq!(back.message_id, message.message_id);
     assert_eq!(back.to, message.to);
+    assert_eq!(
+        back.attachments[0].content_id.as_deref(),
+        Some("Logo@Example")
+    );
 
     let legacy = LocalState::persist_deserialize(
         &state

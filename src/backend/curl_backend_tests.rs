@@ -602,7 +602,7 @@ fn imap_dates_apply_the_server_offset_before_local_calendar_formatting() {
 }
 
 #[test]
-fn fetch_keeps_header_identity_references_and_recipient_names() {
+fn fetch_keeps_header_identity_references_recipient_names_and_content_ids() {
     let raw = b"Message-ID: <original@example.com>\r\nReferences: <root@example.com>\r\n <parent@example.com>\r\nContent-Type: multipart/related; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<img src=\"cid:Logo@Example\">\r\n--b\r\nContent-Type: image/png\r\nContent-ID: <Logo@Example>\r\nContent-Transfer-Encoding: base64\r\n\r\niVBORw0KGgo=\r\n--b--\r\n";
     let mut response = format!(
         "* 1 FETCH (UID 7 FLAGS () INTERNALDATE \"15-Sep-2026 13:42:00 +0000\" ENVELOPE (\"Tue, 15 Sep 2026 13:42:00 +0000\" \"Subject\" ((\"Sender\" NIL \"sender\" \"example.com\")) NIL NIL ((\"Doe, Jane\" NIL \"jane\" \"example.invalid\") (NIL NIL \"bare\" \"example.invalid\")) ((\"=?UTF-8?B?SsO2aG4=?=\" NIL \"john\" \"example.invalid\")) NIL \"<parent@example.com>\" \"<original@example.com>\") BODY[] {{{}}}\r\n",
@@ -635,4 +635,8 @@ fn fetch_keeps_header_identity_references_and_recipient_names() {
         ]
     );
     assert_eq!(message.cc, vec!["Jöhn <john@example.invalid>".to_owned()]);
+    assert_eq!(
+        message.attachments[0].content_id.as_deref(),
+        Some("Logo@Example")
+    );
 }

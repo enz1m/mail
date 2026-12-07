@@ -199,6 +199,7 @@ fn account_removal_deletes_the_exact_credential_before_owned_state() {
         size: 5,
         payload_id: None,
         payload_identity: None,
+        content_id: None,
     }];
     first_draft.has_attachment = true;
     let mut second_message = model::fixture::seed().messages[0].clone();
@@ -211,6 +212,7 @@ fn account_removal_deletes_the_exact_credential_before_owned_state() {
         size: 6,
         payload_id: None,
         payload_identity: None,
+        content_id: None,
     }];
     second_message.has_attachment = true;
     state.store.messages.extend([first_draft, second_message]);

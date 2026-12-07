@@ -132,17 +132,33 @@ impl State {
                 requests.push((message.id.clone(), width));
             }
         }
+        let mut inline_loads = Vec::new();
         for (id, width) in requests {
             if let Some(message) = self.store.message(&id)
                 && !self.shows_plain_text(&message.id)
             {
+                let inline = match self.inline_images.get(&id) {
+                    Some(Some(images)) => Arc::clone(images),
+                    Some(None) => crate::mail_html::InlineImages::default(),
+                    None => {
+                        let wanted = inline_image_attachments(message);
+                        if !wanted.is_empty() {
+                            self.inline_images.insert(id.clone(), None);
+                            inline_loads.push((id.clone(), wanted));
+                        }
+                        crate::mail_html::InlineImages::default()
+                    }
+                };
                 let quotes = self.store.quoted_body(message);
                 if let Some(source) = self.reader_html_source(message, &quotes) {
                     let allowed = self.html_images_allowed(message);
-                    self.html_reader.prepare(&id, source, allowed, width);
+                    self.html_reader
+                        .prepare(&id, source, allowed, &inline, width);
                 }
             }
         }
+        self.inline_images
+            .retain(|id, _| ids.contains(id) || self.html_reader.panes.contains_key(id));
         self.html_reader.retain(&ids);
         let (links, copies) = self.html_reader.drain();
         let mut tasks = links
@@ -163,6 +179,15 @@ impl State {
                 .into_iter()
                 .map(|text| iced::clipboard::write(text).map(|_| Message::ClipboardWritten)),
         );
+        for (id, wanted) in inline_loads {
+            let store = self.attachment_store.clone();
+            tasks.push(Task::perform(
+                self.submit_blocking(move || read_inline_images(&store, &wanted)),
+                move |settlement| {
+                    Message::InlineImagesLoaded(id, settlement.into_result().unwrap_or_default())
+                },
+            ));
+        }
         Task::batch(tasks)
     }
 
@@ -367,6 +392,59 @@ pub(crate) enum PreviewKind {
 const PREVIEW_IMAGE_MAX_BYTES: u64 = 10 * 1024 * 1024;
 const PREVIEW_IMAGE_BOUNDS: (u32, u32) = (720, 360);
 const PREVIEW_TEXT_CHARS: usize = 600;
+
+const INLINE_IMAGE_MAX_BYTES: u64 = 4 * 1024 * 1024;
+const INLINE_IMAGES_MAX_TOTAL_BYTES: u64 = 8 * 1024 * 1024;
+
+// The message's stored image parts that HTML can name by `cid:`.
+fn inline_image_attachments(message: &model::types::Message) -> Vec<model::types::Attachment> {
+    let mut total = 0_u64;
+    message
+        .attachments
+        .iter()
+        .filter(|attachment| {
+            attachment.content_id.is_some()
+                && attachment.payload_id.is_some()
+                && attachment.mime.starts_with("image/")
+                && attachment.size <= INLINE_IMAGE_MAX_BYTES
+        })
+        .take_while(|attachment| {
+            total = total.saturating_add(attachment.size);
+            total <= INLINE_IMAGES_MAX_TOTAL_BYTES
+        })
+        .cloned()
+        .collect()
+}
+
+// The raster format a payload's bytes actually hold; other image types,
+// SVG included, are not inlined.
+fn is_inline_raster(bytes: &[u8]) -> bool {
+    bytes.starts_with(b"\x89PNG\r\n\x1a\n")
+        || bytes.starts_with(&[0xff, 0xd8, 0xff])
+        || bytes.starts_with(b"GIF87a")
+        || bytes.starts_with(b"GIF89a")
+        || (bytes.len() >= 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP")
+}
+
+pub(crate) fn read_inline_images(
+    store: &attachment_store::AttachmentStore,
+    attachments: &[model::types::Attachment],
+) -> Option<crate::mail_html::InlineImages> {
+    let mut images = std::collections::BTreeMap::new();
+    for attachment in attachments {
+        let Some(content_id) = attachment.content_id.as_deref() else {
+            continue;
+        };
+        let Ok(bytes) = store.read(attachment) else {
+            continue;
+        };
+        if !is_inline_raster(&bytes) {
+            continue;
+        }
+        images.insert(content_id.trim().to_ascii_lowercase(), Arc::from(bytes));
+    }
+    Some(Arc::new(images))
+}
 
 pub(crate) fn read_preview(
     store: &attachment_store::AttachmentStore,

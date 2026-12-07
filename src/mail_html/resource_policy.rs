@@ -104,9 +104,9 @@ mod tests {
     #[test]
     fn image_consent_does_not_authorize_stylesheet_or_font_fetches() {
         let source = "<style>@import url(https://example.invalid/css);@font-face{font-family:remote;src:url(https://example.invalid/font)} @media(max-width:500px){.hero{background-image:url('https://example.invalid/photo.png')}}</style><div style='background:url(https://example.invalid/other.png)'>Message</div>";
-        let (_, blocked) = super::super::approved_document(source, false);
+        let (_, blocked) = super::super::approved_document(source, false, &Default::default());
         assert!(blocked.is_empty());
-        let (_, allowed) = super::super::approved_document(source, true);
+        let (_, allowed) = super::super::approved_document(source, true, &Default::default());
         assert_eq!(
             allowed,
             std::collections::HashSet::from([

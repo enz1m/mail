@@ -592,6 +592,12 @@ impl State {
             self.html_reader.allocated(request, result);
             return self.update_html_reader();
         }
+        if let Message::InlineImagesLoaded(id, images) = msg {
+            if let Some(slot) = self.inline_images.get_mut(&id) {
+                *slot = Some(images.unwrap_or_default());
+            }
+            return self.update_html_reader();
+        }
         if let Message::HtmlInput(view, input) = msg {
             self.html_reader.input(view, input);
             return Task::none();
@@ -809,6 +815,7 @@ impl State {
             | Message::HtmlTick
             | Message::HtmlInput(..)
             | Message::HtmlAllocated(..)
+            | Message::InlineImagesLoaded(..)
             | Message::HtmlNativeReady(..) => Task::none(),
             #[cfg(feature = "center")]
             Message::Center(event) => self.center_event(event),

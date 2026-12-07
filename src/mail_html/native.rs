@@ -93,7 +93,8 @@ impl Page {
         if request.source.len() > 4 * 1024 * 1024 {
             return Err("HTML document exceeds the display budget".into());
         }
-        let (html, allowed) = approved_document(&request.source, request.images_allowed);
+        let (html, allowed) =
+            approved_document(&request.source, request.images_allowed, &request.inline);
         let shell = Arc::new(Shell {
             wake: Arc::clone(wake),
             revision: AtomicU64::new(1),
@@ -117,10 +118,10 @@ impl Page {
                 )),
                 html_parser_provider: Some(Arc::new(HtmlProvider)),
                 style_threading: blitz_dom::StyleThreading::Sequential,
-                net_provider: Some(Arc::new(resources::Images::new(
-                    allowed,
-                    Arc::clone(&cancelled),
-                ))),
+                net_provider: Some(Arc::new(
+                    resources::Images::new(allowed, Arc::clone(&cancelled))
+                        .with_inline(Arc::clone(&request.inline)),
+                )),
                 shell_provider: Some(Arc::clone(&shell) as _),
                 navigation_provider: Some(Arc::clone(&shell) as _),
                 ..Default::default()

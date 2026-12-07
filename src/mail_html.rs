@@ -11,6 +11,60 @@ const PLACEHOLDER: &str =
     "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const MAX_DOCUMENT_HEIGHT: u32 = 16_384;
 
+// Inline MIME image bytes by lower-cased `Content-ID`.
+pub(crate) type InlineImages = Arc<std::collections::BTreeMap<String, Arc<[u8]>>>;
+
+fn same_inline_images(left: &InlineImages, right: &InlineImages) -> bool {
+    Arc::ptr_eq(left, right) || left.keys().eq(right.keys())
+}
+
+// The inline part a `cid:` URL (RFC 2392) names, percent-decoded and compared
+// case-insensitively.
+fn cid_key(value: &str, inline: &InlineImages) -> Option<String> {
+    let scheme = value.get(..4)?;
+    if !scheme.eq_ignore_ascii_case("cid:") {
+        return None;
+    }
+    let mut bytes = Vec::with_capacity(value.len() - 4);
+    let mut rest = &value.as_bytes()[4..];
+    while let Some((&byte, tail)) = rest.split_first() {
+        let hex = |digit: u8| char::from(digit).to_digit(16);
+        match (byte, tail) {
+            (b'%', [high, low, ..]) if hex(*high).is_some() && hex(*low).is_some() => {
+                bytes.push(u8::try_from(hex(*high)? * 16 + hex(*low)?).ok()?);
+                rest = &tail[2..];
+            }
+            _ => {
+                bytes.push(byte);
+                rest = tail;
+            }
+        }
+    }
+    let key = String::from_utf8(bytes).ok()?.trim().to_ascii_lowercase();
+    inline.contains_key(&key).then_some(key)
+}
+
+// The document URL for a resolved inline part: hex keeps any Content-ID
+// byte-exact through URL parsing, and the resource provider maps it back.
+fn inline_url(key: &str) -> String {
+    let mut url = String::from(INLINE_URL_PREFIX);
+    for byte in key.bytes() {
+        url.push_str(&format!("{byte:02x}"));
+    }
+    url
+}
+
+const INLINE_URL_PREFIX: &str = "cid:inline-";
+
+fn inline_key(url: &str) -> Option<String> {
+    let hex = url.strip_prefix(INLINE_URL_PREFIX)?;
+    let bytes = (0..hex.len())
+        .step_by(2)
+        .map(|at| u8::from_str_radix(hex.get(at..at + 2)?, 16).ok())
+        .collect::<Option<Vec<_>>>()?;
+    String::from_utf8(bytes).ok()
+}
+
 fn tag(node: &blitz_dom::Node, value: &str) -> bool {
     node.data
         .is_element_with_tag_name(&html5ever::LocalName::from(value))
@@ -79,10 +133,15 @@ fn painted_frame(frame: &Rgba8Frame) -> bool {
 
 #[cfg(test)]
 pub(crate) fn document(source: &str, images_allowed: bool) -> String {
-    approved_document(source, images_allowed).0
+    approved_document(source, images_allowed, &InlineImages::default()).0
 }
 
-fn approved_document(source: &str, images_allowed: bool) -> (String, HashSet<String>) {
+fn approved_document(
+    source: &str,
+    images_allowed: bool,
+    inline: &InlineImages,
+) -> (String, HashSet<String>) {
+    let inline = Arc::clone(inline);
     let resources = Arc::new(std::sync::Mutex::new(HashSet::new()));
     let permissions = Arc::clone(&resources);
     let mut clean = ammonia::Builder::default();
@@ -110,7 +169,7 @@ fn approved_document(source: &str, images_allowed: bool) -> (String, HashSet<Str
         .clean_content_tags(HashSet::from([
             "script", "iframe", "object", "embed", "form", "noscript",
         ]))
-        .url_schemes(HashSet::from(["https", "http", "mailto", "data"]))
+        .url_schemes(HashSet::from(["https", "http", "mailto", "data", "cid"]))
         .attribute_filter(move |element, attribute, value| {
             if matches!(element, "table" | "td" | "div") {
                 if attribute == "width" && fluid_dimension(value) {
@@ -121,6 +180,9 @@ fn approved_document(source: &str, images_allowed: bool) -> (String, HashSet<Str
                 }
             }
             if element == "img" && attribute == "src" {
+                if let Some(key) = cid_key(value, &inline) {
+                    return Some(inline_url(&key).into());
+                }
                 if images_allowed && value.starts_with("https://") {
                     permissions
                         .lock()
@@ -144,9 +206,9 @@ fn approved_document(source: &str, images_allowed: bool) -> (String, HashSet<Str
         });
     let body = clean.clean(source);
     let image_sources = if images_allowed {
-        "data: https:"
+        "data: cid: https:"
     } else {
-        "data:"
+        "data: cid:"
     };
     let html = format!(
         "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src {image_sources}; script-src 'none'; form-action 'none'; base-uri 'none'\"><style>html{{background:white;color:#202124}}body{{margin:0;padding:16px 20px;font:15px system-ui;overflow-wrap:anywhere}}img{{max-width:100%;object-fit:contain}}img[src^='data:image/gif']{{background:#e9e9ed}}table{{max-width:100%!important;box-sizing:border-box}}a{{color:#1264c4}}</style></head><body>{body}</body></html>"
@@ -165,6 +227,7 @@ struct RenderRequest {
     id: String,
     source: String,
     images_allowed: bool,
+    inline: InlineImages,
     dark_palette: Option<DarkPalette>,
     width: u32,
     token: u64,
@@ -239,6 +302,7 @@ pub(crate) struct HtmlPane {
     needs_render: bool,
     source: String,
     images_allowed: bool,
+    inline: InlineImages,
     dark_palette: Option<DarkPalette>,
     width: u32,
     resize_candidate: Option<(u32, std::time::Instant)>,
@@ -292,21 +356,29 @@ impl MailHtml {
         self.dark_palette = palette;
     }
 
-    pub(crate) fn prepare(&mut self, id: &str, source: &str, images_allowed: bool, width: u32) {
+    pub(crate) fn prepare(
+        &mut self,
+        id: &str,
+        source: &str,
+        images_allowed: bool,
+        inline: &InlineImages,
+        width: u32,
+    ) {
         let width = width.clamp(240, 1400);
         self.recent.retain(|cached| cached != id);
         self.recent.insert(0, id.to_owned());
         // Failed content stays on the safe fallback across viewport and theme churn.
-        if self
-            .panes
-            .get(id)
-            .is_some_and(|pane| pane.failed && pane.matches(source, images_allowed))
-        {
+        if self.panes.get(id).is_some_and(|pane| {
+            pane.failed
+                && pane.matches(source, images_allowed)
+                && same_inline_images(&pane.inline, inline)
+        }) {
             return;
         }
         if let Some(pane) = self.panes.get_mut(id)
             && !pane.needs_render
             && pane.matches(source, images_allowed)
+            && same_inline_images(&pane.inline, inline)
             && pane.dark_palette == self.dark_palette
         {
             // Fractional shell geometry can round either way across modal transitions.
@@ -365,6 +437,7 @@ impl MailHtml {
                 needs_render: false,
                 source: source.to_owned(),
                 images_allowed,
+                inline: Arc::clone(inline),
                 dark_palette: self.dark_palette,
                 width,
                 resize_candidate: None,
@@ -375,6 +448,7 @@ impl MailHtml {
             id: id.to_owned(),
             source: source.to_owned(),
             images_allowed,
+            inline: Arc::clone(inline),
             dark_palette: self.dark_palette,
             width,
             token,
@@ -816,6 +890,26 @@ impl MailHtml {
 mod tests {
 
     #[test]
+    fn cid_images_resolve_to_their_inline_parts_while_remote_images_stay_blocked() {
+        use super::*;
+        let inline: InlineImages = Arc::new(std::collections::BTreeMap::from([(
+            "logo@example".to_owned(),
+            Arc::from(b"png".as_slice()),
+        )]));
+        let source = r#"<img src="cid:Logo%40Example" alt="Logo"><img src="CID:missing@example"><img src="https://tracker.example/p.gif">"#;
+        let (html, allowed) = approved_document(source, false, &inline);
+        let url = inline_url("logo@example");
+        assert!(html.contains(&format!(r#"src="{url}""#)), "{html}");
+        assert_eq!(inline_key(&url).as_deref(), Some("logo@example"));
+        assert_eq!(html.matches(PLACEHOLDER).count(), 2);
+        assert!(!html.contains("tracker.example"));
+        assert!(allowed.is_empty());
+        let (without, _) = approved_document(source, false, &InlineImages::default());
+        assert_eq!(without.matches(PLACEHOLDER).count(), 3);
+        assert!(!without.contains(INLINE_URL_PREFIX));
+    }
+
+    #[test]
     fn styled_mail_preserves_layout_and_blocks_active_content_and_images() {
         use super::*;
         let html = document(
@@ -831,13 +925,13 @@ mod tests {
         assert!(!html.contains("https://example.com/banner.png"));
         assert!(!html.contains("alert('bad')"));
         assert!(html.contains("https://example.com/open"));
-        assert!(html.contains("img-src data:;"));
+        assert!(html.contains("img-src data: cid:;"));
         let allowed = document(
             "<img src=\"https://example.com/banner.png\" width=\"320\">",
             true,
         );
         assert!(allowed.contains("https://example.com/banner.png"));
-        assert!(allowed.contains("img-src data: https:"));
+        assert!(allowed.contains("img-src data: cid: https:"));
     }
 
     #[test]
@@ -866,6 +960,7 @@ mod tests {
                 needs_render: false,
                 source: "current".into(),
                 images_allowed: false,
+                inline: InlineImages::default(),
                 dark_palette: None,
                 width: 320,
                 resize_candidate: None,
@@ -903,11 +998,11 @@ mod tests {
             reader.report_visibility("message".into(), true, width);
             reader.retain(&[]);
             while requests.try_recv().is_ok() {}
-            reader.prepare("message", "current", false, width);
+            reader.prepare("message", "current", false, &InlineImages::default(), width);
             assert!(requests.try_recv().is_err());
             assert!(reader.panes["message"].failed);
         }
-        reader.prepare("message", "changed", false, 400);
+        reader.prepare("message", "changed", false, &InlineImages::default(), 400);
         assert!(
             requests
                 .try_iter()
@@ -926,11 +1021,11 @@ mod tests {
         let (commands, requests) = mpsc::sync_channel(1);
         commands.send(Command::Stop).unwrap();
         reader.command = Some(commands);
-        reader.prepare("message", "queued", false, 400);
+        reader.prepare("message", "queued", false, &InlineImages::default(), 400);
         assert!(reader.panes["message"].needs_render);
         assert!(!reader.panes["message"].failed);
         let _ = requests.recv().unwrap();
-        reader.prepare("message", "queued", false, 400);
+        reader.prepare("message", "queued", false, &InlineImages::default(), 400);
         assert!(matches!(requests.recv().unwrap(), Command::Render(_)));
 
         let frame = Arc::new(
@@ -955,7 +1050,7 @@ mod tests {
             .unwrap();
         let _ = reader.drain();
         reader.report_visibility("message".into(), true, 400);
-        reader.prepare("next", "another", false, 400);
+        reader.prepare("next", "another", false, &InlineImages::default(), 400);
         reader.last_presented = Some("message".into());
         let retained = reader
             .previous_pane("next", |id, _| id == "message")
@@ -969,7 +1064,13 @@ mod tests {
             .find(|request| request.id == "message")
             .unwrap();
         assert!(reader.panes["message"].presented.is_none());
-        reader.prepare("message", "replacement", false, 400);
+        reader.prepare(
+            "message",
+            "replacement",
+            false,
+            &InlineImages::default(),
+            400,
+        );
         reader.allocated(request, Err(iced::widget::image::Error::OutOfMemory));
         assert!(!reader.panes["message"].failed);
         assert!(!reader.panes["message"].uploading);
@@ -981,7 +1082,13 @@ mod tests {
         let mut reader = MailHtml::default();
         let (commands, incoming) = mpsc::sync_channel(32);
         reader.command = Some(commands);
-        reader.prepare("message", "<p>Same document</p>", true, 360);
+        reader.prepare(
+            "message",
+            "<p>Same document</p>",
+            true,
+            &InlineImages::default(),
+            360,
+        );
         let pane = reader.panes.get_mut("message").unwrap();
         pane.frame = Some(Arc::new(
             Rgba8Frame::new(
@@ -994,7 +1101,13 @@ mod tests {
             .unwrap(),
         ));
         assert!(!pane.display_matches("<p>Same document</p>", false));
-        reader.prepare("message", "<p>Same document</p>", false, 360);
+        reader.prepare(
+            "message",
+            "<p>Same document</p>",
+            false,
+            &InlineImages::default(),
+            360,
+        );
         assert!(reader.panes["message"].frame.is_none());
         assert!(
             incoming.try_iter().any(

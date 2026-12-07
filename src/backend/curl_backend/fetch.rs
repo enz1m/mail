@@ -649,6 +649,7 @@ pub(super) fn parse_fetch_messages_with_admission(
                 size: u64::try_from(decoded.bytes.len()).unwrap_or(u64::MAX),
                 payload_id: None,
                 payload_identity: None,
+                content_id: decoded.content_id,
             };
             attachment_completions.push(AttachmentCompletion {
                 identity: ImapContentIdentity {

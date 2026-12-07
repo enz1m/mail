@@ -135,6 +135,7 @@ impl AttachmentStore {
             size: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
             payload_id: Some(payload.id),
             payload_identity: Some(payload.identity),
+            content_id: None,
         })
     }
 
@@ -157,6 +158,7 @@ impl AttachmentStore {
             size: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
             payload_id: Some(payload.id),
             payload_identity: Some(payload.identity),
+            content_id: None,
         })
     }
 
