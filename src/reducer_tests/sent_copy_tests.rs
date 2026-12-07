@@ -132,3 +132,21 @@ fn a_sent_sync_replaces_the_local_copy_with_the_appended_server_copy() {
     assert!(state.store.message(&server.id).is_some());
     assert!(state.store.message("sent-unrelated").is_some());
 }
+
+#[test]
+fn a_copy_the_server_filed_itself_keeps_the_local_copy_without_a_notice() {
+    let (mut state, backend, config) = imap_state("acct-server-files");
+    backend
+        .server_files_sent
+        .store(true, std::sync::atomic::Ordering::Relaxed);
+    let sent = send_delivered(&mut state, &config.id);
+    assert_eq!(calls(&backend), ["submit", "append_sent"]);
+    assert!(state.store.message(&sent.id).is_some());
+    assert!(
+        state
+            .mail_notice
+            .as_ref()
+            .is_some_and(|notice| notice.title == "Message sent")
+    );
+    assert!(state.mail_retry.is_none() && state.mail_queue.is_empty());
+}

@@ -931,9 +931,10 @@ impl State {
                 }
                 self.start_next_mail_operation()
             }
-            Ok(backend::curl_backend::MailOperationOutput::SentAppended)
-                if matches!(&intent, MailIntent::AppendSent { .. }) =>
-            {
+            Ok(
+                backend::curl_backend::MailOperationOutput::SentAppended
+                | backend::curl_backend::MailOperationOutput::SentFiledByServer,
+            ) if matches!(&intent, MailIntent::AppendSent { .. }) => {
                 self.start_next_mail_operation()
             }
             Ok(_) => {

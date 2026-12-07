@@ -68,6 +68,7 @@ struct SuccessfulMailBackend {
     searched: std::sync::Mutex<Vec<String>>,
     appended: std::sync::Mutex<Vec<Vec<u8>>>,
     refuse_append: std::sync::atomic::AtomicBool,
+    server_files_sent: std::sync::atomic::AtomicBool,
 }
 
 impl SuccessfulMailBackend {
@@ -177,6 +178,11 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
             Err(backend::curl_backend::MailFailure::for_test(
                 backend::curl_backend::MailFailureKind::Protocol,
             ))
+        } else if self
+            .server_files_sent
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            Ok(backend::curl_backend::MailOperationOutput::SentFiledByServer)
         } else {
             Ok(backend::curl_backend::MailOperationOutput::SentAppended)
         };

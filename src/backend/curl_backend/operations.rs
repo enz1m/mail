@@ -221,8 +221,7 @@ impl MailBackend for CurlMailBackend {
 
     fn append_sent(&self, generation: u64, request: AppendRequest) -> MailOperation {
         submit_operation(&self.dispatcher, generation, move |cancel| {
-            append_sent_copy(&request, &cancel)?;
-            Ok(MailOperationOutput::SentAppended)
+            append_sent_copy(&request, &cancel)
         })
     }
 
@@ -480,8 +479,37 @@ pub(super) fn sync_mailbox(
     })
 }
 
-// Stores an accepted message in the account's Sent mailbox, marked read.
-pub(super) fn append_sent_copy(request: &AppendRequest, cancel: &AtomicBool) -> MailResult<()> {
+// Waits before each look for a copy the submission server filed in Sent
+// itself; such servers file asynchronously, shortly after accepting it.
+pub(super) const SENT_COPY_CHECKS: [std::time::Duration; 3] = [
+    std::time::Duration::ZERO,
+    std::time::Duration::from_secs(1),
+    std::time::Duration::from_secs(2),
+];
+
+const GOOGLE_SMTP_HOSTS: [&str; 2] = ["smtp.gmail.com", "smtp.googlemail.com"];
+const MICROSOFT_SMTP_HOSTS: [&str; 2] = ["smtp.office365.com", "smtp-mail.outlook.com"];
+const MICROSOFT_IMAP_HOSTS: [&str; 2] = ["outlook.office365.com", "imap-mail.outlook.com"];
+
+fn host_in(host: &str, hosts: &[&str]) -> bool {
+    let host = host.trim().trim_end_matches('.');
+    hosts.iter().any(|known| host.eq_ignore_ascii_case(known))
+}
+
+// Stores an accepted message in the account's Sent mailbox, marked read,
+// unless the submission server already filed its own copy there.
+pub(super) fn append_sent_copy(
+    request: &AppendRequest,
+    cancel: &AtomicBool,
+) -> MailResult<MailOperationOutput> {
+    append_sent_copy_with_checks(request, cancel, &SENT_COPY_CHECKS)
+}
+
+pub(super) fn append_sent_copy_with_checks(
+    request: &AppendRequest,
+    cancel: &AtomicBool,
+    checks: &[std::time::Duration],
+) -> MailResult<MailOperationOutput> {
     let config = &request.config;
     validate_supported_config(config)?;
     let root_url = imap_endpoint_url(
@@ -490,13 +518,120 @@ pub(super) fn append_sent_copy(request: &AppendRequest, cancel: &AtomicBool) -> 
         config.incoming.encryption,
         "",
     )?;
+    // Microsoft 365 and Outlook.com file authenticated SMTP submissions in
+    // Sent Items; Gmail files mail sent through its SMTP server in Sent Mail.
+    if host_in(&config.smtp.server, &MICROSOFT_SMTP_HOSTS)
+        && host_in(&config.incoming.server, &MICROSOFT_IMAP_HOSTS)
+    {
+        return Ok(MailOperationOutput::SentFiledByServer);
+    }
     let mut session = ImapSession::open(config, &request.secret, cancel, &root_url)?;
+    if host_in(&config.smtp.server, &GOOGLE_SMTP_HOSTS) {
+        let capabilities = session.run("CAPABILITY", MAX_CONTROL_RESPONSE_BYTES)?;
+        if capabilities
+            .split(u8::is_ascii_whitespace)
+            .any(|word| word.eq_ignore_ascii_case(b"X-GM-EXT-1"))
+        {
+            return Ok(MailOperationOutput::SentFiledByServer);
+        }
+    }
     let mailbox = imap_quoted(&session_mailbox_name(
         &mut session,
         config,
         MailboxKind::Sent,
     )?);
-    session.append(&mailbox, "(\\Seen)", &request.mime)
+    if let Some(message_id) = searchable_message_id(&request.mime)
+        && filed_by_server(&mut session, &mailbox, &message_id, cancel, checks)?
+    {
+        return Ok(MailOperationOutput::SentFiledByServer);
+    }
+    session.append(&mailbox, "(\\Seen)", &request.mime)?;
+    Ok(MailOperationOutput::SentAppended)
+}
+
+// Whether `mailbox` holds a message with `message_id` within the check
+// schedule. A server that refuses the search gets the client's copy.
+fn filed_by_server(
+    session: &mut ImapSession<'_>,
+    mailbox: &str,
+    message_id: &str,
+    cancel: &AtomicBool,
+    checks: &[std::time::Duration],
+) -> MailResult<bool> {
+    if session
+        .run(&format!("EXAMINE {mailbox}"), MAX_CONTROL_RESPONSE_BYTES)
+        .is_err()
+    {
+        return Ok(false);
+    }
+    let search = format!("UID SEARCH HEADER Message-ID {}", imap_quoted(message_id));
+    for (index, wait) in checks.iter().enumerate() {
+        pause(*wait, cancel)?;
+        if index > 0 && session.run("NOOP", MAX_CONTROL_RESPONSE_BYTES).is_err() {
+            return Ok(false);
+        }
+        let Ok(found) = session
+            .run(&search, MAX_CONTROL_RESPONSE_BYTES)
+            .and_then(|response| parse_search_uids(&response))
+        else {
+            return Ok(false);
+        };
+        if !found.is_empty() {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn pause(wait: std::time::Duration, cancel: &AtomicBool) -> MailResult<()> {
+    let until = std::time::Instant::now() + wait;
+    loop {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(MailFailure::new(
+                MailFailureKind::Cancelled,
+                "operation cancelled before saving the sent copy",
+            ));
+        }
+        let left = until.saturating_duration_since(std::time::Instant::now());
+        if left.is_zero() {
+            return Ok(());
+        }
+        std::thread::sleep(left.min(std::time::Duration::from_millis(50)));
+    }
+}
+
+// The message's own `Message-ID`, when it can be searched for as a plain
+// ASCII quoted string.
+pub(super) fn searchable_message_id(mime: &[u8]) -> Option<String> {
+    let end = mime
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .unwrap_or(mime.len());
+    let head = std::str::from_utf8(&mime[..end]).ok()?;
+    let mut value: Option<String> = None;
+    for line in head.split("\r\n") {
+        if line.starts_with([' ', '\t']) {
+            if let Some(value) = value.as_mut() {
+                value.push_str(line);
+            }
+            continue;
+        }
+        if value.is_some() {
+            break;
+        }
+        if let Some((name, rest)) = line.split_once(':')
+            && name.eq_ignore_ascii_case("Message-ID")
+        {
+            value = Some(rest.to_owned());
+        }
+    }
+    crate::model::address::message_ids(&value?)
+        .into_iter()
+        .next()
+        .filter(|id| {
+            id.bytes()
+                .all(|byte| byte.is_ascii_graphic() && byte != b'"' && byte != b'\\')
+        })
 }
 
 pub(crate) const SERVER_SEARCH_LIMIT: usize = 50;

@@ -214,7 +214,39 @@ enum AppendReply {
     Refuse,
 }
 
-fn imap_fixture(reply: AppendReply) -> (u16, mpsc::Receiver<(String, Vec<u8>)>) {
+// How the IMAP fixture's Sent mailbox behaves around a submission.
+#[derive(Clone, Copy)]
+struct SentFixture {
+    reply: AppendReply,
+    // Advertise Gmail's IMAP extension.
+    gmail: bool,
+    // The server files its own copy of the submitted message, visible from
+    // this 1-based Message-ID search onwards.
+    filed_from_search: Option<usize>,
+    // Refuse header searches.
+    refuse_search: bool,
+}
+
+impl SentFixture {
+    const PLAIN: Self = Self {
+        reply: AppendReply::Accept,
+        gmail: false,
+        filed_from_search: None,
+        refuse_search: false,
+    };
+}
+
+// Every command line the client sent, with the APPEND literal if any.
+type ImapCommands = mpsc::Receiver<(String, Option<Vec<u8>>)>;
+
+fn imap_fixture(reply: AppendReply) -> (u16, ImapCommands) {
+    sent_fixture(SentFixture {
+        reply,
+        ..SentFixture::PLAIN
+    })
+}
+
+fn sent_fixture(mode: SentFixture) -> (u16, ImapCommands) {
     let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind IMAP fixture");
     let port = listener.local_addr().expect("fixture address").port();
     let (sender, receiver) = mpsc::channel();
@@ -223,9 +255,13 @@ fn imap_fixture(reply: AppendReply) -> (u16, mpsc::Receiver<(String, Vec<u8>)>) 
         stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
         let mut writer = stream.try_clone().expect("clone stream");
         let mut reader = BufReader::new(stream);
-        writer
-            .write_all(b"* OK [CAPABILITY IMAP4rev1 AUTH=PLAIN SPECIAL-USE] ready\r\n")
-            .ok();
+        let capability = if mode.gmail {
+            "IMAP4rev1 AUTH=PLAIN SPECIAL-USE X-GM-EXT-1"
+        } else {
+            "IMAP4rev1 AUTH=PLAIN SPECIAL-USE"
+        };
+        let _ = write!(writer, "* OK [CAPABILITY {capability}] ready\r\n");
+        let mut searches = 0_usize;
         loop {
             let mut line = String::new();
             if reader.read_line(&mut line).unwrap_or(0) == 0 {
@@ -248,8 +284,8 @@ fn imap_fixture(reply: AppendReply) -> (u16, mpsc::Receiver<(String, Vec<u8>)>) 
                 let mut literal = vec![0_u8; size + 2];
                 reader.read_exact(&mut literal).expect("literal and CRLF");
                 literal.truncate(size);
-                let _ = sender.send((rest.to_owned(), literal));
-                let status = if reply == AppendReply::Accept {
+                let _ = sender.send((rest.to_owned(), Some(literal)));
+                let status = if mode.reply == AppendReply::Accept {
                     "OK [APPENDUID 7 1] APPEND completed"
                 } else {
                     "NO [OVERQUOTA] mailbox full"
@@ -257,12 +293,28 @@ fn imap_fixture(reply: AppendReply) -> (u16, mpsc::Receiver<(String, Vec<u8>)>) 
                 let _ = write!(writer, "{tag} {status}\r\n");
                 continue;
             }
+            let _ = sender.send((rest.to_owned(), None));
+            if upper.starts_with("UID SEARCH HEADER") {
+                searches += 1;
+                if mode.refuse_search {
+                    let _ = write!(writer, "{tag} BAD search not supported\r\n");
+                } else if mode
+                    .filed_from_search
+                    .is_some_and(|first| searches >= first)
+                    && rest.contains(FIXTURE_MESSAGE_ID)
+                {
+                    let _ = write!(writer, "* SEARCH 42\r\n{tag} OK done\r\n");
+                } else {
+                    let _ = write!(writer, "* SEARCH\r\n{tag} OK done\r\n");
+                }
+                continue;
+            }
             let untagged = if upper.starts_with("LIST") {
-                "* LIST (\\HasNoChildren) \"/\" \"INBOX\"\r\n* LIST (\\HasNoChildren \\Sent) \"/\" \"Sent Items\"\r\n"
+                "* LIST (\\HasNoChildren) \"/\" \"INBOX\"\r\n* LIST (\\HasNoChildren \\Sent) \"/\" \"Sent Items\"\r\n".to_owned()
             } else if upper.starts_with("CAPABILITY") {
-                "* CAPABILITY IMAP4rev1 AUTH=PLAIN SPECIAL-USE\r\n"
+                format!("* CAPABILITY {capability}\r\n")
             } else {
-                ""
+                String::new()
             };
             let _ = write!(writer, "{untagged}{tag} OK done\r\n");
         }
@@ -270,14 +322,43 @@ fn imap_fixture(reply: AppendReply) -> (u16, mpsc::Receiver<(String, Vec<u8>)>) 
     (port, receiver)
 }
 
+const FIXTURE_MESSAGE_ID: &str = "<5f2c9e@example.invalid>";
+
+fn identified_request(config: AccountConfig) -> AppendRequest {
+    AppendRequest {
+        config,
+        mime: format!(
+            "Subject: Fixture\r\nMessage-ID:\r\n {FIXTURE_MESSAGE_ID}\r\n\r\nMessage-ID: <body@example.invalid>\r\n"
+        )
+        .into_bytes()
+        .into(),
+        secret: Secret::new(b"generated-password".to_vec()),
+    }
+}
+
+fn first_append(commands: &ImapCommands) -> Option<(String, Vec<u8>)> {
+    while let Ok((command, literal)) = commands.recv_timeout(Duration::from_secs(5)) {
+        if let Some(literal) = literal {
+            return Some((command, literal));
+        }
+    }
+    None
+}
+
+fn all_commands(commands: &ImapCommands) -> Vec<String> {
+    commands.iter().map(|(command, _)| command).collect()
+}
+
+const NO_WAIT: [Duration; 3] = [Duration::ZERO; 3];
+
 #[test]
 fn accepted_message_is_appended_to_the_special_use_sent_mailbox_as_seen() {
     let (port, appended) = imap_fixture(AppendReply::Accept);
     let request = append_request(config("acct-append-ok", port, 1));
-    super::operations::append_sent_copy(&request, &AtomicBool::new(false)).expect("appended");
-    let (command, literal) = appended
-        .recv_timeout(Duration::from_secs(5))
-        .expect("APPEND reached the server");
+    let output =
+        super::operations::append_sent_copy(&request, &AtomicBool::new(false)).expect("appended");
+    assert!(matches!(output, MailOperationOutput::SentAppended));
+    let (command, literal) = first_append(&appended).expect("APPEND reached the server");
     assert_eq!(
         command,
         format!("APPEND \"Sent Items\" (\\Seen) {{{}}}", request.mime.len())
@@ -292,5 +373,182 @@ fn refused_append_is_reported_without_resubmission() {
     let failure = super::operations::append_sent_copy(&request, &AtomicBool::new(false))
         .expect_err("refused");
     assert_eq!(failure.kind, MailFailureKind::Protocol);
-    assert!(appended.recv_timeout(Duration::from_secs(5)).is_ok());
+    assert!(first_append(&appended).is_some());
+}
+
+#[test]
+fn searchable_message_id_reads_the_folded_header_only() {
+    let request = identified_request(config("acct-id", 1, 1));
+    assert_eq!(
+        super::operations::searchable_message_id(&request.mime).as_deref(),
+        Some(FIXTURE_MESSAGE_ID)
+    );
+    assert_eq!(
+        super::operations::searchable_message_id(b"Subject: x\r\n\r\nMessage-ID: <a@b>\r\n"),
+        None
+    );
+    assert_eq!(
+        super::operations::searchable_message_id("Message-ID: <a\"b@c>\r\n\r\n".as_bytes()),
+        None
+    );
+}
+
+#[test]
+fn copy_the_server_filed_itself_is_not_appended_again() {
+    let (port, commands) = sent_fixture(SentFixture {
+        filed_from_search: Some(1),
+        ..SentFixture::PLAIN
+    });
+    let request = identified_request(config("acct-autosave", port, 1));
+    let output = super::operations::append_sent_copy_with_checks(
+        &request,
+        &AtomicBool::new(false),
+        &NO_WAIT,
+    )
+    .expect("checked");
+    assert!(matches!(output, MailOperationOutput::SentFiledByServer));
+    let commands = all_commands(&commands);
+    assert!(
+        commands.contains(&format!(
+            "UID SEARCH HEADER Message-ID \"{FIXTURE_MESSAGE_ID}\""
+        )),
+        "{commands:?}"
+    );
+    assert!(
+        commands.contains(&"EXAMINE \"Sent Items\"".to_owned()),
+        "{commands:?}"
+    );
+    assert!(
+        !commands.iter().any(|command| command.starts_with("APPEND")),
+        "{commands:?}"
+    );
+}
+
+#[test]
+fn copy_the_server_files_shortly_after_is_found_on_a_later_check() {
+    let (port, commands) = sent_fixture(SentFixture {
+        filed_from_search: Some(3),
+        ..SentFixture::PLAIN
+    });
+    let request = identified_request(config("acct-autosave-late", port, 1));
+    let output = super::operations::append_sent_copy_with_checks(
+        &request,
+        &AtomicBool::new(false),
+        &NO_WAIT,
+    )
+    .expect("checked");
+    assert!(matches!(output, MailOperationOutput::SentFiledByServer));
+    let commands = all_commands(&commands);
+    let searches = commands
+        .iter()
+        .filter(|command| command.starts_with("UID SEARCH"))
+        .count();
+    assert_eq!(searches, 3, "{commands:?}");
+    assert!(
+        !commands.iter().any(|command| command.starts_with("APPEND")),
+        "{commands:?}"
+    );
+}
+
+#[test]
+fn server_without_its_own_copy_gets_the_append_after_the_checks() {
+    let (port, commands) = sent_fixture(SentFixture::PLAIN);
+    let request = identified_request(config("acct-no-autosave", port, 1));
+    let output = super::operations::append_sent_copy_with_checks(
+        &request,
+        &AtomicBool::new(false),
+        &NO_WAIT,
+    )
+    .expect("appended");
+    assert!(matches!(output, MailOperationOutput::SentAppended));
+    let commands = all_commands(&commands);
+    let searches = commands
+        .iter()
+        .filter(|command| command.starts_with("UID SEARCH"))
+        .count();
+    assert_eq!(searches, NO_WAIT.len(), "{commands:?}");
+    assert_eq!(
+        commands
+            .iter()
+            .filter(|command| command.starts_with("APPEND"))
+            .count(),
+        1,
+        "{commands:?}"
+    );
+}
+
+#[test]
+fn refused_search_falls_back_to_the_append() {
+    let (port, commands) = sent_fixture(SentFixture {
+        refuse_search: true,
+        ..SentFixture::PLAIN
+    });
+    let request = identified_request(config("acct-search-refused", port, 1));
+    let output = super::operations::append_sent_copy_with_checks(
+        &request,
+        &AtomicBool::new(false),
+        &NO_WAIT,
+    )
+    .expect("appended");
+    assert!(matches!(output, MailOperationOutput::SentAppended));
+    assert!(first_append(&commands).is_some());
+}
+
+#[test]
+fn gmail_files_its_own_copy_so_none_is_appended() {
+    let (port, commands) = sent_fixture(SentFixture {
+        gmail: true,
+        ..SentFixture::PLAIN
+    });
+    let mut config = config("acct-gmail", port, 1);
+    config.smtp.server = "smtp.gmail.com".to_owned();
+    let request = identified_request(config);
+    let output = super::operations::append_sent_copy_with_checks(
+        &request,
+        &AtomicBool::new(false),
+        &NO_WAIT,
+    )
+    .expect("checked");
+    assert!(matches!(output, MailOperationOutput::SentFiledByServer));
+    let commands = all_commands(&commands);
+    assert!(commands.contains(&"CAPABILITY".to_owned()), "{commands:?}");
+    assert!(
+        !commands
+            .iter()
+            .any(|command| command.starts_with("APPEND") || command.starts_with("UID SEARCH")),
+        "{commands:?}"
+    );
+}
+
+#[test]
+fn gmail_smtp_with_another_imap_server_still_checks_sent() {
+    let (port, commands) = sent_fixture(SentFixture::PLAIN);
+    let mut config = config("acct-gmail-smtp-only", port, 1);
+    config.smtp.server = "smtp.gmail.com".to_owned();
+    let request = identified_request(config);
+    let output = super::operations::append_sent_copy_with_checks(
+        &request,
+        &AtomicBool::new(false),
+        &NO_WAIT,
+    )
+    .expect("appended");
+    assert!(matches!(output, MailOperationOutput::SentAppended));
+    assert!(first_append(&commands).is_some());
+}
+
+#[test]
+fn microsoft_submission_is_filed_without_an_imap_connection() {
+    let mut config = config("acct-microsoft", 1, 1);
+    config.smtp.server = "smtp.office365.com".to_owned();
+    config.incoming.server = "outlook.office365.com".to_owned();
+    config.incoming.port = 993;
+    config.incoming.encryption = Encryption::Tls;
+    config.imap = (&config.incoming).into();
+    let output = super::operations::append_sent_copy_with_checks(
+        &identified_request(config),
+        &AtomicBool::new(false),
+        &NO_WAIT,
+    )
+    .expect("filed by the server");
+    assert!(matches!(output, MailOperationOutput::SentFiledByServer));
 }

@@ -191,6 +191,8 @@ pub(crate) enum MailOperationOutput {
     Submitted,
     // The accepted message was stored in the server's Sent mailbox.
     SentAppended,
+    // The submission server filed its own copy in Sent, so none was added.
+    SentFiledByServer,
 }
 
 const SMTP_PRE_WIRE: u8 = 0;
