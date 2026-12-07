@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.14 — 2026-12-07
+
+- Sent mail is dated, threads correctly, handles non-ASCII names and subjects, and is saved to your Sent folder. Inline images show, addresses with quoted names and commas work, and malformed addresses are refused.
+
 ## 0.1.13 — 2026-12-06
 
 - Older messages you load stay loaded when you change your search, and messages deleted on the server are removed even when they are outside the sync window.
