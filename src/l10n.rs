@@ -109,3 +109,43 @@ pub(crate) fn number(value: usize) -> String {
 
 #[cfg(test)]
 thread_local! { static TEST_LOCALIZER: Localizer = localizer(); }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn text_in(locale: &str, key: &str) -> String {
+        Localizer::new(
+            catalog(),
+            vec![locale.parse().expect("bundled locale")],
+            "en-US".parse().expect("valid fallback locale"),
+        )
+        .text(key)
+    }
+
+    #[test]
+    fn mail_operation_names_and_queued_send_cancel_are_translated() {
+        let sources = [
+            "account authentication",
+            "updated account authentication",
+            "mailbox synchronization",
+            "server mutation reconciliation",
+            "message delivery",
+            "saving the sent copy",
+            "server search",
+            "Cancel queued send",
+        ];
+        for locale in [
+            "ar", "de", "es", "fr", "hu", "it", "nl", "pl", "pt-BR", "sv",
+        ] {
+            for source in sources {
+                let key = keys::key(source).expect("catalog key");
+                assert_ne!(text_in(locale, key), source, "{locale}: {key}");
+            }
+        }
+        assert_eq!(
+            text_in("de", "mail-operation-message-delivery"),
+            "Nachrichtenversand"
+        );
+    }
+}

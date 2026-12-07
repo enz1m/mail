@@ -625,7 +625,7 @@ impl State {
         MailNotice {
             title: crate::l10n::message(
                 "mail-notice-could-not-complete",
-                &[("value1", (intent.label()).to_owned())],
+                &[("value1", crate::l10n::tr(intent.label()))],
             ),
             body: body.to_owned(),
             retryable: !matches!(

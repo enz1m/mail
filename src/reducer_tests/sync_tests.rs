@@ -94,7 +94,7 @@ fn mail_backend_smtp_loopback_reducer_sends_exact_envelope_and_body_before_sent_
     // is not resubmitted and the local Sent copy stays.
     assert!(state.mail_notice.as_ref().is_some_and(|notice| {
         notice.title == "Message sent; server copy not saved"
-            && notice.body.contains("copy in Sent on this device is kept")
+            && notice.body.contains("still in Sent on this device")
             && !notice.retryable
     }));
     assert!(state.mail_retry.is_none());

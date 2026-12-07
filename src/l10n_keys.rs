@@ -336,10 +336,18 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Message remains in Outbox" => Some("mail-message-remains-in-outbox"),
         "Message sent" => Some("mail-message-sent"),
         "Message sent; server copy not saved" => Some("mail-message-sent-server-copy-not-saved"),
-        "The message was delivered, but the server’s Sent mailbox could not store a copy. The copy in Sent on this device is kept." => {
+        "account authentication" => Some("mail-operation-account-authentication"),
+        "updated account authentication" => Some("mail-operation-updated-account-authentication"),
+        "mailbox synchronization" => Some("mail-operation-mailbox-synchronization"),
+        "server mutation reconciliation" => Some("mail-operation-server-mutation-reconciliation"),
+        "message delivery" => Some("mail-operation-message-delivery"),
+        "saving the sent copy" => Some("mail-operation-saving-the-sent-copy"),
+        "server search" => Some("mail-operation-server-search"),
+        "Cancel queued send" => Some("mail-cancel-queued-send"),
+        "The message was sent, but the server’s Sent mailbox could not save a copy. It is still in Sent on this device." => {
             Some("mail-sent-copy-not-stored-on-server")
         }
-        "This mail server cannot send to or from addresses with non-ASCII characters. Change those addresses and try again." => {
+        "This mail server cannot send to or from addresses with accents or non-Latin letters. Cancel the queued send, change those addresses, and send again." => {
             Some("mail-international-address-unsupported")
         }
         "Move" => Some("mail-move"),

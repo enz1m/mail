@@ -79,7 +79,7 @@ impl MailFailure {
             }
             MailFailureKind::Envelope => "The outgoing sender or recipient list is invalid.",
             MailFailureKind::InternationalAddress => {
-                "This mail server cannot send to or from addresses with non-ASCII characters. Change those addresses and try again."
+                "This mail server cannot send to or from addresses with accents or non-Latin letters. Cancel the queued send, change those addresses, and send again."
             }
             MailFailureKind::MessageTooLarge => "The outgoing message exceeds the safety limit.",
             MailFailureKind::Network => "The mail server could not be reached.",

@@ -648,5 +648,13 @@ mail-oauth-wrong-account = Je bent aangemeld als { $signed_in }, maar dit accoun
 
 mail-transport-error-18 = Je aanmelding voor dit account is verlopen of ingetrokken. Open in Instellingen Accounts, kies Account bewerken en meld je opnieuw aan.
 mail-message-sent-server-copy-not-saved = Bericht verzonden; kopie op server niet opgeslagen
-mail-sent-copy-not-stored-on-server = Het bericht is afgeleverd, maar de map Verzonden op de server kon geen kopie opslaan. De kopie in Verzonden op dit apparaat blijft bewaard.
-mail-international-address-unsupported = Deze mailserver kan niet verzenden van of naar adressen met niet-ASCII-tekens. Wijzig die adressen en probeer het opnieuw.
+mail-sent-copy-not-stored-on-server = Het bericht is verzonden, maar de map Verzonden op de server kon geen kopie opslaan. Het staat nog in Verzonden op dit apparaat.
+mail-international-address-unsupported = Deze mailserver kan niet verzenden van of naar adressen met accenten of niet-Latijnse tekens. Annuleer de verzending in de wachtrij, wijzig die adressen en verstuur het bericht opnieuw.
+mail-operation-account-authentication = de accountverificatie
+mail-operation-updated-account-authentication = de verificatie van het bijgewerkte account
+mail-operation-mailbox-synchronization = de mailboxsynchronisatie
+mail-operation-server-mutation-reconciliation = de afstemming van serverwijzigingen
+mail-operation-message-delivery = de verzending van het bericht
+mail-operation-saving-the-sent-copy = het opslaan van de verzonden kopie
+mail-operation-server-search = het zoeken op de server
+mail-cancel-queued-send = Verzending in wachtrij annuleren

@@ -756,5 +756,13 @@ mail-oauth-wrong-account = Sie haben sich als { $signed_in } angemeldet, dieses 
 
 mail-transport-error-18 = Ihre Anmeldung für dieses Konto ist abgelaufen oder wurde widerrufen. Öffnen Sie in den Einstellungen „Konten“, wählen Sie „Konto bearbeiten“ und melden Sie sich erneut an.
 mail-message-sent-server-copy-not-saved = Nachricht gesendet; Serverkopie nicht gespeichert
-mail-sent-copy-not-stored-on-server = Die Nachricht wurde zugestellt, aber im Postfach „Gesendet“ auf dem Server konnte keine Kopie gespeichert werden. Die Kopie unter „Gesendet“ auf diesem Gerät bleibt erhalten.
-mail-international-address-unsupported = Dieser Mailserver kann nicht von oder an Adressen mit Nicht-ASCII-Zeichen senden. Ändern Sie diese Adressen und versuchen Sie es erneut.
+mail-sent-copy-not-stored-on-server = Die Nachricht wurde gesendet, aber der Server konnte keine Kopie unter „Gesendet“ speichern. Auf diesem Gerät bleibt sie unter „Gesendet“ erhalten.
+mail-international-address-unsupported = Dieser Mailserver kann nicht an oder von Adressen mit Umlauten, Akzenten oder nicht lateinischen Zeichen senden. Brechen Sie den Versand ab, ändern Sie diese Adressen und senden Sie die Nachricht erneut.
+mail-operation-account-authentication = Kontoanmeldung
+mail-operation-updated-account-authentication = Anmeldung mit geänderten Kontodaten
+mail-operation-mailbox-synchronization = Postfachsynchronisierung
+mail-operation-server-mutation-reconciliation = Abgleich der Serveränderungen
+mail-operation-message-delivery = Nachrichtenversand
+mail-operation-saving-the-sent-copy = Speichern der gesendeten Kopie
+mail-operation-server-search = Serversuche
+mail-cancel-queued-send = Versand abbrechen

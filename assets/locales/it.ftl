@@ -648,5 +648,13 @@ mail-oauth-wrong-account = Hai effettuato l'accesso come { $signed_in }, ma ques
 
 mail-transport-error-18 = L'accesso a questo account è scaduto o è stato revocato. In Impostazioni apri Account, scegli Modifica account e accedi di nuovo.
 mail-message-sent-server-copy-not-saved = Messaggio inviato; copia sul server non salvata
-mail-sent-copy-not-stored-on-server = Il messaggio è stato consegnato, ma la cartella Posta inviata del server non ha potuto salvarne una copia. La copia in Posta inviata su questo dispositivo viene mantenuta.
-mail-international-address-unsupported = Questo server di posta non può inviare da o verso indirizzi con caratteri non ASCII. Modifica quegli indirizzi e riprova.
+mail-sent-copy-not-stored-on-server = Il messaggio è stato inviato, ma la cartella Posta inviata del server non ha potuto salvarne una copia. Resta in Posta inviata su questo dispositivo.
+mail-international-address-unsupported = Questo server di posta non può inviare da o verso indirizzi con accenti o caratteri non latini. Annulla l’invio in coda, modifica quegli indirizzi e invia di nuovo.
+mail-operation-account-authentication = l’autenticazione dell’account
+mail-operation-updated-account-authentication = l’autenticazione dell’account aggiornato
+mail-operation-mailbox-synchronization = la sincronizzazione della casella di posta
+mail-operation-server-mutation-reconciliation = la riconciliazione delle modifiche sul server
+mail-operation-message-delivery = l’invio del messaggio
+mail-operation-saving-the-sent-copy = il salvataggio della copia inviata
+mail-operation-server-search = la ricerca sul server
+mail-cancel-queued-send = Annulla invio in coda

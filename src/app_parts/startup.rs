@@ -785,7 +785,7 @@ impl State {
             self.mail_notice = Some(MailNotice {
                 title: crate::l10n::message(
                     "mail-notice-could-not-start",
-                    &[("value1", (intent.label()).to_owned())],
+                    &[("value1", crate::l10n::tr(intent.label()))],
                 ),
                 body: crate::l10n::tr(error.user_message()),
                 retryable: false,

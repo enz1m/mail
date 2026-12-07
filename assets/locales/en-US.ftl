@@ -756,5 +756,13 @@ mail-oauth-wrong-account = You signed in as { $signed_in }, but this account is 
 
 mail-transport-error-18 = Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit Account and sign in again.
 mail-message-sent-server-copy-not-saved = Message sent; server copy not saved
-mail-sent-copy-not-stored-on-server = The message was delivered, but the server’s Sent mailbox could not store a copy. The copy in Sent on this device is kept.
-mail-international-address-unsupported = This mail server cannot send to or from addresses with non-ASCII characters. Change those addresses and try again.
+mail-sent-copy-not-stored-on-server = The message was sent, but the server’s Sent mailbox could not save a copy. It is still in Sent on this device.
+mail-international-address-unsupported = This mail server cannot send to or from addresses with accents or non-Latin letters. Cancel the queued send, change those addresses, and send again.
+mail-operation-account-authentication = account authentication
+mail-operation-updated-account-authentication = updated account authentication
+mail-operation-mailbox-synchronization = mailbox synchronization
+mail-operation-server-mutation-reconciliation = server mutation reconciliation
+mail-operation-message-delivery = message delivery
+mail-operation-saving-the-sent-copy = saving the sent copy
+mail-operation-server-search = server search
+mail-cancel-queued-send = Cancel queued send

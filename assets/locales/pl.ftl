@@ -686,5 +686,13 @@ mail-oauth-wrong-account = Zalogowano jako { $signed_in }, ale to konto to { $ex
 
 mail-transport-error-18 = Logowanie do tego konta wygasło lub zostało odwołane. W Ustawieniach otwórz Konta, wybierz Edytuj konto i zaloguj się ponownie.
 mail-message-sent-server-copy-not-saved = Wysłano wiadomość; nie zapisano kopii na serwerze
-mail-sent-copy-not-stored-on-server = Wiadomość została dostarczona, ale folder Wysłane na serwerze nie mógł zapisać kopii. Kopia w folderze Wysłane na tym urządzeniu zostaje zachowana.
-mail-international-address-unsupported = Ten serwer poczty nie może wysyłać z adresów ani na adresy zawierające znaki spoza ASCII. Zmień te adresy i spróbuj ponownie.
+mail-sent-copy-not-stored-on-server = Wiadomość została wysłana, ale folder Wysłane na serwerze nie mógł zapisać kopii. Pozostaje w folderze Wysłane na tym urządzeniu.
+mail-international-address-unsupported = Ten serwer poczty nie może wysyłać z adresów ani na adresy zawierające znaki diakrytyczne lub spoza alfabetu łacińskiego. Anuluj wysyłanie z kolejki, zmień te adresy i wyślij ponownie.
+mail-operation-account-authentication = uwierzytelnianie konta
+mail-operation-updated-account-authentication = uwierzytelnianie zaktualizowanego konta
+mail-operation-mailbox-synchronization = synchronizacja skrzynki pocztowej
+mail-operation-server-mutation-reconciliation = uzgadnianie zmian na serwerze
+mail-operation-message-delivery = wysyłanie wiadomości
+mail-operation-saving-the-sent-copy = zapisywanie wysłanej kopii
+mail-operation-server-search = wyszukiwanie na serwerze
+mail-cancel-queued-send = Anuluj wysyłanie z kolejki

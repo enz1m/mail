@@ -44,7 +44,7 @@ impl State {
         MailNotice {
             title: crate::l10n::tr("Message sent; server copy not saved"),
             body: crate::l10n::tr(
-                "The message was delivered, but the server’s Sent mailbox could not store a copy. The copy in Sent on this device is kept.",
+                "The message was sent, but the server’s Sent mailbox could not save a copy. It is still in Sent on this device.",
             ),
             retryable: false,
             can_cancel_outbox: false,
@@ -1029,7 +1029,7 @@ impl State {
                     MailNotice {
                         title: crate::l10n::message(
                             "mail-notice-could-not-complete",
-                            &[("value1", (intent.label()).to_owned())],
+                            &[("value1", crate::l10n::tr(intent.label()))],
                         ),
                         body: crate::l10n::tr(error.user_message()),
                         retryable: error.kind != backend::curl_backend::MailFailureKind::Cancelled,

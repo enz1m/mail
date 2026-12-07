@@ -648,5 +648,13 @@ mail-oauth-wrong-account = Você entrou como { $signed_in }, mas esta conta é {
 
 mail-transport-error-18 = Seu login nesta conta expirou ou foi revogado. Em Configurações, abra Contas, escolha Editar conta e entre novamente.
 mail-message-sent-server-copy-not-saved = Mensagem enviada; cópia no servidor não salva
-mail-sent-copy-not-stored-on-server = A mensagem foi entregue, mas a caixa Enviadas do servidor não conseguiu armazenar uma cópia. A cópia em Enviadas neste dispositivo foi mantida.
-mail-international-address-unsupported = Este servidor de e-mail não pode enviar de ou para endereços com caracteres fora do ASCII. Altere esses endereços e tente novamente.
+mail-sent-copy-not-stored-on-server = A mensagem foi enviada, mas a caixa Enviadas do servidor não conseguiu salvar uma cópia. Ela continua em Enviadas neste dispositivo.
+mail-international-address-unsupported = Este servidor de e-mail não pode enviar de ou para endereços com acentos ou caracteres não latinos. Cancele o envio na fila, altere esses endereços e envie novamente.
+mail-operation-account-authentication = a autenticação da conta
+mail-operation-updated-account-authentication = a autenticação da conta atualizada
+mail-operation-mailbox-synchronization = a sincronização da caixa de correio
+mail-operation-server-mutation-reconciliation = a conciliação das alterações no servidor
+mail-operation-message-delivery = o envio da mensagem
+mail-operation-saving-the-sent-copy = o salvamento da cópia enviada
+mail-operation-server-search = a pesquisa no servidor
+mail-cancel-queued-send = Cancelar envio na fila

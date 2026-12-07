@@ -648,5 +648,13 @@ mail-oauth-wrong-account = Du loggade in som { $signed_in }, men det här kontot
 
 mail-transport-error-18 = Din inloggning för det här kontot har gått ut eller återkallats. Öppna Konton i Inställningar, välj Redigera konto och logga in igen.
 mail-message-sent-server-copy-not-saved = Meddelandet skickades; serverkopian sparades inte
-mail-sent-copy-not-stored-on-server = Meddelandet levererades, men serverns brevlåda Skickat kunde inte spara en kopia. Kopian i Skickat på den här enheten behålls.
-mail-international-address-unsupported = Den här e-postservern kan inte skicka från eller till adresser med tecken utanför ASCII. Ändra adresserna och försök igen.
+mail-sent-copy-not-stored-on-server = Meddelandet skickades, men serverns brevlåda Skickat kunde inte spara en kopia. Det finns kvar i Skickat på den här enheten.
+mail-international-address-unsupported = Den här e-postservern kan inte skicka från eller till adresser med accenter eller icke-latinska tecken. Avbryt den köade sändningen, ändra adresserna och skicka igen.
+mail-operation-account-authentication = kontoautentiseringen
+mail-operation-updated-account-authentication = autentiseringen av det uppdaterade kontot
+mail-operation-mailbox-synchronization = synkroniseringen av brevlådan
+mail-operation-server-mutation-reconciliation = avstämningen av serverändringar
+mail-operation-message-delivery = sändningen av meddelandet
+mail-operation-saving-the-sent-copy = sparandet av den skickade kopian
+mail-operation-server-search = sökningen på servern
+mail-cancel-queued-send = Avbryt köad sändning

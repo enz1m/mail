@@ -728,5 +728,13 @@ mail-oauth-wrong-account = سجّلت الدخول باسم { $signed_in }، ل�
 
 mail-transport-error-18 = انتهت صلاحية تسجيل دخولك إلى هذا الحساب أو أُلغيت. في الإعدادات، افتح الحسابات واختر تعديل الحساب ثم سجّل الدخول مرة أخرى.
 mail-message-sent-server-copy-not-saved = تم إرسال الرسالة؛ لم تُحفظ نسخة على الخادم
-mail-sent-copy-not-stored-on-server = تم تسليم الرسالة، لكن صندوق المرسلة على الخادم تعذّر عليه حفظ نسخة. ستبقى النسخة في المرسلة على هذا الجهاز.
-mail-international-address-unsupported = لا يمكن لخادم البريد هذا الإرسال من عناوين أو إلى عناوين تحتوي على أحرف غير ASCII. غيّر هذه العناوين وحاول مرة أخرى.
+mail-sent-copy-not-stored-on-server = تم إرسال الرسالة، لكن تعذّر حفظ نسخة في صندوق المرسلة على الخادم. ستبقى في المرسلة على هذا الجهاز.
+mail-international-address-unsupported = لا يمكن لخادم البريد هذا الإرسال من عناوين أو إلى عناوين تحتوي على أحرف معلَّمة أو غير لاتينية. ألغِ الإرسال المنتظر، وغيّر هذه العناوين، ثم أرسل مرة أخرى.
+mail-operation-account-authentication = مصادقة الحساب
+mail-operation-updated-account-authentication = مصادقة الحساب المحدَّث
+mail-operation-mailbox-synchronization = مزامنة صندوق البريد
+mail-operation-server-mutation-reconciliation = مطابقة تغييرات الخادم
+mail-operation-message-delivery = إرسال الرسالة
+mail-operation-saving-the-sent-copy = حفظ النسخة المرسلة
+mail-operation-server-search = البحث في الخادم
+mail-cancel-queued-send = إلغاء الإرسال المنتظر

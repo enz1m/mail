@@ -647,6 +647,14 @@ mail-provider-sign-in-next = A következő lépésben a(z) { $value } a böngés
 mail-oauth-wrong-account = Ön { $signed_in } néven jelentkezett be, de ez a fiók { $expected }. Jelentkezzen be { $expected } néven, vagy lépjen vissza, és módosítsa a címet.
 
 mail-transport-error-18 = A fiókba való bejelentkezése lejárt vagy visszavonták. A Beállításokban nyissa meg a Fiókokat, válassza a Fiók szerkesztését, és jelentkezzen be újra.
-mail-message-sent-server-copy-not-saved = Üzenet elküldve; a szerveren nem készült másolat
-mail-sent-copy-not-stored-on-server = Az üzenet kézbesítve, de a szerver Elküldött postafiókja nem tudott másolatot tárolni. Az eszközön az Elküldött mappában lévő másolat megmarad.
-mail-international-address-unsupported = Ez a levelezőszerver nem tud küldeni nem ASCII-karaktereket tartalmazó címekről vagy címekre. Módosítsa ezeket a címeket, majd próbálja újra.
+mail-message-sent-server-copy-not-saved = Üzenet elküldve; a kiszolgálón nem készült másolat
+mail-sent-copy-not-stored-on-server = Az üzenet elküldve, de a kiszolgáló Elküldött postafiókja nem tudott másolatot menteni. Az eszközön továbbra is az Elküldött mappában van.
+mail-international-address-unsupported = Ez a levelezőkiszolgáló nem tud ékezetes vagy nem latin betűket tartalmazó címekről vagy címekre küldeni. Vonja vissza a sorban álló küldést, módosítsa ezeket a címeket, majd küldje el újra.
+mail-operation-account-authentication = fiókhitelesítés
+mail-operation-updated-account-authentication = a módosított fiók hitelesítése
+mail-operation-mailbox-synchronization = postafiók-szinkronizálás
+mail-operation-server-mutation-reconciliation = a kiszolgálón végzett módosítások egyeztetése
+mail-operation-message-delivery = üzenetküldés
+mail-operation-saving-the-sent-copy = az elküldött példány mentése
+mail-operation-server-search = keresés a kiszolgálón
+mail-cancel-queued-send = Sorban álló küldés visszavonása

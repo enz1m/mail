@@ -648,5 +648,13 @@ mail-oauth-wrong-account = Has iniciado sesión como { $signed_in }, pero esta c
 
 mail-transport-error-18 = Tu sesión en esta cuenta caducó o se revocó. En Ajustes, abre Cuentas, elige Editar cuenta y vuelve a iniciar sesión.
 mail-message-sent-server-copy-not-saved = Mensaje enviado; no se guardó la copia en el servidor
-mail-sent-copy-not-stored-on-server = El mensaje se entregó, pero el buzón Enviados del servidor no pudo guardar una copia. Se conserva la copia en Enviados de este dispositivo.
-mail-international-address-unsupported = Este servidor de correo no puede enviar desde ni hacia direcciones con caracteres que no sean ASCII. Cambia esas direcciones y vuelve a intentarlo.
+mail-sent-copy-not-stored-on-server = El mensaje se envió, pero el buzón Enviados del servidor no pudo guardar una copia. Sigue en Enviados en este dispositivo.
+mail-international-address-unsupported = Este servidor de correo no puede enviar desde ni hacia direcciones con acentos o caracteres no latinos. Cancela el envío en cola, cambia esas direcciones y vuelve a enviarlo.
+mail-operation-account-authentication = la autenticación de la cuenta
+mail-operation-updated-account-authentication = la autenticación de la cuenta actualizada
+mail-operation-mailbox-synchronization = la sincronización del buzón
+mail-operation-server-mutation-reconciliation = la conciliación de cambios en el servidor
+mail-operation-message-delivery = el envío del mensaje
+mail-operation-saving-the-sent-copy = el guardado de la copia enviada
+mail-operation-server-search = la búsqueda en el servidor
+mail-cancel-queued-send = Cancelar envío en cola

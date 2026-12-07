@@ -648,5 +648,13 @@ mail-oauth-wrong-account = Vous êtes connecté en tant que { $signed_in }, mais
 
 mail-transport-error-18 = Votre connexion à ce compte a expiré ou a été révoquée. Dans les Réglages, ouvrez Comptes, choisissez Modifier le compte et reconnectez-vous.
 mail-message-sent-server-copy-not-saved = Message envoyé ; copie sur le serveur non enregistrée
-mail-sent-copy-not-stored-on-server = Le message a été remis, mais la boîte Envoyés du serveur n’a pas pu en stocker une copie. La copie dans Envoyés sur cet appareil est conservée.
-mail-international-address-unsupported = Ce serveur de messagerie ne peut pas envoyer depuis ou vers des adresses contenant des caractères non ASCII. Modifiez ces adresses et réessayez.
+mail-sent-copy-not-stored-on-server = Le message a été envoyé, mais la boîte Envoyés du serveur n’a pas pu en enregistrer une copie. Il reste dans Envoyés sur cet appareil.
+mail-international-address-unsupported = Ce serveur de messagerie ne peut pas envoyer depuis ou vers des adresses contenant des accents ou des caractères non latins. Annulez l’envoi en attente, modifiez ces adresses et renvoyez le message.
+mail-operation-account-authentication = l’authentification du compte
+mail-operation-updated-account-authentication = l’authentification du compte modifié
+mail-operation-mailbox-synchronization = la synchronisation de la boîte aux lettres
+mail-operation-server-mutation-reconciliation = le rapprochement des modifications sur le serveur
+mail-operation-message-delivery = l’envoi du message
+mail-operation-saving-the-sent-copy = l’enregistrement de la copie envoyée
+mail-operation-server-search = la recherche sur le serveur
+mail-cancel-queued-send = Annuler l’envoi en attente
