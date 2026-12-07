@@ -386,6 +386,9 @@ impl AttachmentStore {
             &mut out,
             format!("From: {from}\r\nTo: {}\r\n", clean_header(&pending.to_raw)).as_bytes(),
         )?;
+        if let Some(date) = super::headers::current_date_value() {
+            append_mime_bytes(&mut out, format!("Date: {date}\r\n").as_bytes())?;
+        }
         if !pending.cc_raw.trim().is_empty() {
             append_mime_bytes(
                 &mut out,

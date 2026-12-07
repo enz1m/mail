@@ -950,6 +950,27 @@ mod tests {
     }
 
     #[test]
+    fn outgoing_messages_carry_an_rfc5322_date() {
+        let store = AttachmentStore::memory();
+        let mime = store
+            .outgoing_mime_bytes(&pending_with(Vec::new()))
+            .expect("MIME");
+        let mime = String::from_utf8(mime).expect("UTF-8 MIME");
+        let (head, _) = mime.split_once("\r\n\r\n").expect("header block");
+        let date = head
+            .lines()
+            .find_map(|line| line.strip_prefix("Date: "))
+            .expect("Date header");
+        let parts = date.split(' ').collect::<Vec<_>>();
+        assert_eq!(parts.len(), 6, "{date}");
+        assert!(parts[0].ends_with(','));
+        assert!(
+            parts[5].starts_with(['+', '-']) && parts[5].len() == 5,
+            "{date}"
+        );
+    }
+
+    #[test]
     fn staging_quota_failure_is_all_or_nothing() {
         {
             let fixture = FixtureDir::new("no-root");
@@ -992,5 +1013,7 @@ mod tests {
     }
 }
 
+#[path = "attachment_store/headers.rs"]
+mod headers;
 #[path = "attachment_store/intake.rs"]
 mod intake;
