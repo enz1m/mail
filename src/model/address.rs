@@ -219,6 +219,45 @@ pub(crate) fn parse_address_list(input: &str) -> Vec<Mailbox> {
         .collect()
 }
 
+const MAX_MESSAGE_ID_BYTES: usize = 998;
+// A References chain longer than this keeps its newest entries.
+pub(crate) const MAX_REFERENCES: usize = 64;
+
+// The `<id-left@id-right>` message identifiers in a `Message-ID`,
+// `In-Reply-To` or `References` value, in order, comments and junk dropped.
+pub(crate) fn message_ids(value: &str) -> Vec<String> {
+    let mut ids = Vec::new();
+    let mut rest = value;
+    while let Some(start) = rest.find('<') {
+        let Some(len) = rest[start..].find('>') else {
+            break;
+        };
+        let candidate = &rest[start..=start + len];
+        rest = &rest[start + len + 1..];
+        if is_message_id(candidate) && !ids.iter().any(|id| id == candidate) {
+            ids.push(candidate.to_owned());
+        }
+    }
+    if ids.len() > MAX_REFERENCES {
+        ids.drain(..ids.len() - MAX_REFERENCES);
+    }
+    ids
+}
+
+// Whether `value` is one bracketed RFC 5322 msg-id of visible ASCII.
+pub(crate) fn is_message_id(value: &str) -> bool {
+    let Some(inner) = value.strip_prefix('<').and_then(|v| v.strip_suffix('>')) else {
+        return false;
+    };
+    value.len() <= MAX_MESSAGE_ID_BYTES
+        && inner
+            .split_once('@')
+            .is_some_and(|(left, right)| !left.is_empty() && !right.is_empty())
+        && inner
+            .bytes()
+            .all(|byte| byte.is_ascii_graphic() && !matches!(byte, b'<' | b'>'))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -261,6 +300,29 @@ mod tests {
             parse_address_list("<@relay.invalid,@hop.invalid:r@example.invalid>"),
             vec![mailbox("", "r@example.invalid")]
         );
+    }
+
+    #[test]
+    fn message_ids_keep_bracketed_identifiers_in_order() {
+        assert_eq!(
+            message_ids(
+                "<root@example.com> (comment)\r\n <parent@example.com> <root@example.com> <bad> junk"
+            ),
+            vec![
+                "<root@example.com>".to_owned(),
+                "<parent@example.com>".to_owned()
+            ]
+        );
+        assert!(is_message_id("<a.b@example.com>"));
+        assert!(!is_message_id("imap-acct-1-7"));
+        assert!(!is_message_id("<sp ace@example.com>"));
+        let many = (0..MAX_REFERENCES + 5)
+            .map(|n| format!("<{n}@example.com>"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let kept = message_ids(&many);
+        assert_eq!(kept.len(), MAX_REFERENCES);
+        assert_eq!(kept[0], "<5@example.com>");
     }
 
     #[test]

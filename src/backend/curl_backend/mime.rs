@@ -309,6 +309,34 @@ fn parse_mime_headers(raw: &[u8]) -> Result<BTreeMap<String, String>, MimeParseF
 // Only `mailto:` and `https:` routes are kept, at most four; anything else a
 // list advertises is not something Mail can act on safely. Headers that do not
 // parse yield `None` rather than failing the message.
+// One top-level header's unfolded value, the first occurrence only.
+pub(super) fn header_value(raw: &[u8], wanted: &str) -> Option<String> {
+    let (head, _) = split_mime_head(raw).ok()?;
+    let head = String::from_utf8_lossy(head);
+    let mut value: Option<String> = None;
+    let mut collecting = false;
+    for line in head.lines() {
+        let line = line.trim_end_matches('\r');
+        if line.starts_with([' ', '\t']) {
+            if collecting && let Some(folded) = value.as_mut() {
+                folded.push(' ');
+                folded.push_str(line.trim());
+            }
+            continue;
+        }
+        if collecting {
+            break;
+        }
+        if let Some((name, rest)) = line.split_once(':')
+            && name.trim().eq_ignore_ascii_case(wanted)
+        {
+            value = Some(rest.trim().to_owned());
+            collecting = true;
+        }
+    }
+    value
+}
+
 pub(super) fn list_unsubscribe(raw: &[u8]) -> Option<ListUnsubscribe> {
     let (head, _) = split_mime_head(raw).ok()?;
     // Lenient on purpose: a stray 8-bit byte elsewhere in a list mail's

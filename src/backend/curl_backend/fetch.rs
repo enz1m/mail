@@ -1,5 +1,6 @@
 use super::mime::{
-    ParsedMessageContent, address_parts, list_unsubscribe, parse_internal_date, parse_mime_message,
+    ParsedMessageContent, address_parts, header_value, list_unsubscribe, parse_internal_date,
+    parse_mime_message,
 };
 use super::transport::mailbox_identity_token;
 use super::types::{
@@ -219,7 +220,13 @@ pub(super) fn retained_fetched_message_bytes(fetched: &FetchedMessage) -> MailRe
     if let Some(value) = &message.body_html {
         checked_add_retained(&mut bytes, value.capacity())?;
     }
-    if let Some(value) = &message.in_reply_to {
+    for value in [&message.in_reply_to, &message.message_id]
+        .into_iter()
+        .flatten()
+    {
+        checked_add_retained(&mut bytes, value.capacity())?;
+    }
+    for value in &message.references {
         checked_add_retained(&mut bytes, value.capacity())?;
     }
     if let MessageLocation::Folder(value) = &message.location {
@@ -678,11 +685,20 @@ pub(super) fn parse_fetch_messages_with_admission(
             in_reply_to: envelope
                 .in_reply_to
                 .as_deref()
-                .map(|value| String::from_utf8_lossy(value).into_owned()),
+                .map(|value| String::from_utf8_lossy(value).into_owned())
+                .and_then(|value| crate::model::address::message_ids(&value).pop()),
             body_state: parsed.body_state,
-            references: Vec::new(),
+            references: header_value(raw_message, "references")
+                .map(|value| crate::model::address::message_ids(&value))
+                .unwrap_or_default(),
             snoozed_until: None,
             send_at: None,
+            message_id: envelope
+                .message_id
+                .as_deref()
+                .map(|value| String::from_utf8_lossy(value).into_owned())
+                .or_else(|| header_value(raw_message, "message-id"))
+                .and_then(|value| crate::model::address::message_ids(&value).pop()),
             cc: envelope
                 .cc
                 .as_deref()

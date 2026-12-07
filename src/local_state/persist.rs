@@ -225,6 +225,16 @@ impl Persistable for LocalState {
                     ],
                 );
             }
+            if let Some(header_id) = &message.message_id {
+                write_record(
+                    &mut out,
+                    &[
+                        "message-id".to_owned(),
+                        message.id.clone(),
+                        header_id.clone(),
+                    ],
+                );
+            }
             if let Some(at) = message.send_at {
                 write_record(
                     &mut out,
@@ -315,6 +325,16 @@ impl Persistable for LocalState {
                         identity[4].clone(),
                         identity[5].clone(),
                         identity[6].clone(),
+                    ],
+                );
+            }
+            if let Some(header_id) = &pending.message_id {
+                write_record(
+                    &mut out,
+                    &[
+                        "pending-message-id".to_owned(),
+                        pending.id.clone(),
+                        header_id.clone(),
                     ],
                 );
             }
@@ -646,6 +666,7 @@ impl Persistable for LocalState {
                         references: Vec::new(),
                         snoozed_until: None,
                         send_at: None,
+                        message_id: None,
                         cc: Vec::new(),
                         bcc: Vec::new(),
                         unsubscribe: None,
@@ -681,6 +702,21 @@ impl Persistable for LocalState {
                         )?;
                         message.references.push(value.to_owned());
                     }
+                }
+                "message-id" => {
+                    let message_id = field(&fields, 1, line, "message id")?;
+                    let value = field(&fields, 2, line, "message header identity")?;
+                    let message = state
+                        .messages
+                        .iter_mut()
+                        .find(|message| message.id == message_id)
+                        .ok_or_else(|| {
+                            format!("line {line}: header identity references unknown message")
+                        })?;
+                    if message.message_id.is_some() {
+                        return Err(format!("line {line}: duplicate message header identity"));
+                    }
+                    message.message_id = Some(value.to_owned());
                 }
                 "send-at" => {
                     let message_id = field(&fields, 1, line, "message id")?;
@@ -802,7 +838,20 @@ impl Persistable for LocalState {
                         // Reviews are not persisted; a restored outbox
                         // entry belongs to no review.
                         review_key: None,
+                        message_id: None,
                     });
+                }
+                "pending-message-id" => {
+                    let pending_id = field(&fields, 1, line, "pending id")?;
+                    let value = field(&fields, 2, line, "pending header identity")?;
+                    let pending = state
+                        .pending_send
+                        .as_mut()
+                        .filter(|pending| pending.id == pending_id)
+                        .ok_or_else(|| {
+                            format!("line {line}: header identity targets unknown pending send")
+                        })?;
+                    pending.message_id = Some(value.to_owned());
                 }
                 "pending-attachment" => {
                     let pending_id = field(&fields, 1, line, "pending id")?;

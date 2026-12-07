@@ -196,6 +196,10 @@ pub(super) fn validate_local_state_domain(state: &LocalState) -> Result<(), Stri
         if let Some(reply) = &message.in_reply_to {
             budget.identity(reply, "reply identity")?;
         }
+        if let Some(header_id) = &message.message_id {
+            budget.records(1)?;
+            budget.identity(header_id, "message header identity")?;
+        }
         validate_count(
             message
                 .to
@@ -262,6 +266,10 @@ pub(super) fn validate_local_state_domain(state: &LocalState) -> Result<(), Stri
         }
         if let Some(reply) = &pending.in_reply_to {
             budget.identity(reply, "pending reply identity")?;
+        }
+        if let Some(header_id) = &pending.message_id {
+            budget.records(1)?;
+            budget.identity(header_id, "pending header identity")?;
         }
         if let Some(source) = pending.mode.source_message_id() {
             budget.identity(source, "pending compose source identity")?;

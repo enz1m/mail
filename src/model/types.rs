@@ -215,6 +215,9 @@ pub(crate) struct Message {
     // Threading uses the chain, so a reply whose direct parent is not in the
     // current mailbox keeps its thread; see [`super::thread`].
     pub(crate) references: Vec<String>,
+    // The RFC 5322 `Message-ID`, angle brackets included, when the message
+    // has one; `id` is the local identity.
+    pub(crate) message_id: Option<String>,
     pub(crate) unsubscribe: Option<ListUnsubscribe>,
     // Hidden until this local time, then back in its mailbox unread.
     pub(crate) snoozed_until: Option<MessageDate>,

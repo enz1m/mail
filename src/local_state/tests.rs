@@ -375,3 +375,36 @@ fn journaled_empty_of_a_non_trash_mailbox_resumes_as_a_move_to_trash() {
         Ok(ServerMutationKind::EmptyMailbox(MailboxKind::Trash))
     );
 }
+
+#[test]
+fn header_identities_survive_a_restart() {
+    let mut state = LocalState::persist_default();
+    let mut message = crate::model::fixture::seed().messages[0].clone();
+    message.id = "imap-acct-1-7".to_owned();
+    message.message_id = Some("<original@example.com>".to_owned());
+    message.to = vec!["\"Doe, Jane\" <jane@example.invalid>".to_owned()];
+    let account_id = message.account_id.clone();
+    state.messages = vec![message.clone()];
+    state.accounts = crate::model::fixture::seed()
+        .accounts
+        .into_iter()
+        .filter(|account| account.id == account_id)
+        .collect();
+    let restored = LocalState::persist_deserialize(&state.persist_serialize().expect("serialize"))
+        .expect("deserialize");
+    let back = &restored.messages[0];
+    assert_eq!(back.message_id, message.message_id);
+    assert_eq!(back.to, message.to);
+
+    let legacy = LocalState::persist_deserialize(
+        &state
+            .persist_serialize()
+            .expect("serialize")
+            .lines()
+            .filter(|line| !line.starts_with("message-id\t"))
+            .collect::<Vec<_>>()
+            .join("\n"),
+    )
+    .expect("records without header identities stay readable");
+    assert_eq!(legacy.messages[0].message_id, None);
+}

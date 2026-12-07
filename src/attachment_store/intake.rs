@@ -389,6 +389,27 @@ impl AttachmentStore {
             head.push_str(&super::headers::field("Cc", &cc));
         }
         head.push_str(&super::headers::field("Message-ID", &message_id));
+        let parent = pending
+            .in_reply_to
+            .as_deref()
+            .filter(|id| crate::model::address::is_message_id(id));
+        if let Some(parent) = parent {
+            head.push_str(&super::headers::field("In-Reply-To", parent));
+        }
+        let mut references = pending
+            .references
+            .iter()
+            .filter(|id| crate::model::address::is_message_id(id))
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        if let Some(parent) = parent
+            && !references.contains(&parent)
+        {
+            references.push(parent);
+        }
+        if !references.is_empty() {
+            head.push_str(&super::headers::field("References", &references.join(" ")));
+        }
         head.push_str(&super::headers::field(
             "Subject",
             &super::headers::unstructured(&pending.subject),
