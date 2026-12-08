@@ -4,7 +4,9 @@
 //! reducer refreshes when the store changes, so a query never touches the
 //! model, the network or the window. A result id is the message's store id,
 //! which names its account, mailbox and UID; opening it takes the same route
-//! as a choice in Mail's own search.
+//! as a choice in Mail's own search. Dates are formatted when a query is
+//! answered, so a result follows the desktop's clock format and language even
+//! when they arrive after the snapshot was taken.
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -20,8 +22,20 @@ const RESULT_ICON: &str = "mail-message";
 struct Entry {
     id: String,
     title: String,
-    subtitle: String,
+    sender: String,
+    date: MessageDate,
+    today: MessageDate,
     folded: String,
+}
+
+impl Entry {
+    fn subtitle(&self) -> String {
+        plain_line(&format!(
+            "{} · {}",
+            self.sender,
+            self.date.relative_label(self.today)
+        ))
+    }
 }
 
 // The store's message buffer, its length, its durable-mutation generation and
@@ -66,6 +80,18 @@ impl SearchIndex {
             .map(|result| result.id().to_owned())
             .collect()
     }
+
+    #[cfg(test)]
+    pub(crate) fn subtitles(&self, text: &str) -> Vec<String> {
+        let query = SearchQuery {
+            text: text.to_owned(),
+            limit: enzui_iced_core::activation::dbus::search::MAX_SEARCH_RESULTS,
+            locale: None,
+        };
+        matches(&lock(&self.entries), &query)
+            .map(Entry::subtitle)
+            .collect()
+    }
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -103,10 +129,9 @@ fn entries(store: &MailboxStore) -> Vec<Entry> {
                     "{}\n{}\n{}",
                     message.subject, message.sender_name, message.sender_email
                 )),
-                subtitle: plain_line(&format!(
-                    "{sender} · {}",
-                    message.date.relative_label(store.today)
-                )),
+                sender: sender.to_owned(),
+                date: message.date,
+                today: store.today,
                 title,
             })
         })
@@ -121,18 +146,19 @@ fn plain_line(text: &str) -> String {
         .collect()
 }
 
-fn search(entries: &[Entry], query: &SearchQuery) -> Vec<SearchResult> {
+fn matches<'a>(entries: &'a [Entry], query: &SearchQuery) -> impl Iterator<Item = &'a Entry> {
     let wanted = enzui_iced_core::text_fold::fold(query.text.trim());
-    if wanted.is_empty() {
-        return Vec::new();
-    }
     entries
         .iter()
-        .filter(|entry| entry.folded.contains(&wanted))
+        .filter(move |entry| !wanted.is_empty() && entry.folded.contains(&wanted))
+}
+
+fn search(entries: &[Entry], query: &SearchQuery) -> Vec<SearchResult> {
+    matches(entries, query)
         .filter_map(|entry| {
             SearchResult::new(entry.id.clone(), entry.title.clone())
                 .ok()
-                .map(|result| result.subtitle(entry.subtitle.clone()).icon(RESULT_ICON))
+                .map(|result| result.subtitle(entry.subtitle()).icon(RESULT_ICON))
         })
         .take(query.limit)
         .collect()
@@ -151,4 +177,46 @@ pub(crate) fn messages_for(request: SearchRequest) -> Vec<crate::Message> {
 }
 
 #[cfg(test)]
-mod tests {}
+mod tests {
+    use super::*;
+    use enzui_iced_core::desktop_settings::{DesktopSettings, with_settings};
+
+    #[test]
+    fn result_times_follow_a_clock_format_read_after_indexing() {
+        let (state, _) = crate::State::boot_for_test();
+        let mut store = state.store.clone();
+        let message = store
+            .messages
+            .iter_mut()
+            .find(|message| message.id == "pets-1")
+            .expect("fixture folder message");
+        message.date = MessageDate::at(2026, 3, 4, 21, 5);
+        let word = message
+            .subject
+            .split_whitespace()
+            .max_by_key(|word| word.len())
+            .expect("fixture subject")
+            .to_owned();
+        store.today = MessageDate::at(2026, 3, 4, 23, 0);
+
+        let mut index = SearchIndex::default();
+        let clock = |clock_24h| DesktopSettings {
+            clock_24h: Some(clock_24h),
+            ..DesktopSettings::default()
+        };
+        let twelve = with_settings(clock(false), || {
+            index.refresh(&store);
+            index.subtitles(&word)
+        });
+        assert!(
+            twelve.iter().any(|line| line.contains("9:05")),
+            "{twelve:?}"
+        );
+
+        let twenty_four = with_settings(clock(true), || index.subtitles(&word));
+        assert!(
+            twenty_four.iter().any(|line| line.contains("21:05")),
+            "{twenty_four:?}"
+        );
+    }
+}
