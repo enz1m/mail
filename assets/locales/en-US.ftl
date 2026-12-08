@@ -322,6 +322,7 @@ mail-ssl-tls = SSL/TLS
 mail-starttls = STARTTLS
 mail-still-loading-your-saved-mail = Still loading your saved mail
 mail-subject = Subject
+mail-summarize-thread = Summarize thread
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = That action was not applied. Please try again once your saved mail, preferences and shortcuts have finished loading.
 mail-that-location-is-not-a-local-file-nothing-to-attach = That location is not a local file — nothing to attach.
 mail-the-account-changed-after-removal-was-requested = The account changed after removal was requested.

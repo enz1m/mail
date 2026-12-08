@@ -322,6 +322,7 @@ mail-ssl-tls = SSL/TLS
 mail-starttls = STARTTLS
 mail-still-loading-your-saved-mail = Chargement des messages enregistrés toujours en cours
 mail-subject = Objet
+mail-summarize-thread = Résumer la conversation
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = L’action n’a pas été appliquée. Réessayez après le chargement des messages, des préférences et des raccourcis enregistrés.
 mail-that-location-is-not-a-local-file-nothing-to-attach = Cet emplacement ne correspond pas à un fichier local. Aucune pièce jointe n’a été ajoutée.
 mail-the-account-changed-after-removal-was-requested = Le compte a changé après la demande de retrait.

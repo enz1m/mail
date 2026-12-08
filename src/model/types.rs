@@ -544,22 +544,15 @@ impl MailboxStore {
         &self,
         id: &str,
         source: &str,
-        allow_remote_images: bool,
+        quotes_collapsed: bool,
     ) -> RenderedHtml {
         let mut d = self.derived.borrow_mut();
         if d.built_at != self.generation {
             d.reset(self.generation);
         }
         d.html
-            .entry((id.to_owned(), allow_remote_images))
-            .or_insert_with(|| {
-                html::sanitize_and_render_html(
-                    source,
-                    html::SanitizeOptions {
-                        allow_remote_images,
-                    },
-                )
-            })
+            .entry((id.to_owned(), quotes_collapsed))
+            .or_insert_with(|| html::sanitize_and_render_html(source, html::SanitizeOptions::SAFE))
             .clone()
     }
 

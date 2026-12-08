@@ -322,6 +322,7 @@ mail-ssl-tls = SSL/TLS
 mail-starttls = STARTTLS
 mail-still-loading-your-saved-mail = Uw opgeslagen e-mail wordt nog geladen
 mail-subject = Onderwerp
+mail-summarize-thread = Gesprek samenvatten
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = Die actie is niet toegepast. Probeer het opnieuw zodra uw opgeslagen e-mail, instellingen en sneltoetsen zijn geladen.
 mail-that-location-is-not-a-local-file-nothing-to-attach = Dit is geen lokaal bestand. Er is niets bijgevoegd.
 mail-the-account-changed-after-removal-was-requested = Het account is gewijzigd nadat verwijdering was aangevraagd.

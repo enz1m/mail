@@ -124,6 +124,19 @@ mod tests {
     }
 
     #[test]
+    fn summarize_thread_resolves_to_each_localized_label() {
+        let english = "Summarize thread";
+        let key = keys::key(english).expect("catalog key");
+        for locale in [
+            "ar", "de", "es", "fr", "hu", "it", "nl", "pl", "pt-BR", "sv",
+        ] {
+            assert_ne!(text_in(locale, key), english, "{locale}: {key}");
+        }
+        assert_eq!(text_in("en-GB", key), "Summarise thread");
+        assert_eq!(text_in("de", key), "Unterhaltung zusammenfassen");
+    }
+
+    #[test]
     fn mail_operation_names_and_queued_send_cancel_are_translated() {
         let sources = [
             "account authentication",

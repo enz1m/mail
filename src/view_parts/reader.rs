@@ -658,7 +658,11 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
             Some(source) => {
                 let display_source = s.reader_html_source(m, &quotes).unwrap_or(source);
                 // Sanitization never turns remote URLs into fetchable view state.
-                let rendered = s.store.render_html_cached(&m.id, source, false);
+                let rendered = s.store.render_html_cached(
+                    &m.id,
+                    display_source,
+                    !show_quotes && quotes.html_collapsed.is_some(),
+                );
                 let strip = block_info_strip(s, m, &rendered, enz);
                 let body: Element<Msg> = if let Some(pane) =
                     s.html_reader.panes.get(&m.id).filter(|pane| {
@@ -878,17 +882,17 @@ fn snooze_banner<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
     .into()
 }
 
+fn show_blocked_images(s: &State, m: &Message, rendered: &RenderedHtml) -> bool {
+    !s.html_images_allowed(m) && !rendered.blocked_remote_urls.is_empty()
+}
+
 fn block_info_strip<'a>(
     s: &'a State,
     m: &'a Message,
     rendered: &RenderedHtml,
     enz: &EnzTheme,
 ) -> Element<'a, Msg> {
-    if s.html_images_allowed(m)
-        || (!m.has_remote_content
-            && rendered.blocked_remote_urls.is_empty()
-            && rendered.trackers.is_empty())
-    {
+    if !show_blocked_images(s, m, rendered) {
         return Space::new().height(0).into();
     }
     let enabled = !s.privacy.proxy_remote_content
@@ -1036,4 +1040,28 @@ fn html_frame<'a>(
         widget = widget.on_input(move |input| Msg::HtmlInput(view, input));
     }
     container(widget.into_element()).width(Length::Fill).into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::html::{SanitizeOptions, sanitize_and_render_html};
+
+    #[test]
+    fn blocked_images_strip_uses_remote_images_in_the_rendered_message() {
+        let (mut state, _) = State::boot_for_test();
+        let mut message = state.store.messages[0].clone();
+        message.has_remote_content = true;
+        let inline = "<img src='cid:logo@example.test'><img src='data:image/png;base64,AA=='>";
+        let rendered = sanitize_and_render_html(inline, SanitizeOptions::SAFE);
+        assert!(!show_blocked_images(&state, &message, &rendered));
+
+        message.has_remote_content = false;
+        let mixed = format!("{inline}<img src='https://example.test/hero.png'>");
+        let rendered = sanitize_and_render_html(&mixed, SanitizeOptions::SAFE);
+        assert!(show_blocked_images(&state, &message, &rendered));
+
+        state.remote_images_once.insert(message.id.clone());
+        assert!(!show_blocked_images(&state, &message, &rendered));
+    }
 }

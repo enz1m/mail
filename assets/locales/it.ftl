@@ -322,6 +322,7 @@ mail-ssl-tls = SSL/TLS
 mail-starttls = STARTTLS
 mail-still-loading-your-saved-mail = Caricamento della posta salvata ancora in corso
 mail-subject = Oggetto
+mail-summarize-thread = Riassumi conversazione
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = L’azione non è stata applicata. Riprova dopo il caricamento della posta salvata, delle preferenze e delle scorciatoie.
 mail-that-location-is-not-a-local-file-nothing-to-attach = Il percorso non indica un file locale. Nessun allegato aggiunto.
 mail-the-account-changed-after-removal-was-requested = L’account è cambiato dopo la richiesta di rimozione.

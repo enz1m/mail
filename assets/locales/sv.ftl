@@ -322,6 +322,7 @@ mail-ssl-tls = SSL/TLS
 mail-starttls = STARTTLS
 mail-still-loading-your-saved-mail = Läser fortfarande in din sparade e-post
 mail-subject = Ämne
+mail-summarize-thread = Sammanfatta tråden
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = Åtgärden utfördes inte. Försök igen när sparad e-post, inställningar och kortkommandon har lästs in.
 mail-that-location-is-not-a-local-file-nothing-to-attach = Platsen pekar inte på en lokal fil. Ingenting bifogades.
 mail-the-account-changed-after-removal-was-requested = Kontot ändrades efter att borttagningen begärdes.

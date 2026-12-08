@@ -322,6 +322,7 @@ mail-ssl-tls = SSL/TLS
 mail-starttls = STARTTLS
 mail-still-loading-your-saved-mail = A mentett levelek betöltése még tart
 mail-subject = Tárgy
+mail-summarize-thread = Beszélgetés összefoglalása
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = A művelet nem lett alkalmazva. Próbálja újra, miután a mentett levelek, beállítások és gyorsbillentyűk betöltése befejeződött.
 mail-that-location-is-not-a-local-file-nothing-to-attach = Ez nem helyi fájl, így nem lehet csatolni.
 mail-the-account-changed-after-removal-was-requested = A fiók megváltozott az eltávolítás kérése után.

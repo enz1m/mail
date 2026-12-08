@@ -531,6 +531,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Snoozed" => Some("mail-snoozed"),
         "Still loading your saved mail" => Some("mail-still-loading-your-saved-mail"),
         "Subject" => Some("mail-subject"),
+        "Summarize thread" => Some("mail-summarize-thread"),
         "That action was not applied. Please try again once your saved mail, preferences and shortcuts have finished loading." => {
             Some(
                 "mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading",

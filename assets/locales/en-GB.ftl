@@ -18,3 +18,4 @@ mail-add-to-favorites = Add to Favourites
 mail-remove-from-favorites = Remove from Favourites
 mail-notifications-mailbox-help = Each account's mailbox can override the default. The master switch always applies. Mailboxes notify when synchronised; initial downloads and older mail stay quiet. Custom folders are local and do not receive server mail or new-mail alerts.
 mail-operation-mailbox-synchronization = mailbox synchronisation
+mail-summarize-thread = Summarise thread

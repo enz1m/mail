@@ -336,6 +336,7 @@ mail-ssl-tls = SSL/TLS
 mail-starttls = STARTTLS
 mail-still-loading-your-saved-mail = Wczytywanie zapisanej poczty nadal trwa
 mail-subject = Temat
+mail-summarize-thread = Podsumuj wątek
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = Nie wykonano działania. Spróbuj ponownie po wczytaniu zapisanej poczty, ustawień i skrótów.
 mail-that-location-is-not-a-local-file-nothing-to-attach = To położenie nie jest plikiem lokalnym. Nie ma czego dołączyć.
 mail-the-account-changed-after-removal-was-requested = Konto zmieniło się po zgłoszeniu żądania usunięcia.

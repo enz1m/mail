@@ -607,6 +607,7 @@ mail-send-now = الإرسال الآن
 mail-send-without-attachment = الإرسال دون مرفق
 mail-sending-message = جارٍ إرسال الرسالة
 mail-subject = الموضوع
+mail-summarize-thread = تلخيص المحادثة
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = لم يُطبق هذا الإجراء. حاول مجددًا بعد اكتمال تحميل بريدك المحفوظ وتفضيلاتك واختصاراتك.
 mail-that-location-is-not-a-local-file-nothing-to-attach = هذا الموقع ليس ملفًا محليًا — لا شيء لإرفاقه.
 mail-the-account-changed-after-removal-was-requested = تغيّر الحساب بعد طلب الإزالة.
