@@ -133,8 +133,9 @@ pub(crate) static SHORTCUTS: LazyLock<Vec<ShortcutBinding<ShortcutAction, Shortc
             global(
                 "mail.focus-search",
                 ShortcutAction::FocusSearch,
-                Shortcut::new(Modifier::NONE, '/'),
+                Shortcut::new(Modifier::CTRL, 'f'),
             )
+            .with_alternate(Shortcut::new(Modifier::NONE, '/'))
             .with_section(crate::l10n::tr("Navigation"))
             .with_description(crate::l10n::tr("Search")),
             // Exact modifier matching needs both shifted and unshifted question-mark events.
