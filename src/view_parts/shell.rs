@@ -142,6 +142,8 @@ fn mail_titlebar(s: &State, main: bool) -> Element<'_, Msg> {
     if !main {
         return enz_title_bar()
             .title(crate::l10n::tr("Mail"))
+            // (the welcome page is the app's main screen: the large title, as the other apps')
+            .phone_large_title(true)
             .actions(
                 vec![enzui_iced_widgets::action_bar::ActionItem::icon(
                     "mail.settings",
