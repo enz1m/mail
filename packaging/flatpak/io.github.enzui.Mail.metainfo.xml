@@ -35,6 +35,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.15" date="2026-12-09">
+      <description><p>Thread summaries use your language, desktop search results show local times, and Mail tells you when it blocks remote images. Press Ctrl+F to focus search.</p></description>
+    </release>
     <release version="0.1.14" date="2026-12-07">
       <description><p>Sent mail is dated, threads correctly, handles non-ASCII names and subjects, and is saved to your Sent folder. Inline images show, addresses with quoted names and commas work, and malformed addresses are refused.</p></description>
     </release>

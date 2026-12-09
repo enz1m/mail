@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.15 — 2026-12-09
+
+- Thread summaries use your language, desktop search results show local times, and Mail tells you when it blocks remote images. Press Ctrl+F to focus search.
+
 ## 0.1.14 — 2026-12-07
 
 - Sent mail is dated, threads correctly, handles non-ASCII names and subjects, and is saved to your Sent folder. Inline images show, addresses with quoted names and commas work, and malformed addresses are refused.
