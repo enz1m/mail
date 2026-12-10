@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.16 — 2026-12-10
+
+- Interface and accessibility improvements.
+
 ## 0.1.15 — 2026-12-09
 
 - Thread summaries use your language, desktop search results show local times, and Mail tells you when it blocks remote images. Press Ctrl+F to focus search.

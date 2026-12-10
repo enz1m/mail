@@ -1,7 +1,7 @@
 [package]
 name = "mail-app"
 repository = "https://github.com/enz1m/mail"
-version = "0.1.15"
+version = "0.1.16"
 authors = ["enzUI contributors"]
 edition = "2024"
 publish = false
@@ -17,29 +17,29 @@ x11 = ["iced/x11", "enzui-iced-widgets/x11"]
 center = ["dep:enzui-iced-agent", "dep:enzui-iced-agent-app", "dep:serde"]
 
 [dependencies]
-enzui-ai = { git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
+enzui-ai = { git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
 tempfile = "3"
-enzui-parent-lease = { git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
-enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
-iced = { default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "canvas", "svg", "a11y", "tokio"], git = "https://github.com/enz1m/enzim-iced.git", rev = "7304ac2d13002d2ab1cb22954cf9463ea0fd123e" }
-iced_renderer = { default-features = false, git = "https://github.com/enz1m/enzim-iced.git", rev = "7304ac2d13002d2ab1cb22954cf9463ea0fd123e" }
-enzui-iced-core = { package = "enzui-core", features = ["accesskit", "application-dbus", "activation-native-iced", "notification-freedesktop"], git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
-enzui-services = { features = ["secret-service", "oauth", "mail-transport"], git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
+enzui-parent-lease = { git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
+enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
+iced = { default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "canvas", "svg", "a11y", "tokio"], git = "https://github.com/enz1m/enzim-iced.git", rev = "a69f7c1b35a68fc6d61bf63f290ba3157d3fa842" }
+iced_renderer = { default-features = false, git = "https://github.com/enz1m/enzim-iced.git", rev = "a69f7c1b35a68fc6d61bf63f290ba3157d3fa842" }
+enzui-iced-core = { package = "enzui-core", features = ["accesskit", "application-dbus", "activation-native-iced", "notification-freedesktop"], git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
+enzui-services = { features = ["secret-service", "oauth", "mail-transport"], git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
 curl = { version = "=0.4.50", default-features = false, features = ["ssl"] }
 futures-channel = "=0.3.33"
 imap-proto = "0.17"
 encoding_rs = "0.8"
 tokio = { version = "1.54.1", features = ["time"] }
-enzui-iced-theme = { package = "enzui-theme", git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
-enzui-iced-resources = { package = "enzui-resources", git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
-enzui-iced-widgets = { package = "enzui-widgets", features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
-enzui-iced-agent = { package = "enzui-agent", features = ["iced-consumer"], optional = true, git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
-enzui-iced-agent-app = { package = "enzui-agent-app", optional = true, git = "https://github.com/enz1m/enzui.git", rev = "ad772c89604841e38001a09051c0d4370cab6f06" }
+enzui-iced-theme = { package = "enzui-theme", git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
+enzui-iced-resources = { package = "enzui-resources", git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
+enzui-iced-widgets = { package = "enzui-widgets", features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
+enzui-iced-agent = { package = "enzui-agent", features = ["iced-consumer"], optional = true, git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
+enzui-iced-agent-app = { package = "enzui-agent-app", optional = true, git = "https://github.com/enz1m/enzui.git", rev = "3ee0cbad4b0e46d361d59542a54bb8879f89728e" }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = "1"
 
-enzui-webkit = { git = "https://github.com/enz1m/enzim-webkit-rs.git", rev = "1bb833ed5532cddfd8053bb47c14aaab9bcd27de", default-features = false }
-enzui-iced-webview = { package = "enzui-webview", git = "https://github.com/enz1m/enzim-webkit-rs.git", rev = "1bb833ed5532cddfd8053bb47c14aaab9bcd27de", default-features = false }
+enzui-webkit = { git = "https://github.com/enz1m/enzim-webkit-rs.git", rev = "9f93b0647d9aed01b6167ee1a6ba52ac5a4cb250", default-features = false }
+enzui-iced-webview = { package = "enzui-webview", git = "https://github.com/enz1m/enzim-webkit-rs.git", rev = "9f93b0647d9aed01b6167ee1a6ba52ac5a4cb250", default-features = false }
 ammonia = "4"
 blitz-html = "=0.3.0-beta.4"
 blitz-dom = { version = "=0.3.0-beta.4", default-features = false, features = ["system-fonts", "accessibility", "floats"] }
@@ -56,10 +56,10 @@ url = "2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 
 [dev-dependencies]
-iced_test = { git = "https://github.com/enz1m/enzim-iced.git", rev = "7304ac2d13002d2ab1cb22954cf9463ea0fd123e" }
+iced_test = { git = "https://github.com/enz1m/enzim-iced.git", rev = "a69f7c1b35a68fc6d61bf63f290ba3157d3fa842" }
 
 [patch.crates-io]
-accesskit = { git = "https://github.com/enz1m/enzim-accesskit.git", rev = "853f04b9dd27a6768d1f20069a98a13d4d718dc0" }
+accesskit = { git = "https://github.com/enz1m/enzim-accesskit.git", rev = "1ae742395b45ddcf96cdbf5038e7e792ce7e77aa" }
 zbus_macros = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
 zbus_names = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
 zvariant = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }

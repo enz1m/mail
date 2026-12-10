@@ -30,6 +30,9 @@
   <icon type="stock">io.github.enzui.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.16" date="2026-12-10">
+      <description><p>Interface and accessibility improvements.</p></description>
+    </release>
     <release version="0.1.15" date="2026-12-09">
       <description><p>Thread summaries use your language, desktop search results show local times, and Mail tells you when it blocks remote images. Press Ctrl+F to focus search.</p></description>
     </release>
