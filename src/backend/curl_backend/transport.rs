@@ -381,7 +381,7 @@ fn configure_common(
     credential: &Credential<'_>,
 ) -> MailResult<()> {
     easy.url(url).map_err(curl_failure)?;
-    easy.proxy("").map_err(curl_failure)?;
+    super::proxy::configure(easy, url)?;
     match credential {
         Credential::Password(password) => {
             easy.username(username).map_err(curl_failure)?;

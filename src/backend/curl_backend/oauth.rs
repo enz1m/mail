@@ -634,7 +634,7 @@ fn post_token_request(request: &TokenRequest) -> MailResult<TokenResponse> {
     let mut easy = Easy::new();
     let curl = |error: curl::Error| super::transport::curl_failure(error);
     easy.url(request.endpoint()).map_err(curl)?;
-    easy.proxy("").map_err(curl)?;
+    super::proxy::configure(&mut easy, request.endpoint())?;
     easy.post(true).map_err(curl)?;
     easy.post_fields_copy(request.body().expose_secret().as_bytes())
         .map_err(curl)?;
