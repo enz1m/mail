@@ -239,7 +239,10 @@ fn approved_document(
     (html, resources)
 }
 
+type Readable = Arc<std::sync::OnceLock<crate::model::html::RenderedHtml>>;
+
 struct RenderRequest {
+    readable: Readable,
     id: String,
     source: String,
     images_allowed: bool,
@@ -304,6 +307,7 @@ pub(crate) struct PresentedHtml {
 }
 
 pub(crate) struct HtmlPane {
+    pub(crate) readable: Readable,
     pub(crate) presented: Option<PresentedHtml>,
     uploading: bool,
     pub(crate) cursor: Option<String>,
@@ -428,9 +432,16 @@ impl MailHtml {
             .get(id)
             .filter(|pane| pane.display_matches(source, images_allowed))
             .and_then(|pane| pane.view);
+        let readable = self
+            .panes
+            .get(id)
+            .filter(|pane| pane.source == source)
+            .map(|pane| Arc::clone(&pane.readable))
+            .unwrap_or_default();
         self.panes.insert(
             id.to_owned(),
             HtmlPane {
+                readable: Arc::clone(&readable),
                 presented: self
                     .panes
                     .get(id)
@@ -461,6 +472,7 @@ impl MailHtml {
         );
         self.sync_native_pages();
         let request = RenderRequest {
+            readable,
             id: id.to_owned(),
             source: source.to_owned(),
             images_allowed,
@@ -972,6 +984,7 @@ mod tests {
         reader.panes.insert(
             "message".into(),
             HtmlPane {
+                readable: Default::default(),
                 presented: None,
                 uploading: false,
                 cursor: None,

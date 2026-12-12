@@ -24,28 +24,16 @@ pub(super) fn perform_imap(
     command: Option<&str>,
     limit: usize,
 ) -> MailResult<Vec<u8>> {
-    perform_imap_on(
-        &mut Easy::new(),
-        config,
-        secret,
-        cancel,
-        url,
-        command,
-        limit,
-    )
-}
-
-pub(super) fn perform_imap_on(
-    easy: &mut Easy,
-    config: &AccountConfig,
-    secret: &Secret,
-    cancel: &AtomicBool,
-    url: &str,
-    command: Option<&str>,
-    limit: usize,
-) -> MailResult<Vec<u8>> {
     retry_with_fresh_token(config, secret, || {
-        perform_imap_once(easy, config, secret, cancel, url, command, limit)
+        perform_imap_once(
+            &mut Easy::new(),
+            config,
+            secret,
+            cancel,
+            url,
+            command,
+            limit,
+        )
     })
 }
 
@@ -798,12 +786,20 @@ impl<'a> ImapSession<'a> {
     fn read_response_line(&mut self, limit: usize) -> MailResult<Vec<u8>> {
         let mut line = Vec::new();
         loop {
+            let mut scanned = 0;
             let end = loop {
-                if let Some(at) = self.pending.windows(2).position(|pair| pair == b"\r\n") {
-                    break at + 2;
+                if let Some(at) = self.pending[scanned..]
+                    .windows(2)
+                    .position(|pair| pair == b"\r\n")
+                {
+                    break scanned + at + 2;
                 }
+                scanned = self.pending.len().saturating_sub(1);
                 self.fill(limit.saturating_sub(line.len()))?;
             };
+            if end > limit.saturating_sub(line.len()) {
+                return Err(response_too_large());
+            }
             let chunk: Vec<u8> = self.pending.drain(..end).collect();
             line.extend_from_slice(&chunk);
             let Some(size) = literal_size(&chunk[..chunk.len() - 2]) else {

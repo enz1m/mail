@@ -11,10 +11,10 @@ pub(crate) fn searched_conversations(
     scope: SearchScope,
     query: &str,
 ) -> Vec<Conversation> {
-    let conversations = store.conversations_for(selection);
+    let conversations = store.conversations_shared(selection);
     let q = crate::model::search::parse(query);
     if q.is_empty() {
-        return conversations;
+        return conversations.as_ref().clone();
     }
 
     let today = store.today;
@@ -30,12 +30,13 @@ pub(crate) fn searched_conversations(
         .collect();
 
     conversations
-        .into_iter()
+        .iter()
         .filter(|c| {
             c.message_ids
                 .iter()
                 .any(|id| matching.contains(id.as_str()))
         })
+        .cloned()
         .collect()
 }
 

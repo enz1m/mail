@@ -452,3 +452,30 @@ fn recent_window_sync_preserves_older_mail_until_deletion_is_confirmed() {
     assert!(candidate.message("imap-acct-window-7-3").is_none());
     assert!(candidate.message("imap-acct-window-7-4").is_some());
 }
+
+#[test]
+fn destination_sync_replaces_moved_rows_even_when_uid_namespaces_overlap() {
+    let mut state = production_state_for_mail_backend();
+    let mut moved = model::fixture::seed().messages.remove(0);
+    moved.account_id = "acct-move".into();
+    moved.location = MessageLocation::Mailbox(MailboxKind::Trash);
+    moved.id = "imap-acct-move-archive-7-2".into();
+    moved.attachments.clear();
+    let mut destination = moved.clone();
+    destination.id = "imap-acct-move-trash-7-2".into();
+    state.store.messages = vec![moved.clone()];
+    let batch = backend::curl_backend::SyncBatch {
+        older_than_uid: Some(2),
+        missing_older_uids: Default::default(),
+        retained: Vec::new(),
+        account_id: moved.account_id.clone(),
+        mailbox: MailboxKind::Trash,
+        uid_validity: 7,
+        sync_generation: 1,
+        coverage: backend::curl_backend::SyncCoverage::Complete,
+        messages: vec![fetched_message(destination.clone(), 1)],
+    };
+    let candidate = state.complete_sync_candidate(1, batch).unwrap();
+    assert_eq!(candidate.messages.len(), 1);
+    assert_eq!(candidate.messages[0].id, destination.id);
+}

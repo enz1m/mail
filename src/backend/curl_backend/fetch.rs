@@ -484,10 +484,11 @@ pub(super) fn parse_fetch_messages_with_admission(
             continue;
         };
         let mut uid = None;
-        let mut flags = Vec::new();
+        let mut flags = None;
         let mut date = None;
         let mut envelope = None;
         let mut raw_message = None;
+        let mut full_size = None;
         let mut date_seen = false;
         let mut body_seen = false;
         let mut duplicate_structure = false;
@@ -500,7 +501,19 @@ pub(super) fn parse_fetch_messages_with_admission(
                         uid = Some(value);
                     }
                 }
-                AttributeValue::Flags(value) => flags = value,
+                AttributeValue::Flags(value) => {
+                    if flags.replace(value).is_some() {
+                        return Err(MailFailure::new(
+                            MailFailureKind::Protocol,
+                            "duplicate IMAP FLAGS",
+                        ));
+                    }
+                }
+                AttributeValue::Rfc822Size(size) => {
+                    if full_size.replace(size).is_some() {
+                        duplicate_structure = true;
+                    }
+                }
                 AttributeValue::InternalDate(value) => {
                     if date_seen {
                         duplicate_structure = true;
@@ -559,6 +572,17 @@ pub(super) fn parse_fetch_messages_with_admission(
                 ));
             }
         };
+        let flags = flags
+            .ok_or_else(|| MailFailure::new(MailFailureKind::Protocol, "IMAP FLAGS missing"))?;
+        let full_size = full_size.ok_or_else(|| {
+            MailFailure::new(MailFailureKind::Protocol, "IMAP RFC822.SIZE missing")
+        })?;
+        if (full_size as usize) < raw_message.len() {
+            return Err(MailFailure::new(
+                MailFailureKind::Protocol,
+                "IMAP body exceeds its declared size",
+            ));
+        }
         let (sender_name, sender_email) = envelope
             .from
             .as_deref()
@@ -610,14 +634,20 @@ pub(super) fn parse_fetch_messages_with_admission(
                 has_remote_content: false,
                 has_inline_image: false,
             }
-        } else if raw_message.len() > MAX_MESSAGE_BODY_BYTES as usize {
+        } else if raw_message.len() > MAX_MESSAGE_BODY_BYTES as usize
+            || full_size as usize > raw_message.len()
+        {
             ParsedMessageContent {
                 body: String::new(),
                 preview: String::new(),
                 body_html: None,
                 body_state: MessageBodyState::Incomplete {
                     retained_bytes: 0,
-                    limit_bytes: MAX_MESSAGE_BODY_BYTES,
+                    limit_bytes: if full_size <= MAX_MESSAGE_BODY_BYTES {
+                        (raw_message.len() as u32).clamp(1, MAX_MESSAGE_BODY_BYTES)
+                    } else {
+                        MAX_MESSAGE_BODY_BYTES
+                    },
                 },
                 selected_part: "RFC822".to_owned(),
                 attachments: Vec::new(),

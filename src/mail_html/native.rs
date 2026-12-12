@@ -414,6 +414,12 @@ impl NativeHost {
                     }
                 }
                 Command::Render(request) => {
+                    request.readable.get_or_init(|| {
+                        crate::model::html::sanitize_and_render_html(
+                            &request.source,
+                            crate::model::html::SanitizeOptions::SAFE,
+                        )
+                    });
                     self.pages.retain(|page| page.id != request.id);
                     while self.pages.len() >= 4 {
                         self.pages.remove(0);

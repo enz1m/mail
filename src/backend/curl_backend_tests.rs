@@ -40,7 +40,8 @@ pub(super) fn loopback_config(port: u16) -> AccountConfig {
 
 fn fetch_response(uid: u32, raw: &[u8]) -> Vec<u8> {
     let prefix = format!(
-        "* 1 FETCH (UID {uid} FLAGS (\\Seen) INTERNALDATE \"15-Sep-2026 13:42:00 +0000\" ENVELOPE (\"Tue, 15 Sep 2026 13:42:00 +0000\" \"Subject\" ((\"Sender\" NIL \"sender\" \"example.com\")) ((\"Sender\" NIL \"sender\" \"example.com\")) ((\"Sender\" NIL \"sender\" \"example.com\")) ((NIL NIL \"reader\" \"example.com\")) NIL NIL NIL \"<m1@example.com>\") BODY[] {{{}}}\r\n",
+        "* 1 FETCH (UID {uid} FLAGS (\\Seen) INTERNALDATE \"15-Sep-2026 13:42:00 +0000\" ENVELOPE (\"Tue, 15 Sep 2026 13:42:00 +0000\" \"Subject\" ((\"Sender\" NIL \"sender\" \"example.com\")) ((\"Sender\" NIL \"sender\" \"example.com\")) ((\"Sender\" NIL \"sender\" \"example.com\")) ((NIL NIL \"reader\" \"example.com\")) NIL NIL NIL \"<m1@example.com>\") RFC822.SIZE {} BODY[] {{{}}}\r\n",
+        raw.len(),
         raw.len()
     );
     let mut response = prefix.into_bytes();
@@ -333,12 +334,12 @@ fn mail_backend_parser_rejects_oversized_or_malformed_responses() {
 }
 
 fn mailbox_fixture(count: u32) -> (u16, std::sync::Arc<AtomicBool>, JoinHandle<Vec<String>>) {
-    mailbox_fixture_with(count, "Content-Type: text/plain\r\n\r\nbody")
+    mailbox_fixture_with(count, "Content-Type: text/plain\r\n\r\nbody".into())
 }
 
 fn mailbox_fixture_with(
     count: u32,
-    raw: &'static str,
+    raw: String,
 ) -> (u16, std::sync::Arc<AtomicBool>, JoinHandle<Vec<String>>) {
     let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind mailbox fixture");
     let port = listener.local_addr().expect("fixture address").port();
@@ -385,7 +386,9 @@ fn mailbox_fixture_with(
                 } else if upper.starts_with("LOGIN") {
                     String::new()
                 } else if upper.starts_with("SELECT") || upper.starts_with("EXAMINE") {
-                    format!("* {count} EXISTS\r\n* OK [UIDVALIDITY 7] valid\r\n")
+                    format!(
+                        "* OK [HIGHESTMODSEQ 4] current\r\n* {count} EXISTS\r\n* OK [UIDVALIDITY 7] valid\r\n"
+                    )
                 } else if upper.starts_with("LIST") {
                     concat!(
                         "* LIST (\\HasNoChildren) \"/\" \"INBOX\"\r\n",
@@ -427,8 +430,14 @@ fn mailbox_fixture_with(
                 } else if upper.starts_with("UID FETCH") {
                     let set = rest.split_whitespace().nth(2).unwrap_or_default();
                     let mut out = String::new();
+                    let size = raw.len();
+                    let raw = if upper.contains("<0.8192>") {
+                        &raw[..size.min(8192)]
+                    } else {
+                        &raw
+                    };
                     for uid in set.split(',').filter_map(|uid| uid.parse::<u32>().ok()) {
-                        writeln!(&mut out, "* {} FETCH (UID {uid} FLAGS (\\Seen) INTERNALDATE \"15-Sep-2026 13:42:00 +0000\" ENVELOPE (\"Tue, 15 Sep 2026 13:42:00 +0000\" \"Subject\" ((\"Sender\" NIL \"sender\" \"example.com\")) ((\"Sender\" NIL \"sender\" \"example.com\")) ((\"Sender\" NIL \"sender\" \"example.com\")) ((NIL NIL \"reader\" \"example.com\")) NIL NIL NIL \"<m{uid}@example.com>\") BODY[] {{{}}}\r\n{raw})\r",
+                        writeln!(&mut out, "* {} FETCH (UID {uid} RFC822.SIZE {size} FLAGS (\\Seen) INTERNALDATE \"15-Sep-2026 13:42:00 +0000\" ENVELOPE (\"Tue, 15 Sep 2026 13:42:00 +0000\" \"Subject\" ((\"Sender\" NIL \"sender\" \"example.com\")) ((\"Sender\" NIL \"sender\" \"example.com\")) ((\"Sender\" NIL \"sender\" \"example.com\")) ((NIL NIL \"reader\" \"example.com\")) NIL NIL NIL \"<m{uid}@example.com>\") BODY[] {{{}}}\r\n{raw})\r",
                             uid / 2,
                             raw.len()).expect("formatting an owned String succeeds");
                     }
@@ -505,12 +514,16 @@ fn sync_checks_only_cached_uids_outside_the_recent_window() {
     let (port, stop, server) = mailbox_fixture(205);
     let batch = super::operations::sync_mailbox(
         6,
-        &loopback_config(port),
-        &Secret::new(b"generated-password".to_vec()),
+        &SyncRequest {
+            config: loopback_config(port),
+            secret: Secret::new(b"generated-password".to_vec()),
+            known: Vec::new(),
+            check_older: vec![(7, 2), (7, 3), (7, 4), (6, 9), (7, 10), (7, 12)],
+            bodies: Vec::new(),
+        },
         &AtomicBool::new(false),
         MailboxKind::Inbox,
-        &[],
-        &[(7, 2), (7, 3), (7, 4), (6, 9), (7, 10), (7, 12)],
+        &Default::default(),
     );
     stop.store(true, Ordering::Relaxed);
     let commands = server.join().unwrap();
@@ -533,12 +546,16 @@ fn special_use_mailboxes_are_discovered_and_quoted_on_the_wire() {
     let (port, stop, server) = mailbox_fixture(3);
     let batch = super::operations::sync_mailbox(
         6,
-        &loopback_config(port),
-        &Secret::new(b"generated-password".to_vec()),
+        &SyncRequest {
+            config: loopback_config(port),
+            secret: Secret::new(b"generated-password".to_vec()),
+            known: Vec::new(),
+            check_older: vec![],
+            bodies: Vec::new(),
+        },
         &AtomicBool::new(false),
         MailboxKind::Junk,
-        &[],
-        &[],
+        &Default::default(),
     );
     stop.store(true, Ordering::Relaxed);
     let commands = server.join().unwrap();
@@ -605,8 +622,8 @@ fn imap_dates_apply_the_server_offset_before_local_calendar_formatting() {
 fn fetch_keeps_header_identity_references_recipient_names_and_content_ids() {
     let raw = b"Message-ID: <original@example.com>\r\nReferences: <root@example.com>\r\n <parent@example.com>\r\nContent-Type: multipart/related; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<img src=\"cid:Logo@Example\">\r\n--b\r\nContent-Type: image/png\r\nContent-ID: <Logo@Example>\r\nContent-Transfer-Encoding: base64\r\n\r\niVBORw0KGgo=\r\n--b--\r\n";
     let mut response = format!(
-        "* 1 FETCH (UID 7 FLAGS () INTERNALDATE \"15-Sep-2026 13:42:00 +0000\" ENVELOPE (\"Tue, 15 Sep 2026 13:42:00 +0000\" \"Subject\" ((\"Sender\" NIL \"sender\" \"example.com\")) NIL NIL ((\"Doe, Jane\" NIL \"jane\" \"example.invalid\") (NIL NIL \"bare\" \"example.invalid\")) ((\"=?UTF-8?B?SsO2aG4=?=\" NIL \"john\" \"example.invalid\")) NIL \"<parent@example.com>\" \"<original@example.com>\") BODY[] {{{}}}\r\n",
-        raw.len()
+        "* 1 FETCH (UID 7 FLAGS () INTERNALDATE \"15-Sep-2026 13:42:00 +0000\" ENVELOPE (\"Tue, 15 Sep 2026 13:42:00 +0000\" \"Subject\" ((\"Sender\" NIL \"sender\" \"example.com\")) NIL NIL ((\"Doe, Jane\" NIL \"jane\" \"example.invalid\") (NIL NIL \"bare\" \"example.invalid\")) ((\"=?UTF-8?B?SsO2aG4=?=\" NIL \"john\" \"example.invalid\")) NIL \"<parent@example.com>\" \"<original@example.com>\") RFC822.SIZE {} BODY[] {{{}}}\r\n",
+        raw.len(), raw.len()
     )
     .into_bytes();
     response.extend_from_slice(raw);
@@ -638,5 +655,67 @@ fn fetch_keeps_header_identity_references_recipient_names_and_content_ids() {
     assert_eq!(
         message.attachments[0].content_id.as_deref(),
         Some("Logo@Example")
+    );
+}
+
+#[test]
+fn deferred_bodies_preserve_identity_and_unchanged_flags() {
+    let raw = format!(
+        "Content-Type: text/plain\r\n\r\n{}",
+        "readable".repeat(1500)
+    );
+    let (port, stop, server) = mailbox_fixture_with(2, raw);
+    let mut request = SyncRequest {
+        config: loopback_config(port),
+        secret: Secret::new(b"generated-password".to_vec()),
+        known: Vec::new(),
+        check_older: Vec::new(),
+        bodies: Vec::new(),
+    };
+    let checkpoint = Default::default();
+    let sync = |request: &SyncRequest| {
+        super::operations::sync_mailbox(
+            1,
+            request,
+            &AtomicBool::new(false),
+            MailboxKind::Inbox,
+            &checkpoint,
+        )
+        .unwrap()
+    };
+    let initial = sync(&request);
+    assert_eq!(initial.messages.len(), 2);
+    assert!(initial.messages.iter().all(|m| matches!(
+        m.message.body_state,
+        MessageBodyState::Incomplete {
+            limit_bytes: 8192,
+            ..
+        }
+    ) && m.message.body.is_empty()));
+    request.known = vec![(7, 2), (7, 4)];
+    request.bodies = vec![(7, 2), (6, 4)];
+    let opened = sync(&request);
+    stop.store(true, Ordering::Relaxed);
+    let commands = server.join().unwrap();
+    assert_eq!(opened.messages.len(), 1);
+    assert_eq!(
+        opened.messages[0].message.id,
+        initial.messages[0].message.id
+    );
+    assert_eq!(opened.messages[0].message.body, "readable".repeat(1500));
+    assert_eq!(
+        opened.retained,
+        vec![RetainedMessage {
+            uid: 4,
+            seen: true,
+            flagged: false
+        }]
+    );
+    assert_eq!(
+        commands
+            .iter()
+            .filter(|c| c.starts_with("FULL UID FETCH"))
+            .count(),
+        2
     );
 }

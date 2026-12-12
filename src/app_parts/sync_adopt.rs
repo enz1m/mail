@@ -4,27 +4,27 @@ impl State {
     pub(crate) fn imap_server_target(
         message: &model::types::Message,
     ) -> Option<local_state::ServerMutationTarget> {
-        let mailbox = match message.location {
-            model::types::MessageLocation::Mailbox(mailbox) => mailbox,
-            model::types::MessageLocation::Folder(_) => return None,
-        };
-        let prefix = format!("imap-{}-", message.account_id);
-        let suffix = message.id.strip_prefix(&prefix)?;
-        let mailbox_prefix = match mailbox {
-            MailboxKind::Inbox => None,
-            MailboxKind::Drafts => Some("drafts-"),
-            MailboxKind::Sent => Some("sent-"),
-            MailboxKind::Junk => Some("junk-"),
-            MailboxKind::Trash => Some("trash-"),
-            MailboxKind::Archive => Some("archive-"),
-        };
-        let (mailbox, identity) = mailbox_prefix
-            .and_then(|prefix| {
-                suffix
-                    .strip_prefix(prefix)
-                    .map(|identity| (mailbox, identity))
-            })
-            .unwrap_or((MailboxKind::Inbox, suffix));
+        if matches!(message.location, model::types::MessageLocation::Folder(_)) {
+            return None;
+        }
+        // An optimistic move changes location before the destination assigns a UID.
+        let suffix = message
+            .id
+            .strip_prefix(&format!("imap-{}-", message.account_id))?;
+        let (mailbox, identity) = [
+            ("drafts-", MailboxKind::Drafts),
+            ("sent-", MailboxKind::Sent),
+            ("junk-", MailboxKind::Junk),
+            ("trash-", MailboxKind::Trash),
+            ("archive-", MailboxKind::Archive),
+        ]
+        .into_iter()
+        .find_map(|(prefix, mailbox)| {
+            suffix
+                .strip_prefix(prefix)
+                .map(|identity| (mailbox, identity))
+        })
+        .unwrap_or((MailboxKind::Inbox, suffix));
         let (uid_validity, uid) = identity.split_once('-')?;
         let uid_validity = uid_validity
             .parse::<u32>()
@@ -163,16 +163,71 @@ impl State {
             .collect()
     }
 
-    // Bodies incomplete at the current cap are retained; a larger cap or newer parser permits refetch.
-    pub(crate) fn known_uids(&self, account_id: &str, mailbox: MailboxKind) -> Vec<(u32, u32)> {
-        use model::types::MessageBodyState;
-        self.mailbox_uids(account_id, mailbox, |message| match message.body_state {
-            MessageBodyState::Malformed => false,
-            MessageBodyState::Incomplete { limit_bytes, .. } => {
-                limit_bytes >= backend::curl_backend::MAX_MESSAGE_BODY_BYTES
+    fn deferred_targets(&self) -> impl Iterator<Item = local_state::ServerMutationTarget> + '_ {
+        self.selected_conversation
+            .as_deref()
+            .into_iter()
+            .flat_map(|id| self.message_ids_of(id).into_iter().rev())
+            .filter_map(|id| self.store.message(&id))
+            .filter(|message| {
+                message.body_state.is_deferred()
+                    || message.attachments.iter().any(|a| a.payload_id.is_none())
+            })
+            .filter_map(|message| {
+                let target = Self::imap_server_target(message)?;
+                (message.location == model::types::MessageLocation::Mailbox(target.mailbox))
+                    .then_some(target)
+            })
+    }
+
+    pub(crate) fn queue_selected_bodies(&mut self) -> Task<Message> {
+        let mut queued = false;
+        let folders: HashSet<_> = self
+            .deferred_targets()
+            .map(|target| (target.account_id, target.mailbox))
+            .collect();
+        for (account_id, mailbox) in folders {
+            let Some(config) = self
+                .store
+                .account(&account_id)
+                .and_then(|a| a.config.clone())
+            else {
+                continue;
+            };
+            if self.mail_queue.iter().any(|intent| {
+                matches!(intent, MailIntent::SyncMailbox { config, mailbox: other, .. }
+                    if config.id == account_id && *other == mailbox)
+            }) {
+                continue;
             }
-            _ => true,
-        })
+            self.mail_queue.push_back(MailIntent::SyncMailbox {
+                config,
+                mailbox,
+                refresh_generation: self.mailbox_sync_generation,
+            });
+            queued = true;
+        }
+        if queued && self.mail_intent.is_none() {
+            self.start_next_mail_operation()
+        } else {
+            Task::none()
+        }
+    }
+
+    pub(crate) fn selected_bodies(
+        &self,
+        account_id: &str,
+        mailbox: MailboxKind,
+    ) -> Vec<(u32, u32)> {
+        self.deferred_targets()
+            .filter(|target| target.account_id == account_id && target.mailbox == mailbox)
+            .map(|target| (target.uid_validity, target.uid))
+            .take(8)
+            .collect()
+    }
+
+    pub(crate) fn known_uids(&self, account_id: &str, mailbox: MailboxKind) -> Vec<(u32, u32)> {
+        self.mailbox_uids(account_id, mailbox, |_| true)
     }
 
     pub(crate) fn mailbox_uids(
@@ -242,7 +297,8 @@ impl State {
             let message = &fetched.message;
             let identity = Self::imap_server_target(message)
                 .ok_or("a fetched message has no exact IMAP identity")?;
-            if identity.account_id != account_id
+            if message.location != model::types::MessageLocation::Mailbox(mailbox)
+                || identity.account_id != account_id
                 || identity.mailbox != mailbox
                 || identity.uid_validity != uid_validity
                 || !population.insert(identity.uid)
@@ -306,7 +362,8 @@ impl State {
             );
             protected.contains(&exact)
                 || (identity.uid_validity == uid_validity
-                    && (identity.mailbox != mailbox || !missing_older_uids.contains(&identity.uid))
+                    && identity.mailbox == mailbox
+                    && !missing_older_uids.contains(&identity.uid)
                     && (self.server_search_ids.contains(&message.id)
                         || population.contains(&identity.uid)
                         || older_than_uid.is_some_and(|start| identity.uid < start)))
@@ -338,7 +395,8 @@ impl State {
             let Some(identity) = Self::imap_server_target(message) else {
                 continue;
             };
-            if identity.uid_validity != uid_validity
+            if identity.mailbox != mailbox
+                || identity.uid_validity != uid_validity
                 || protected.contains(&(
                     identity.account_id.clone(),
                     identity.mailbox,
@@ -353,6 +411,12 @@ impl State {
                 message.flagged = flagged;
             }
         }
+        let positions: HashMap<_, _> = candidate
+            .messages
+            .iter()
+            .enumerate()
+            .map(|(index, item)| (item.id.clone(), index))
+            .collect();
         for mut message in messages {
             let identity = Self::imap_server_target(&message)
                 .ok_or("a fetched message has no exact IMAP identity")?;
@@ -365,11 +429,8 @@ impl State {
             if protected.contains(&exact) {
                 continue;
             }
-            if let Some(existing) = candidate
-                .messages
-                .iter_mut()
-                .find(|item| item.id == message.id)
-            {
+            if let Some(&index) = positions.get(&message.id) {
+                let existing = &mut candidate.messages[index];
                 message.snoozed_until = existing.snoozed_until;
                 message.send_at = existing.send_at;
                 *existing = message;
@@ -587,7 +648,24 @@ impl State {
                     if older_page {
                         self.server_search_ids.remove(&message.id);
                     }
-                    if self.store.message(&message.id).is_some() {
+                    if let Some(existing) = self
+                        .store
+                        .messages
+                        .iter_mut()
+                        .find(|item| item.id == message.id)
+                    {
+                        if existing.body_state.is_deferred() && message.body_state.is_complete() {
+                            existing.body_state = message.body_state;
+                            existing.body = message.body;
+                            existing.body_html = message.body_html;
+                            existing.preview = message.preview;
+                            existing.has_remote_content = message.has_remote_content;
+                            existing.has_inline_image = message.has_inline_image;
+                            existing.attachments = message.attachments;
+                            existing.has_attachment = message.has_attachment;
+                            existing.unsubscribe = message.unsubscribe;
+                            count += 1;
+                        }
                         continue;
                     }
                     for attachment in &mut message.attachments {

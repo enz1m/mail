@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use std::ffi::OsStr;
 
 use super::html;
-use super::html::RenderedHtml;
 use super::privacy::RemoteContentPolicy;
 use super::thread::{self, Conversation};
 
@@ -159,7 +158,15 @@ impl MessageBodyState {
         matches!(self, Self::Complete)
     }
 
+    pub(crate) fn is_deferred(self) -> bool {
+        matches!(self, Self::Incomplete { limit_bytes, .. }
+            if limit_bytes < crate::backend::curl_backend::MAX_MESSAGE_BODY_BYTES)
+    }
+
     pub(crate) fn disclosure(self) -> String {
+        if self.is_deferred() {
+            return "This message body hasn’t been downloaded yet.".to_owned();
+        }
         match self {
             Self::Complete => String::new(),
             Self::Incomplete {
@@ -358,7 +365,6 @@ struct Derived {
     search: HashMap<String, String>,
     unread: Option<HashMap<SidebarSelection, usize>>,
     convos: Option<(SidebarSelection, std::rc::Rc<Vec<Conversation>>)>,
-    html: HashMap<(String, bool), RenderedHtml>,
     quotes: HashMap<String, std::rc::Rc<super::quoted::QuotedBody>>,
 }
 
@@ -368,12 +374,11 @@ impl Derived {
         self.search.clear();
         self.unread = None;
         self.convos = None;
-        self.html.clear();
         self.quotes.clear();
     }
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Debug, Default)]
 pub(crate) struct MailboxStore {
     pub(crate) accounts: Vec<Account>,
     pub(crate) messages: Vec<Message>,
@@ -382,6 +387,18 @@ pub(crate) struct MailboxStore {
     // local-state persistence gate both use this generation.
     generation: u64,
     derived: RefCell<Derived>,
+}
+
+impl Clone for MailboxStore {
+    fn clone(&self) -> Self {
+        Self {
+            accounts: self.accounts.clone(),
+            messages: self.messages.clone(),
+            today: self.today,
+            generation: self.generation,
+            derived: RefCell::default(),
+        }
+    }
 }
 
 // The uncached, lowercased searchable plaintext of a message body: the
@@ -538,22 +555,6 @@ impl MailboxStore {
             .entry(m.id.clone())
             .or_insert_with(|| searchable_body_lower(m))
             .contains(q_lower)
-    }
-
-    pub(crate) fn render_html_cached(
-        &self,
-        id: &str,
-        source: &str,
-        quotes_collapsed: bool,
-    ) -> RenderedHtml {
-        let mut d = self.derived.borrow_mut();
-        if d.built_at != self.generation {
-            d.reset(self.generation);
-        }
-        d.html
-            .entry((id.to_owned(), quotes_collapsed))
-            .or_insert_with(|| html::sanitize_and_render_html(source, html::SanitizeOptions::SAFE))
-            .clone()
     }
 
     pub(crate) fn quoted_body(&self, message: &Message) -> std::rc::Rc<super::quoted::QuotedBody> {

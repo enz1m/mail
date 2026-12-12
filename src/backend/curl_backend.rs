@@ -48,7 +48,7 @@ use fetch::{
 use mime::{MimeParseFailure, decode_transfer, parse_mime_message};
 #[cfg(test)]
 pub(crate) use operations::ready_operation;
-pub(crate) use operations::{CurlMailBackend, WatchProgress, watch_inbox};
+pub(crate) use operations::{CurlMailBackend, WatchProgress, search_needs_body, watch_inbox};
 #[cfg(test)]
 use operations::{internal_owner, submit_smtp_operation};
 #[cfg(test)]

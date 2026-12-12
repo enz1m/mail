@@ -657,25 +657,37 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
             }
             Some(source) => {
                 let display_source = s.reader_html_source(m, &quotes).unwrap_or(source);
-                // Sanitization never turns remote URLs into fetchable view state.
-                let rendered = s.store.render_html_cached(
-                    &m.id,
-                    display_source,
-                    !show_quotes && quotes.html_collapsed.is_some(),
-                );
-                let strip = block_info_strip(s, m, &rendered, enz);
-                let body: Element<Msg> = if let Some(pane) =
+                let pane =
                     s.html_reader.panes.get(&m.id).filter(|pane| {
                         pane.display_matches(display_source, s.html_images_allowed(m))
-                    }) {
+                    });
+                let rendered = pane.and_then(|pane| {
+                    if pane.failed {
+                        Some(pane.readable.get_or_init(|| {
+                            crate::model::html::sanitize_and_render_html(
+                                display_source,
+                                crate::model::html::SanitizeOptions::SAFE,
+                            )
+                        }))
+                    } else {
+                        pane.readable.get()
+                    }
+                });
+                let strip = rendered.map_or_else(
+                    || Space::new().height(0).into(),
+                    |rendered| block_info_strip(s, m, rendered, enz),
+                );
+                let body: Element<Msg> = if let Some(pane) = pane {
                     if let Some(presented) = &pane.presented {
                         html_frame(pane, presented, pane.can_input(presented))
-                    } else if pane.failed {
+                    } else if pane.failed
+                        && let Some(rendered) = rendered
+                    {
                         column![
                             enz_text(crate::l10n::tr(
                                 "HTML display unavailable. Showing readable text."
                             )),
-                            html_blocks_view(rendered.blocks, enz)
+                            html_blocks_view(rendered.blocks.clone(), enz)
                         ]
                         .spacing(sp.sm())
                         .into()

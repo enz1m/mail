@@ -143,6 +143,7 @@ impl State {
                     config: config.clone(),
                     secret,
                     known: Vec::new(),
+                    bodies: Vec::new(),
                     check_older: Vec::new(),
                 },
             ),
@@ -167,6 +168,7 @@ impl State {
                         config: config.clone(),
                         secret,
                         known: self.known_uids(&config.id, *mailbox),
+                        bodies: self.selected_bodies(&config.id, *mailbox),
                         check_older,
                     },
                     *mailbox,
@@ -178,6 +180,7 @@ impl State {
                     config: config.clone(),
                     secret,
                     known: Vec::new(),
+                    bodies: Vec::new(),
                     check_older: Vec::new(),
                 },
             ),
@@ -191,7 +194,11 @@ impl State {
                 backend::curl_backend::SyncRequest {
                     config: config.clone(),
                     secret,
-                    known: self.known_uids(&config.id, *mailbox),
+                    known: self.mailbox_uids(&config.id, *mailbox, |message| {
+                        !message.body_state.is_deferred()
+                            || !backend::curl_backend::search_needs_body(criteria)
+                    }),
+                    bodies: Vec::new(),
                     check_older: Vec::new(),
                 },
                 *mailbox,

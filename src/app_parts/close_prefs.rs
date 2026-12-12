@@ -703,7 +703,9 @@ impl State {
                     .is_some_and(|config| config.protocol == backend::MailProtocol::Imap)
             })
         {
-            let Some(target) = Self::imap_server_target(message) else {
+            let Some(target) = Self::imap_server_target(message).filter(|target| {
+                message.location == model::types::MessageLocation::Mailbox(target.mailbox)
+            }) else {
                 self.mail_notice = Some(MailNotice {
                     title: crate::l10n::tr("Server action not started"),
                     body: "The selected message has no current IMAP mailbox and UID identity. Synchronize the mailbox before retrying."
@@ -818,7 +820,9 @@ impl State {
                 local_only.push(original.id.clone());
                 continue;
             }
-            let Some(target) = Self::imap_server_target(original) else {
+            let Some(target) = Self::imap_server_target(original).filter(|target| {
+                original.location == model::types::MessageLocation::Mailbox(target.mailbox)
+            }) else {
                 self.store = before.clone();
                 self.mail_notice = Some(MailNotice {
                     title: crate::l10n::tr("Rules not applied"),
