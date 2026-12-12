@@ -129,14 +129,17 @@ impl State {
             ) = event
             {
                 match invocation.action_id.as_str() {
-                    new_mail_notify::ACTION_OPEN => {
+                    new_mail_notify::ACTION_OPEN | new_mail_notify::ACTION_REPLY => {
                         if let Some(
                             enzui_iced_core::portal::notification::NotificationActionTarget::Text(
                                 id,
                             ),
                         ) = &invocation.target
                         {
-                            target = Some(id.clone());
+                            target = Some((
+                                id.clone(),
+                                invocation.action_id.as_str() == new_mail_notify::ACTION_REPLY,
+                            ));
                             settings = false;
                         } else {
                             continue;
@@ -158,13 +161,9 @@ impl State {
             let task = self.update(Message::OpenSettings);
             self.settings.select_tab(SettingsTab::Notifications);
             task
-        } else if let Some(target) = target {
-            if self.compose.open || self.pending_send.is_some() || self.close_settlement.is_some() {
-                self.desktop.queue_notification_target(target);
-            } else {
-                self.open_notification_message(&target);
-            }
-            Task::none()
+        } else if let Some((target, reply)) = target {
+            self.desktop.queue_notification_target(target, reply);
+            self.desktop_pending()
         } else {
             return Task::none();
         };
