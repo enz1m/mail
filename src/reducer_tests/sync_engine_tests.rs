@@ -479,3 +479,38 @@ fn destination_sync_replaces_moved_rows_even_when_uid_namespaces_overlap() {
     assert_eq!(candidate.messages.len(), 1);
     assert_eq!(candidate.messages[0].id, destination.id);
 }
+
+#[test]
+fn older_cursor_and_summary_follow_mailbox_changes_and_new_pages() {
+    let mut state = production_state_for_mail_backend();
+    let config = loopback_account_config("paging");
+    state.store.accounts = vec![account_from_config(config.clone())];
+    let mut message = model::fixture::seed().messages.remove(0);
+    message.account_id = config.id.clone();
+    message.location = MessageLocation::Mailbox(MailboxKind::Inbox);
+    message.snoozed_until = None;
+    message.id = "imap-paging-7-40".into();
+    let mut archived = message.clone();
+    archived.id = "imap-paging-archive-7-9".into();
+    archived.location = MessageLocation::Mailbox(MailboxKind::Archive);
+    state.store.messages = vec![message.clone(), archived];
+    state.store.mark_dirty();
+    let selection = |mailbox| model::types::SidebarSelection::AccountMailbox {
+        account_id: config.id.clone(),
+        mailbox,
+    };
+    for (mailbox, expected) in [
+        (MailboxKind::Inbox, 40),
+        (MailboxKind::Archive, 9),
+        (MailboxKind::Inbox, 40),
+    ] {
+        state.selection = selection(mailbox);
+        assert_eq!(state.older_mailbox_cursor().unwrap().2, expected);
+        assert_eq!(state.store.message_count(&state.selection), 1);
+    }
+    message.id = "imap-paging-7-1".into();
+    state.store.messages.push(message);
+    state.store.mark_dirty();
+    assert!(state.older_mailbox_cursor().is_none());
+    assert_eq!(state.store.message_count(&state.selection), 2);
+}

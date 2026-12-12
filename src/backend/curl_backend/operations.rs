@@ -826,18 +826,31 @@ pub(super) fn search_mailbox(
     )?;
     let mut session = ImapSession::open(config, secret, cancel, &root_url)?;
     let mailbox_name = imap_quoted(&session_mailbox_name(&mut session, config, mailbox)?);
-    let status = session
+    // EXAMINE already supplies both values for the selected mailbox. A
+    // separate STATUS costs a round trip and can race a new delivery.
+    let selected = session
         .run(
-            &format!("STATUS {mailbox_name} (MESSAGES UIDVALIDITY)"),
+            &format!("EXAMINE {mailbox_name}"),
             MAX_CONTROL_RESPONSE_BYTES,
         )
         .inspect_err(|_| forget_mailbox_names(config))?;
-    let uid_validity = parse_uid_validity(&status)?;
-    let selected = session.run(
-        &format!("EXAMINE {mailbox_name}"),
-        MAX_CONTROL_RESPONSE_BYTES,
-    )?;
-    verify_selection(&selected, uid_validity)?;
+    let uid_validity = parse_uid_validity(&selected)?;
+    if uid_validity == 0 {
+        return Err(MailFailure::new(
+            MailFailureKind::Protocol,
+            "invalid mailbox UIDVALIDITY",
+        ));
+    }
+    let mut end = parse_responses(&selected)?
+        .into_iter()
+        .rev()
+        .find_map(|response| match response {
+            Response::MailboxData(imap_proto::MailboxDatum::Exists(count)) => Some(count),
+            _ => None,
+        })
+        .ok_or_else(|| {
+            MailFailure::new(MailFailureKind::Protocol, "IMAP EXAMINE omitted EXISTS")
+        })?;
     let cursor = criteria.strip_prefix("X-MAIL-OLDER ");
     let criteria = if let Some(before) = cursor {
         let uid = before
@@ -883,19 +896,24 @@ pub(super) fn search_mailbox(
         .map(|(_, uid)| *uid)
         .collect();
     let mut newest = Vec::new();
-    let mut end = parse_message_count(&status)?;
-    // Sequence ranges bound the SEARCH response independently of UID gaps.
-    // The older-page cursor already supplies a narrower sequence range.
-    const SEARCH_PAGE: u32 = 8192;
-    let paged = cursor.is_none() && end > SEARCH_PAGE;
+    // A selective search can skip many empty ranges. Allow up to 64K
+    // sequence numbers per command, reserving eleven bytes per possible
+    // decimal UID and separator. ALL needs only a small recent window.
+    let page = if criteria.eq_ignore_ascii_case("ALL") {
+        8192u32
+    } else {
+        65536
+    };
+    let limit = MAX_CONTROL_RESPONSE_BYTES.max(11 * page as usize + 4096);
+    let paged = cursor.is_none() && end > page;
     while end != 0 {
-        let start = end.saturating_sub(SEARCH_PAGE - 1).max(1);
+        let start = end.saturating_sub(page - 1).max(1);
         let command = if paged {
             format!("UID SEARCH {start}:{end} {criteria}")
         } else {
             format!("UID SEARCH {criteria}")
         };
-        let found = session.run(&command, MAX_CONTROL_RESPONSE_BYTES)?;
+        let found = session.run(&command, limit)?;
         let mut matches = parse_search_uids(&found)?;
         matches.sort_unstable();
         newest.extend(

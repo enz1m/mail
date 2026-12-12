@@ -364,6 +364,8 @@ struct Derived {
     built_at: u64,
     search: HashMap<String, String>,
     unread: Option<HashMap<SidebarSelection, usize>>,
+    totals: Vec<(SidebarSelection, usize)>,
+    oldest: Option<(String, MailboxKind, Option<u32>)>,
     convos: Option<(SidebarSelection, std::rc::Rc<Vec<Conversation>>)>,
     quotes: HashMap<String, std::rc::Rc<super::quoted::QuotedBody>>,
 }
@@ -373,6 +375,8 @@ impl Derived {
         self.built_at = generation;
         self.search.clear();
         self.unread = None;
+        self.totals.clear();
+        self.oldest = None;
         self.convos = None;
         self.quotes.clear();
     }
@@ -494,7 +498,47 @@ impl MailboxStore {
     }
 
     pub(crate) fn message_count(&self, selection: &SidebarSelection) -> usize {
-        self.messages_for(selection).len()
+        let mut d = self.derived.borrow_mut();
+        if d.built_at != self.generation {
+            d.reset(self.generation);
+        }
+        if let Some((_, total)) = d.totals.iter().find(|(sel, _)| sel == selection) {
+            return *total;
+        }
+        let total = self
+            .messages
+            .iter()
+            .filter(|m| selection_matches(selection, m, self.today))
+            .count();
+        // Only the active summary, Scheduled and Snoozed need total counts.
+        if d.totals.len() == 3 {
+            d.totals.remove(0);
+        }
+        d.totals.push((selection.clone(), total));
+        total
+    }
+
+    // Rebuilding the list while scrolling must not reparse every server ID.
+    pub(crate) fn oldest_mailbox_uid(
+        &self,
+        account: &str,
+        mailbox: MailboxKind,
+        compute: impl FnOnce() -> Option<u32>,
+    ) -> Option<u32> {
+        let mut d = self.derived.borrow_mut();
+        if d.built_at != self.generation {
+            d.reset(self.generation);
+        }
+        if let Some((id, kind, uid)) = &d.oldest
+            && id == account
+            && *kind == mailbox
+        {
+            return *uid;
+        }
+        drop(d);
+        let uid = compute();
+        self.derived.borrow_mut().oldest = Some((account.to_owned(), mailbox, uid));
+        uid
     }
 
     // Maintained unread count for a sidebar row.

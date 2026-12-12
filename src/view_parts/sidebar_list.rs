@@ -74,11 +74,7 @@ pub(crate) fn sidebar_pane(s: &State, w: Length) -> Element<'_, Msg> {
                 crate::model::sidebar_layout::SmartMailboxKind::Scheduled
                     | crate::model::sidebar_layout::SmartMailboxKind::Snoozed
             ) {
-                s.store
-                    .messages
-                    .iter()
-                    .filter(|m| kind.matches(m, s.store.today))
-                    .count()
+                s.store.message_count(&sel)
             } else {
                 s.store.unread_count(&sel)
             };
@@ -341,9 +337,6 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
         })
         .width(Length::Fill);
 
-    let breadth = selection_breadth(s);
-    let breadth: std::collections::HashSet<_> = breadth.iter().collect();
-    let selected_flags: Vec<bool> = convos.iter().map(|c| breadth.contains(&c.id)).collect();
     let has_older = s.older_mailbox_cursor().is_some();
     let older: Element<Msg> = if has_older {
         enz_button(
@@ -362,14 +355,14 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
     } else {
         let provider = std::rc::Rc::new(ConversationRows {
             conversations: convos,
-            selected: selected_flags,
+            selected: selection_breadth(s).into_iter().collect(),
         });
         let list = enzui_iced_widgets::virtual_list::enz_virtual_list(
             provider,
             CONVERSATION_ROW_HEIGHT,
             move |_, item| {
                 conversation_row(
-                    item.conversation.clone(),
+                    &item.conversations[item.index],
                     item.selected,
                     item.has_next,
                     s.themes.theme(),
@@ -380,6 +373,9 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
             (s.window_size.height - 120.0 - if has_older { 36.0 } else { 0.0 })
                 .max(CONVERSATION_ROW_HEIGHT),
         )
+        // Each offscreen row also lays out its text and hover controls.
+        // Keep one neighbor on each side for partial rows and focus.
+        .overscan(1)
         .keyboard_scroll(false)
         .self_scrolling(s.conversation_scroll.clone())
         .id(iced::advanced::widget::Id::from(format!(
@@ -570,14 +566,15 @@ pub(crate) fn sidebar_row_id_for_key(
 
 #[derive(Clone)]
 struct ConversationRowData {
-    conversation: Conversation,
+    conversations: std::rc::Rc<Vec<Conversation>>,
+    index: usize,
     selected: bool,
     has_next: bool,
 }
 
 struct ConversationRows {
     conversations: std::rc::Rc<Vec<Conversation>>,
-    selected: Vec<bool>,
+    selected: std::collections::HashSet<String>,
 }
 
 impl enzui_iced_core::virtual_sequence::ItemProvider<ConversationRowData> for ConversationRows {
@@ -587,9 +584,10 @@ impl enzui_iced_core::virtual_sequence::ItemProvider<ConversationRowData> for Co
     fn item(&self, index: u64) -> Option<ConversationRowData> {
         let index = usize::try_from(index).ok()?;
         Some(ConversationRowData {
-            conversation: self.conversations.get(index)?.clone(),
-            selected: self.selected[index],
-            has_next: index + 1 < self.selected.len(),
+            selected: self.selected.contains(&self.conversations.get(index)?.id),
+            conversations: self.conversations.clone(),
+            index,
+            has_next: index + 1 < self.conversations.len(),
         })
     }
 }

@@ -447,11 +447,12 @@ impl State {
         {
             return None;
         }
-        let uid = self
-            .known_uids(&config.id, mailbox)
-            .iter()
-            .map(|(_, uid)| *uid)
-            .min()?;
+        let uid = self.store.oldest_mailbox_uid(&config.id, mailbox, || {
+            self.known_uids(&config.id, mailbox)
+                .into_iter()
+                .map(|(_, uid)| uid)
+                .min()
+        })?;
         (uid > 1).then_some((config, mailbox, uid))
     }
 

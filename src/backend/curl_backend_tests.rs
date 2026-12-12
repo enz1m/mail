@@ -415,7 +415,8 @@ fn mailbox_fixture_with(
                 } else if upper.starts_with("UID SEARCH") {
                     let range = upper
                         .strip_prefix("UID SEARCH ")
-                        .and_then(|set| set.split_once(':'));
+                        .and_then(|set| set.split_ascii_whitespace().next())
+                        .and_then(|range| range.split_once(':'));
                     let first = range
                         .and_then(|(first, _)| first.parse::<u32>().ok())
                         .unwrap_or(1);
@@ -473,6 +474,8 @@ fn server_search_and_older_pages_fetch_only_bounded_missing_messages() {
             802,
             900,
         ),
+        (51_000, Vec::new(), "SUBJECT \"thread\"", 101902, 102000),
+        (100_000, Vec::new(), "SUBJECT \"thread\"", 199902, 200000),
         (100_000, Vec::new(), "X-MAIL-OLDER 199602", 199502, 199600),
     ] {
         let (port, stop, server) = mailbox_fixture(population);
@@ -499,6 +502,21 @@ fn server_search_and_older_pages_fetch_only_bounded_missing_messages() {
                 .count(),
             1
         );
+        if query.starts_with("SUBJECT") {
+            let search = commands
+                .iter()
+                .filter(|cmd| cmd.starts_with("FULL UID SEARCH "))
+                .collect::<Vec<_>>();
+            assert_eq!(search.len(), 1);
+            assert_eq!(
+                search[0],
+                if population == 51_000 {
+                    "FULL UID SEARCH SUBJECT \"THREAD\""
+                } else {
+                    "FULL UID SEARCH 34465:100000 SUBJECT \"THREAD\""
+                }
+            );
+        }
         if population == 100_000 {
             assert!(
                 !commands
