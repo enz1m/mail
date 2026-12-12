@@ -35,6 +35,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.20" date="2026-12-12">
+      <description><p>Print message prints the headers and visible text without loading remote content, and mail and sign-in connections follow the desktop proxy settings.</p></description>
+    </release>
     <release version="0.1.19" date="2026-12-12">
       <description><p>A notification about one new message offers Reply, and opening a message from a notification keeps the draft you were writing.</p></description>
     </release>

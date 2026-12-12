@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.20 — 2026-12-12
+
+- Print message prints the headers and visible text without loading remote content, and mail and sign-in connections follow the desktop proxy settings.
+
 ## 0.1.19 — 2026-12-12
 
 - A notification about one new message offers Reply, and opening a message from a notification keeps the draft you were writing.
