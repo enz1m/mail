@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.17 — 2026-12-12
+
+- Opens faster and uses less memory.
+
 ## 0.1.16 — 2026-12-10
 
 - Interface and accessibility improvements.
