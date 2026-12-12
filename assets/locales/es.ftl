@@ -659,3 +659,4 @@ mail-operation-message-delivery = el envío del mensaje
 mail-operation-saving-the-sent-copy = el guardado de la copia enviada
 mail-operation-server-search = la búsqueda en el servidor
 mail-cancel-queued-send = Cancelar envío en cola
+mail-print-message = Imprimir mensaje…

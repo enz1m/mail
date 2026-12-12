@@ -739,3 +739,4 @@ mail-operation-message-delivery = إرسال الرسالة
 mail-operation-saving-the-sent-copy = حفظ النسخة المرسلة
 mail-operation-server-search = البحث في الخادم
 mail-cancel-queued-send = إلغاء الإرسال المنتظر
+mail-print-message = طباعة الرسالة…

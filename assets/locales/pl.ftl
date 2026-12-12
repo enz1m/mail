@@ -697,3 +697,4 @@ mail-operation-message-delivery = wysyłanie wiadomości
 mail-operation-saving-the-sent-copy = zapisywanie wysłanej kopii
 mail-operation-server-search = wyszukiwanie na serwerze
 mail-cancel-queued-send = Anuluj wysyłanie z kolejki
+mail-print-message = Drukuj wiadomość…

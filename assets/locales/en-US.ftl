@@ -767,3 +767,4 @@ mail-operation-message-delivery = message delivery
 mail-operation-saving-the-sent-copy = saving the sent copy
 mail-operation-server-search = server search
 mail-cancel-queued-send = Cancel queued send
+mail-print-message = Print message…

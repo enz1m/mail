@@ -517,6 +517,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
             Some("mail-settling-mail-operations-and-saving-data-before-closing")
         }
         "Shortcuts" => Some("mail-shortcuts"),
+        "Print message…" => Some("mail-print-message"),
         "Show HTML" => Some("mail-show-html"),
         "Sidebar" => Some("mail-sidebar"),
         "Sign in again" => Some("mail-sign-in-again"),

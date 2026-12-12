@@ -659,3 +659,4 @@ mail-operation-message-delivery = de verzending van het bericht
 mail-operation-saving-the-sent-copy = het opslaan van de verzonden kopie
 mail-operation-server-search = het zoeken op de server
 mail-cancel-queued-send = Verzending in wachtrij annuleren
+mail-print-message = Bericht afdrukken…

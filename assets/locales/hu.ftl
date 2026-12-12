@@ -659,3 +659,4 @@ mail-operation-message-delivery = üzenetküldés
 mail-operation-saving-the-sent-copy = az elküldött példány mentése
 mail-operation-server-search = keresés a kiszolgálón
 mail-cancel-queued-send = Sorban álló küldés visszavonása
+mail-print-message = Üzenet nyomtatása…

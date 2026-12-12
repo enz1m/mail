@@ -659,3 +659,4 @@ mail-operation-message-delivery = l’envoi du message
 mail-operation-saving-the-sent-copy = l’enregistrement de la copie envoyée
 mail-operation-server-search = la recherche sur le serveur
 mail-cancel-queued-send = Annuler l’envoi en attente
+mail-print-message = Imprimer le message…
