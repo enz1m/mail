@@ -10,7 +10,7 @@ pub(crate) fn conversation_paperclip_ink(enz: &EnzTheme, row_backdrop: iced::Col
 }
 
 pub(crate) fn conversation_row(
-    c: Conversation,
+    c: &Conversation,
     selected: bool,
     has_next: bool,
     enz: &EnzTheme,
@@ -165,7 +165,7 @@ pub(crate) fn conversation_row(
         .tooltip(crate::l10n::tr("Delete")),
     ]
     .spacing(sp.space1);
-    let a11y_label = conversation_row_label(&c);
+    let a11y_label = conversation_row_label(c);
     let mut row_semantics =
         enzui_iced_core::semantics::Semantics::new(enzui_iced_core::semantics::Role::ListItem)
             .label(a11y_label.clone())
@@ -225,7 +225,7 @@ pub(crate) fn conversation_row(
     .label(a11y_label)
     .semantics(row_semantics)
     .id_prefix(CONVO_ROW_ID_PREFIX)
-    .id(conversation_row_id(&c));
+    .id(conversation_row_id(c));
 
     let convo_id = c.id.clone();
     let surface = surface
