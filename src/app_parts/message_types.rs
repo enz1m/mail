@@ -158,6 +158,8 @@ pub(crate) enum Message {
     RetryMailOperation,
     CancelMailOperation,
     DismissMailNotice,
+    PrintMessage(String),
+    PrintFinished(Option<bool>),
     // Closes a corner notice that only its cause can clear, until it changes.
     HideNotice(String),
     RefreshMailbox,
@@ -557,6 +559,8 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::MailOperationFinished(..) => "MailOperationFinished",
             Self::RetryMailOperation => "RetryMailOperation",
             Self::CancelMailOperation => "CancelMailOperation",
+            Self::PrintMessage(..) => "PrintMessage",
+            Self::PrintFinished(..) => "PrintFinished",
             Self::DismissMailNotice => "DismissMailNotice",
             Self::HideNotice(..) => "HideNotice",
             Self::RefreshMailbox => "RefreshMailbox",

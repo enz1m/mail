@@ -482,6 +482,12 @@ fn reader_action_bar_with_unsubscribe(
         );
     }
 
+    actions.push(enzui_iced_widgets::action_bar::ActionItem::command(
+        enzui_iced_core::action_overflow::Descriptor::new("mail.print").always_overflow(),
+        enzui_iced_core::Action::new("mail.print", Msg::PrintMessage(message_id.to_owned()))
+            .with_label("Print message…"),
+    ));
+
     // Keyed by message: any value shared between stacked cards opens every menu
     // at once and collides in the widget tree.
     let toggle_msg_id = message_id.to_owned();
