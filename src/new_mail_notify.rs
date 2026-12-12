@@ -3,8 +3,8 @@ use enzui_iced_core::app_data::AppId;
 use enzui_iced_core::portal::notification::freedesktop::FreedesktopNotificationBackend;
 use enzui_iced_core::portal::notification::{
     DesktopNotification, DesktopNotificationClient, NotificationAction, NotificationActionId,
-    NotificationActionTarget, NotificationError, NotificationEvent, NotificationIcon,
-    NotificationId, NotificationOperationOutcome, NotificationWake,
+    NotificationActionTarget, NotificationButton, NotificationError, NotificationEvent,
+    NotificationIcon, NotificationId, NotificationOperationOutcome, NotificationWake,
 };
 use iced::Subscription;
 
@@ -14,6 +14,7 @@ use crate::model::types::Message;
 // window's application id.
 const NOTIFY_APP_ID: &str = "io.github.enzui.Mail";
 const NEW_MAIL_ID: &str = "new-mail";
+pub(crate) const ACTION_REPLY: &str = "reply";
 pub(crate) const ACTION_OPEN: &str = "open";
 pub(crate) const ACTION_SETTINGS: &str = "open-notification-settings";
 const NAMED_SENDERS: usize = 2;
@@ -58,22 +59,31 @@ pub(crate) fn new_mail_notification(
             format!("{from}\n{}", subject_of(newest)),
         )
     };
-    Some(
-        DesktopNotification::new(id, title)
-            .icon(NotificationIcon::Themed(vec![
-                NOTIFY_APP_ID.into(),
-                "mail-unread".into(),
-            ]))
-            .category("email.arrived")
-            .body(body)
-            .default_action(
-                NotificationAction::new(
-                    NotificationActionId::new(ACTION_OPEN)
-                        .expect("BUG: the open action is a fixed literal"),
-                )
-                .target(NotificationActionTarget::Text(newest.id.clone())),
-            ),
-    )
+    let notification = DesktopNotification::new(id, title)
+        .icon(NotificationIcon::Themed(vec![
+            NOTIFY_APP_ID.into(),
+            "mail-unread".into(),
+        ]))
+        .category("email.arrived")
+        .body(body)
+        .default_action(
+            NotificationAction::new(
+                NotificationActionId::new(ACTION_OPEN)
+                    .expect("BUG: the open action is a fixed literal"),
+            )
+            .target(NotificationActionTarget::Text(newest.id.clone())),
+        );
+    Some(if arrivals.len() == 1 {
+        notification.button(NotificationButton::new(
+            crate::l10n::tr("Reply"),
+            NotificationAction::new(
+                NotificationActionId::new(ACTION_REPLY).expect("fixed reply action"),
+            )
+            .target(NotificationActionTarget::Text(newest.id.clone())),
+        ))
+    } else {
+        notification
+    })
 }
 
 fn sender_of(message: &Message) -> String {

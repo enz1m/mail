@@ -16,16 +16,16 @@ pub(crate) struct Desktop {
     pub(crate) search: SearchIndex,
     broker: enzui_iced_core::activation::ActivationBroker,
     notification_pending: bool,
-    notification_target: Option<String>,
+    notification_target: Option<(String, bool)>,
     dispatching: bool,
     contexts: Vec<enzui_iced_core::activation::ActivationContext>,
     focus_pending: bool,
 }
 
 impl Desktop {
-    pub(crate) fn queue_notification_target(&mut self, target: String) {
+    pub(crate) fn queue_notification_target(&mut self, target: String, reply: bool) {
         self.notification_pending = true;
-        self.notification_target = Some(target);
+        self.notification_target = Some((target, reply));
     }
 
     pub(crate) fn notification_context(
@@ -205,9 +205,20 @@ impl State {
                 return task;
             }
         }
+        if self.desktop.notification_pending && self.quick_reply_text().is_some() {
+            return Task::none();
+        }
         if std::mem::take(&mut self.desktop.notification_pending) {
-            if let Some(target) = self.desktop.notification_target.take() {
+            if let Some((target, reply)) = self.desktop.notification_target.take() {
                 self.open_notification_message(&target);
+                if reply
+                    && self
+                        .selected_conversation
+                        .as_ref()
+                        .is_some_and(|id| self.message_ids_of(id).contains(&target))
+                {
+                    return self.update(Message::StartQuickReply(ComposeMode::Reply(target)));
+                }
             } else if self.new_mail.newest().is_some() {
                 self.open_newest_arrival();
             } else {

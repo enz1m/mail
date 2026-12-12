@@ -184,14 +184,27 @@ fn notification_policy_keeps_accounts_private_and_queues_exact_messages_behind_c
         crate::new_mail_notify::new_mail_notification(&[&newest], Preview::Private).unwrap();
     assert!(!private.plain_body().unwrap().contains(&newest.subject));
     assert!(!private.title().contains(&newest.sender_name));
+    let buttons = private.action_buttons();
+    assert_eq!(buttons.len(), 1);
+    assert_eq!(
+        buttons[0].action().action_target(),
+        private.default_activation().unwrap().action_target()
+    );
+    let group =
+        crate::new_mail_notify::new_mail_notification(&[&newest, &arrived], Preview::Private)
+            .unwrap();
+    assert!(group.action_buttons().is_empty());
     let _ = state.update(Message::OpenCompose(ComposeMode::New));
     state.compose.body = "Keep my draft".into();
-    state.desktop.queue_notification_target(arrived.id.clone());
+    state
+        .desktop
+        .queue_notification_target(arrived.id.clone(), true);
     let _ = state.desktop_pending();
     assert_eq!(state.compose.body, "Keep my draft");
     assert!(state.pending_send.is_none());
     let _ = state.update(Message::CloseCompose);
     let _ = state.desktop_pending();
+    assert!(matches!(&state.quick_reply_mode, Some(ComposeMode::Reply(id)) if id == &arrived.id));
     assert!(
         state
             .message_ids_of(state.selected_conversation.as_ref().unwrap())
