@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.18 — 2026-12-12
+
+- Subject search needs fewer server round trips, sync works in bounded steps and keeps only messages that match the mailbox, and long new messages download when opened. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.
+
 ## 0.1.17 — 2026-12-12
 
 - Opens faster and uses less memory.

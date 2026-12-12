@@ -35,6 +35,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.18" date="2026-12-12">
+      <description><p>Subject search needs fewer server round trips, sync works in bounded steps and keeps only messages that match the mailbox, and long new messages download when opened. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>
+    </release>
     <release version="0.1.17" date="2026-12-12">
       <description><p>Opens faster and uses less memory.</p></description>
     </release>
