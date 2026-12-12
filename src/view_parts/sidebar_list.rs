@@ -342,11 +342,10 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
         .width(Length::Fill);
 
     let breadth = selection_breadth(s);
-    let selected_flags: Vec<bool> = convos
-        .iter()
-        .map(|c| breadth.iter().any(|id| id == &c.id))
-        .collect();
-    let older: Element<Msg> = if s.older_mailbox_cursor().is_some() {
+    let breadth: std::collections::HashSet<_> = breadth.iter().collect();
+    let selected_flags: Vec<bool> = convos.iter().map(|c| breadth.contains(&c.id)).collect();
+    let has_older = s.older_mailbox_cursor().is_some();
+    let older: Element<Msg> = if has_older {
         enz_button(
             crate::l10n::tr("Load older messages"),
             Msg::LoadOlderMailbox,
@@ -378,14 +377,8 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
             },
         )
         .viewport_height(
-            (s.window_size.height
-                - 120.0
-                - if s.older_mailbox_cursor().is_some() {
-                    36.0
-                } else {
-                    0.0
-                })
-            .max(CONVERSATION_ROW_HEIGHT),
+            (s.window_size.height - 120.0 - if has_older { 36.0 } else { 0.0 })
+                .max(CONVERSATION_ROW_HEIGHT),
         )
         .keyboard_scroll(false)
         .self_scrolling(s.conversation_scroll.clone())
@@ -490,7 +483,7 @@ pub(crate) fn selection_breadth(s: &State) -> Vec<String> {
         .as_deref()
         .filter(|id| {
             s.store
-                .conversations_for(&s.selection)
+                .conversations_shared(&s.selection)
                 .iter()
                 .any(|c| c.id == *id)
         })
@@ -523,8 +516,8 @@ fn action_target_for(s: &State, ids: Vec<String>) -> Option<crate::mail_actions:
     let anchor = ids.first()?;
     let newest = s
         .store
-        .conversations_for(&s.selection)
-        .into_iter()
+        .conversations_shared(&s.selection)
+        .iter()
         .find(|c| &c.id == anchor)
         .and_then(|c| c.message_ids.last().cloned())?;
     Some(crate::mail_actions::ActionTarget::Selection {

@@ -370,6 +370,7 @@ pub(crate) struct SyncRequest {
     // `(uid_validity, uid)` of messages the app already holds in the mailbox
     // being synced; a sync fetches only their flags.
     pub(crate) known: Vec<(u32, u32)>,
+    pub(crate) bodies: Vec<(u32, u32)>,
     pub(crate) check_older: Vec<(u32, u32)>,
 }
 

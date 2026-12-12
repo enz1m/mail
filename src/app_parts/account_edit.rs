@@ -298,6 +298,7 @@ impl State {
                 config,
                 secret,
                 known: Vec::new(),
+                bodies: Vec::new(),
                 check_older: Vec::new(),
             },
         );

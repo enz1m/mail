@@ -4,12 +4,11 @@ use super::fetch::{
     window_search_command,
 };
 use super::mailboxes::{
-    account_mailbox_names, forget_mailbox_names, imap_mailbox_path, imap_quoted,
-    resolved_mailbox_name, session_mailbox_names,
+    forget_mailbox_names, imap_quoted, resolved_mailbox_name, session_mailbox_names,
 };
 use super::transport::{
-    IdleOutcome, ImapSession, imap_endpoint_url, perform_imap, perform_imap_on, submit_message,
-    uid_set, validate_submission_config, validate_supported_config,
+    IdleOutcome, ImapSession, imap_endpoint_url, perform_imap, submit_message, uid_set,
+    validate_submission_config, validate_supported_config,
 };
 use super::types::{
     AppendRequest, MailBackend, MailFailure, MailFailureKind, MailOperation, MailOperationInner,
@@ -22,14 +21,13 @@ use super::{
     MAX_MESSAGE_BODY_BYTES, MAX_MESSAGES_PER_SYNC, SYNC_WINDOW_MESSAGES,
 };
 use crate::model::types::MailboxKind;
-use curl::easy::Easy;
 use enzui_iced_core::blocking_task::{BlockingTaskDispatcher, BlockingTaskOwner};
 use enzui_services::credential_store::Secret;
 use imap_proto::{AttributeValue, Response};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::num::NonZeroUsize;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 // Workers of the self-contained transport pool used without an external
 // dispatcher. One worker runs libcurl serially, with up to
@@ -41,6 +39,7 @@ const MAIL_TRANSPORT_QUEUE: NonZeroUsize = NonZeroUsize::new(2).unwrap();
 #[derive(Clone, Debug)]
 pub(crate) struct CurlMailBackend {
     protocols: Arc<[String]>,
+    checkpoint: Arc<Mutex<Option<FlagCheckpoint>>>,
     dispatcher: BlockingTaskDispatcher,
     // Present only for a self-contained backend, keeping its internal pool alive.
     _owner: Option<Arc<BlockingTaskOwner>>,
@@ -71,6 +70,7 @@ impl Default for CurlMailBackend {
         Self {
             protocols: detected_protocols(),
             dispatcher,
+            checkpoint: Default::default(),
             _owner: Some(owner),
         }
     }
@@ -88,6 +88,7 @@ impl CurlMailBackend {
         Self {
             protocols: detected_protocols(),
             dispatcher,
+            checkpoint: Default::default(),
             _owner: None,
         }
     }
@@ -102,6 +103,7 @@ impl CurlMailBackend {
                 .collect::<Vec<_>>()
                 .into(),
             dispatcher,
+            checkpoint: Default::default(),
             _owner: Some(owner),
         }
     }
@@ -164,18 +166,11 @@ impl MailBackend for CurlMailBackend {
         mailbox: MailboxKind,
     ) -> MailOperation {
         let validation = self.validate_configuration(&request.config);
+        let checkpoint = Arc::clone(&self.checkpoint);
         submit_operation(&self.dispatcher, generation, move |cancel| {
             validation?;
-            sync_mailbox(
-                generation,
-                &request.config,
-                &request.secret,
-                &cancel,
-                mailbox,
-                &request.known,
-                &request.check_older,
-            )
-            .map(MailOperationOutput::Inbox)
+            sync_mailbox(generation, &request, &cancel, mailbox, &checkpoint)
+                .map(MailOperationOutput::Inbox)
         })
     }
 
@@ -329,15 +324,57 @@ fn probe_account(config: &AccountConfig, secret: &Secret, cancel: &AtomicBool) -
     Ok(())
 }
 
+const INITIAL_BODY_BYTES: u32 = 8192;
+
+fn verify_selection(selected: &[u8], expected: u32) -> MailResult<()> {
+    if expected == 0 || parse_uid_validity(selected)? != expected {
+        return Err(MailFailure::new(
+            MailFailureKind::Protocol,
+            "IMAP mailbox changed before selection",
+        ));
+    }
+    Ok(())
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct FlagCheckpoint {
+    config: AccountConfig,
+    name: String,
+    validity: u32,
+    modseq: u64,
+    flags: HashMap<u32, RetainedMessage>,
+}
+
+fn highest_modseq(selected: &[u8]) -> MailResult<Option<u64>> {
+    Ok(parse_responses(selected)?
+        .into_iter()
+        .find_map(|r| match r {
+            Response::Data {
+                outcome:
+                    imap_proto::Outcome {
+                        code: Some(imap_proto::ResponseCode::HighestModSeq(value)),
+                        ..
+                    },
+                ..
+            } if value > 0 => Some(value),
+            _ => None,
+        }))
+}
+
 pub(super) fn sync_mailbox(
     sync_generation: u64,
-    config: &AccountConfig,
-    secret: &Secret,
+    request: &SyncRequest,
     cancel: &AtomicBool,
     mailbox: MailboxKind,
-    known: &[(u32, u32)],
-    check_older: &[(u32, u32)],
+    checkpoint: &Mutex<Option<FlagCheckpoint>>,
 ) -> MailResult<SyncBatch> {
+    let SyncRequest {
+        config,
+        secret,
+        known,
+        check_older,
+        bodies,
+    } = request;
     validate_supported_config(config)?;
     if cancel.load(Ordering::Relaxed) {
         return Err(MailFailure::new(
@@ -362,10 +399,20 @@ pub(super) fn sync_mailbox(
     let uid_validity = parse_uid_validity(&status)?;
     let message_count = parse_message_count(&status)?;
     let window_search = window_search_command(message_count, SYNC_WINDOW_MESSAGES);
+    let capabilities = session.run("CAPABILITY", MAX_CONTROL_RESPONSE_BYTES)?;
+    let option = if capabilities
+        .split(u8::is_ascii_whitespace)
+        .any(|word| word.eq_ignore_ascii_case(b"CONDSTORE"))
+    {
+        " (CONDSTORE)"
+    } else {
+        ""
+    };
     let selected = session.run(
-        &format!("EXAMINE {mailbox_name}"),
+        &format!("EXAMINE {mailbox_name}{option}"),
         MAX_CONTROL_RESPONSE_BYTES,
     )?;
+    verify_selection(&selected, uid_validity)?;
     let search_window = |session: &mut ImapSession<'_>| -> MailResult<UidPopulation> {
         let Some(command) = window_search.as_deref() else {
             return bounded_uid_population(Vec::new());
@@ -374,27 +421,72 @@ pub(super) fn sync_mailbox(
         bounded_uid_population(parse_search_uids(&search)?)
     };
     let population = search_window(&mut session)?;
-    let body_probe_bytes = MAX_MESSAGE_BODY_BYTES.checked_add(1).ok_or_else(|| {
-        MailFailure::new(MailFailureKind::Configuration, "IMAP body limit overflow")
-    })?;
-    let items = format!("(UID FLAGS INTERNALDATE ENVELOPE BODY.PEEK[]<0.{body_probe_bytes}>)");
-    // Only messages the app does not already hold complete are downloaded;
-    // the rest need nothing but their current flags.
+    if population.uids.len() != message_count.min(SYNC_WINDOW_MESSAGES) as usize {
+        return Err(MailFailure::new(
+            MailFailureKind::Protocol,
+            "incomplete IMAP search window",
+        ));
+    }
+    // Keep ordinary short messages available offline. A larger literal must
+    // never be decoded as a complete MIME part merely because the prefix parses.
+    let items = format!(
+        "(UID FLAGS INTERNALDATE ENVELOPE RFC822.SIZE BODY.PEEK[]<0.{INITIAL_BODY_BYTES}>)"
+    );
     let known: std::collections::HashSet<u32> = known
         .iter()
         .filter(|(validity, _)| *validity == uid_validity)
         .map(|(_, uid)| *uid)
         .collect();
+    let mut requested: Vec<_> = bodies
+        .iter()
+        .filter_map(|&(validity, uid)| {
+            (validity == uid_validity && known.contains(&uid)).then_some(uid)
+        })
+        .take(8)
+        .collect();
+    requested.sort_unstable();
+    requested.dedup();
     let (kept, fresh): (Vec<u32>, Vec<u32>) =
         population.uids.iter().partition(|uid| known.contains(uid));
+    let kept: Vec<_> = kept
+        .into_iter()
+        .filter(|uid| !requested.contains(uid))
+        .collect();
+    // A mod-sequence covers flags, not membership. Always check the UID
+    // window, even when no cached flag has changed.
+    let modseq = highest_modseq(&selected)?;
+    let previous = checkpoint.lock().ok().and_then(|guard| {
+        guard
+            .as_ref()
+            .filter(|last| {
+                last.config == *config
+                    && last.name == mailbox_name
+                    && last.validity == uid_validity
+                    && modseq.is_some_and(|value| value >= last.modseq)
+                    && kept.iter().all(|uid| last.flags.contains_key(uid))
+            })
+            .cloned()
+    });
     let retained = if kept.is_empty() {
         Vec::new()
+    } else if let Some(mut last) = previous {
+        if Some(last.modseq) != modseq {
+            let response = session.run(
+                &format!(
+                    "UID FETCH {} (UID FLAGS) (CHANGEDSINCE {})",
+                    uid_set(&kept),
+                    last.modseq
+                ),
+                MAX_CONTROL_RESPONSE_BYTES,
+            )?;
+            for (uid, seen, flagged) in parse_uid_flags(&response, &kept)? {
+                last.flags
+                    .insert(uid, RetainedMessage { uid, seen, flagged });
+            }
+        }
+        kept.iter().map(|uid| last.flags[uid]).collect()
     } else {
-        let response = session.run(
-            &format!("UID FETCH {} (UID FLAGS)", uid_set(&kept)),
-            MAX_FETCH_RESPONSE_BYTES,
-        )?;
-        let flags = parse_uid_flags(&response)?;
+        let flags = fetch_uid_flags(&mut session, &kept)?;
         if flags.len() != kept.len() {
             return Err(MailFailure::new(
                 MailFailureKind::Protocol,
@@ -407,7 +499,7 @@ pub(super) fn sync_mailbox(
             .collect()
     };
     let fresh = UidPopulation { uids: fresh };
-    let messages = fetch_uid_pages(
+    let mut messages = fetch_uid_pages(
         sync_generation,
         &config.id,
         mailbox,
@@ -425,13 +517,13 @@ pub(super) fn sync_mailbox(
         .flatten();
     let mut missing_older_uids = HashSet::new();
     if let Some(first) = older_than_uid
-        && !check_older.is_empty()
-        && parse_uid_validity(&selected).ok() == Some(uid_validity)
+        && (!check_older.is_empty() || !requested.is_empty())
     {
         let mut uids: Vec<_> = check_older
             .iter()
             .filter_map(|&(validity, uid)| (validity == uid_validity && uid < first).then_some(uid))
             .collect();
+        uids.extend(requested.iter().copied().filter(|uid| *uid < first));
         uids.sort_unstable();
         uids.dedup();
         for page in uids.chunks(500) {
@@ -457,15 +549,60 @@ pub(super) fn sync_mailbox(
             );
         }
     }
+    requested.retain(|uid| {
+        population.uids.binary_search(uid).is_ok()
+            || (older_than_uid.is_some_and(|first| *uid < first)
+                && !missing_older_uids.contains(uid))
+    });
+    if !requested.is_empty() {
+        let probe = MAX_MESSAGE_BODY_BYTES + 1;
+        messages.extend(fetch_uid_pages(
+            sync_generation,
+            &config.id,
+            mailbox,
+            uid_validity,
+            &UidPopulation { uids: requested },
+            |uids| {
+                session.run(
+                    &format!(
+                        "UID FETCH {} (UID FLAGS INTERNALDATE ENVELOPE RFC822.SIZE BODY.PEEK[]<0.{probe}>)",
+                        uid_set(uids)
+                    ),
+                    MAX_FETCH_RESPONSE_BYTES,
+                )
+            },
+        )?);
+    }
     let verified = search_window(&mut session)?;
     let final_status = session.run(&status_command, MAX_CONTROL_RESPONSE_BYTES)?;
-    if verified.uids != population.uids || parse_uid_validity(&final_status)? != uid_validity {
+    if verified.uids != population.uids
+        || parse_message_count(&final_status)? != message_count
+        || parse_uid_validity(&final_status)? != uid_validity
+    {
         return Err(MailFailure::new(
             MailFailureKind::Protocol,
             "IMAP mailbox identity changed during synchronization",
         ));
     }
-    let coverage = bounded_sync_coverage(SyncCoverage::Complete, fresh.uids.len(), &messages);
+    if let Ok(mut guard) = checkpoint.lock() {
+        *guard = modseq.map(|modseq| FlagCheckpoint {
+            config: config.clone(),
+            name: mailbox_name,
+            validity: uid_validity,
+            modseq,
+            flags: retained
+                .iter()
+                .copied()
+                .chain(messages.iter().map(|m| RetainedMessage {
+                    uid: m.body_completion.uid,
+                    seen: !m.message.unread,
+                    flagged: m.message.flagged,
+                }))
+                .map(|entry| (entry.uid, entry))
+                .collect(),
+        });
+    }
+    let coverage = bounded_sync_coverage(SyncCoverage::Complete, messages.len(), &messages);
     Ok(SyncBatch {
         older_than_uid,
         missing_older_uids,
@@ -649,6 +786,12 @@ fn session_mailbox_name(
     resolved_mailbox_name(names.as_ref(), mailbox)
 }
 
+pub(crate) fn search_needs_body(criteria: &str) -> bool {
+    criteria
+        .split_ascii_whitespace()
+        .any(|key| key.eq_ignore_ascii_case("TEXT") || key.eq_ignore_ascii_case("BODY"))
+}
+
 pub(super) fn search_mailbox(
     sync_generation: u64,
     config: &AccountConfig,
@@ -690,11 +833,13 @@ pub(super) fn search_mailbox(
         )
         .inspect_err(|_| forget_mailbox_names(config))?;
     let uid_validity = parse_uid_validity(&status)?;
-    session.run(
+    let selected = session.run(
         &format!("EXAMINE {mailbox_name}"),
         MAX_CONTROL_RESPONSE_BYTES,
     )?;
-    let criteria = if let Some(before) = criteria.strip_prefix("X-MAIL-OLDER ") {
+    verify_selection(&selected, uid_validity)?;
+    let cursor = criteria.strip_prefix("X-MAIL-OLDER ");
+    let criteria = if let Some(before) = cursor {
         let uid = before
             .parse::<u32>()
             .ok()
@@ -732,26 +877,47 @@ pub(super) fn search_mailbox(
     } else {
         criteria.to_owned()
     };
-    let found = session.run(
-        &format!("UID SEARCH {criteria}"),
-        MAX_CONTROL_RESPONSE_BYTES,
-    )?;
-    let known: std::collections::HashSet<u32> = known
+    let mut excluded: HashSet<u32> = known
         .iter()
         .filter(|(validity, _)| *validity == uid_validity)
         .map(|(_, uid)| *uid)
         .collect();
-    let mut fresh: Vec<u32> = parse_search_uids(&found)?
-        .into_iter()
-        .filter(|uid| !known.contains(uid))
-        .collect();
-    fresh.sort_unstable();
-    let newest = fresh.split_off(fresh.len().saturating_sub(SERVER_SEARCH_LIMIT));
+    let mut newest = Vec::new();
+    let mut end = parse_message_count(&status)?;
+    // Sequence ranges bound the SEARCH response independently of UID gaps.
+    // The older-page cursor already supplies a narrower sequence range.
+    const SEARCH_PAGE: u32 = 8192;
+    let paged = cursor.is_none() && end > SEARCH_PAGE;
+    while end != 0 {
+        let start = end.saturating_sub(SEARCH_PAGE - 1).max(1);
+        let command = if paged {
+            format!("UID SEARCH {start}:{end} {criteria}")
+        } else {
+            format!("UID SEARCH {criteria}")
+        };
+        let found = session.run(&command, MAX_CONTROL_RESPONSE_BYTES)?;
+        let mut matches = parse_search_uids(&found)?;
+        matches.sort_unstable();
+        newest.extend(
+            matches
+                .into_iter()
+                .rev()
+                .filter(|uid| excluded.insert(*uid))
+                .take(SERVER_SEARCH_LIMIT - newest.len()),
+        );
+        if !paged || newest.len() == SERVER_SEARCH_LIMIT {
+            break;
+        }
+        end = start - 1;
+    }
+    newest.sort_unstable();
     let population = bounded_uid_population(newest)?;
-    let body_probe_bytes = MAX_MESSAGE_BODY_BYTES.checked_add(1).ok_or_else(|| {
-        MailFailure::new(MailFailureKind::Configuration, "IMAP body limit overflow")
-    })?;
-    let items = format!("(UID FLAGS INTERNALDATE ENVELOPE BODY.PEEK[]<0.{body_probe_bytes}>)");
+    let probe = if search_needs_body(&criteria) {
+        MAX_MESSAGE_BODY_BYTES + 1
+    } else {
+        INITIAL_BODY_BYTES
+    };
+    let items = format!("(UID FLAGS INTERNALDATE ENVELOPE RFC822.SIZE BODY.PEEK[]<0.{probe}>)");
     let messages = fetch_uid_pages(
         sync_generation,
         &config.id,
@@ -824,12 +990,13 @@ fn reconcile_and_apply_mutation(
         ServerMutationKind::Move(destination) => Some(*destination),
         _ => None,
     };
+    let mut session = ImapSession::open(&config, &secret, cancel, &root_url)?;
     let names = if first.mailbox == MailboxKind::Inbox
         && destination.is_none_or(|destination| destination == MailboxKind::Inbox)
     {
         None
     } else {
-        account_mailbox_names(&config, &secret, cancel, &root_url)?
+        session_mailbox_names(&mut session, &config)?
     };
     let mailbox_name = resolved_mailbox_name(names.as_ref(), first.mailbox)?;
     let destination_name = match destination {
@@ -846,35 +1013,27 @@ fn reconcile_and_apply_mutation(
         },
         None => None,
     };
-    let status_command = format!("STATUS {} (UIDVALIDITY)", imap_quoted(&mailbox_name));
-    let status = perform_imap(
-        &config,
-        &secret,
-        cancel,
-        &root_url,
-        Some(&status_command),
-        MAX_CONTROL_RESPONSE_BYTES,
-    )
-    .inspect_err(|_| forget_mailbox_names(&config))?;
-    if parse_uid_validity(&status)? != first.uid_validity {
+    // A UID is meaningful only in the selected mailbox. Keep the selection,
+    // comparison and write on one connection, including post-write checks.
+    let selected = session
+        .run(
+            &format!("SELECT {}", imap_quoted(&mailbox_name)),
+            MAX_CONTROL_RESPONSE_BYTES,
+        )
+        .inspect_err(|_| forget_mailbox_names(&config))?;
+    if parse_uid_validity(&selected)? != first.uid_validity {
         return Ok(MutationResult {
             mutation_id: mutation.id,
             disposition: MutationDisposition::StaleIdentity,
             missing_target_ids: mutation.target_ids,
         });
     }
-    let mailbox_url = imap_endpoint_url(
-        &config.incoming.server,
-        config.incoming.port,
-        config.incoming.encryption,
-        &imap_mailbox_path(&mailbox_name),
-    )?;
     let requested_uids = mutation
         .server_targets
         .iter()
         .map(|target| target.uid)
         .collect::<Vec<_>>();
-    let before = fetch_uid_flags(&config, &secret, cancel, &mailbox_url, &requested_uids)?;
+    let before = fetch_uid_flags(&mut session, &requested_uids)?;
     let mut missing_target_ids = mutation
         .server_targets
         .iter()
@@ -969,30 +1128,17 @@ fn reconcile_and_apply_mutation(
             "operation cancelled before IMAP mutation",
         ));
     }
-    perform_imap(
-        &config,
-        &secret,
-        cancel,
-        &mailbox_url,
-        Some(&command),
-        MAX_CONTROL_RESPONSE_BYTES,
-    )
-    .inspect_err(|_| forget_mailbox_names(&config))
-    .map_err(mutation_uncertain)?;
+    session
+        .run(&command, MAX_CONTROL_RESPONSE_BYTES)
+        .inspect_err(|_| forget_mailbox_names(&config))
+        .map_err(mutation_uncertain)?;
     if matches!(&mutation.kind, ServerMutationKind::EmptyMailbox(_)) {
         let expunge = format!("UID EXPUNGE {present_set}");
-        perform_imap(
-            &config,
-            &secret,
-            cancel,
-            &mailbox_url,
-            Some(&expunge),
-            MAX_CONTROL_RESPONSE_BYTES,
-        )
-        .map_err(mutation_uncertain)?;
+        session
+            .run(&expunge, MAX_CONTROL_RESPONSE_BYTES)
+            .map_err(mutation_uncertain)?;
     }
-    let after = fetch_uid_flags(&config, &secret, cancel, &mailbox_url, &present)
-        .map_err(mutation_uncertain)?;
+    let after = fetch_uid_flags(&mut session, &present).map_err(mutation_uncertain)?;
     if matches!(
         &mutation.kind,
         ServerMutationKind::SetUnread(_) | ServerMutationKind::SetFlagged(_)
@@ -1026,116 +1172,52 @@ fn reconcile_and_apply_mutation(
     })
 }
 
-// One `UID FETCH` per UID, over one connection. libcurl treats a custom
-// `UID FETCH` whose set lists several UIDs as a listing and writes none of
-// its responses, so a set is never sent.
-#[allow(
-    clippy::too_many_arguments,
-    reason = "Mail operation inputs retain their distinct identities at this boundary."
-)]
-fn fetch_each_uid(
-    easy: &mut Easy,
-    config: &AccountConfig,
-    secret: &Secret,
-    cancel: &AtomicBool,
-    mailbox_url: &str,
-    uids: &[u32],
-    items: &str,
-    limit: usize,
-) -> MailResult<Vec<u8>> {
-    let mut response = Vec::new();
-    for uid in uids {
-        let remaining = limit
-            .checked_sub(response.len())
-            .filter(|remaining| *remaining > 0)
-            .ok_or_else(|| {
-                MailFailure::new(
-                    MailFailureKind::ResponseTooLarge,
-                    "IMAP page response exceeded configured limit",
-                )
-            })?;
-        let command = format!("UID FETCH {uid} {items}");
-        let mut one = perform_imap_on(
-            easy,
-            config,
-            secret,
-            cancel,
-            mailbox_url,
-            Some(&command),
-            remaining,
-        )?;
-        close_trailing_literal(&mut one);
-        response.extend(one);
-    }
-    Ok(response)
-}
-
-// libcurl omits the FETCH closing parenthesis after a complete literal.
-// Restore it only at an exact literal boundary; missing UID metadata still refuses adoption.
-fn close_trailing_literal(response: &mut Vec<u8>) {
-    // The literal is the `{n}\r\n` whose `n` bytes end the response. A
-    // message body can itself contain `{`, so the last brace is not it.
-    let mut at = 0;
-    while let Some(offset) = response[at..].iter().position(|byte| *byte == b'{') {
-        let open = at + offset;
-        at = open + 1;
-        let after = &response[open + 1..];
-        let Some(close) = after.iter().position(|byte| *byte == b'}') else {
-            return;
-        };
-        let Some(size) = std::str::from_utf8(&after[..close])
-            .ok()
-            .filter(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
-            .and_then(|digits| digits.parse::<usize>().ok())
-        else {
-            continue;
-        };
-        let literal_start = open + 1 + close + 1 + 2;
-        if after.get(close + 1..close + 3) == Some(b"\r\n".as_slice())
-            && literal_start.checked_add(size) == Some(response.len())
-        {
-            response.extend_from_slice(b")\r\n");
-            return;
-        }
-    }
-}
-
 fn fetch_uid_flags(
-    config: &AccountConfig,
-    secret: &Secret,
-    cancel: &AtomicBool,
-    mailbox_url: &str,
+    session: &mut ImapSession<'_>,
     uids: &[u32],
 ) -> MailResult<Vec<(u32, bool, bool)>> {
-    let response = fetch_each_uid(
-        &mut Easy::new(),
-        config,
-        secret,
-        cancel,
-        mailbox_url,
-        uids,
-        "(UID FLAGS)",
+    let response = session.run(
+        &format!("UID FETCH {} (UID FLAGS)", uid_set(uids)),
         MAX_CONTROL_RESPONSE_BYTES,
     )?;
-    parse_uid_flags(&response)
+    parse_uid_flags(&response, uids)
 }
 
-fn parse_uid_flags(response: &[u8]) -> MailResult<Vec<(u32, bool, bool)>> {
+fn parse_uid_flags(response: &[u8], requested: &[u32]) -> MailResult<Vec<(u32, bool, bool)>> {
+    let requested: HashSet<_> = requested.iter().copied().collect();
+    let mut received = HashSet::new();
     let mut found = Vec::new();
     for response in parse_responses(response)? {
         let Response::Fetch(_, attributes) = response else {
             continue;
         };
         let mut uid = None;
-        let mut flags = Vec::new();
+        let mut flags = None;
         for attribute in attributes {
             match attribute {
-                AttributeValue::Uid(value) => uid = Some(value),
-                AttributeValue::Flags(values) => flags = values,
+                AttributeValue::Uid(value) if uid.is_none() => uid = Some(value),
+                AttributeValue::Flags(values) if flags.is_none() => flags = Some(values),
+                AttributeValue::Uid(_) | AttributeValue::Flags(_) => {
+                    return Err(MailFailure::new(
+                        MailFailureKind::Protocol,
+                        "duplicate IMAP flag attributes",
+                    ));
+                }
                 _ => {}
             }
         }
-        if let Some(uid) = uid {
+        {
+            let uid = uid.ok_or_else(|| {
+                MailFailure::new(MailFailureKind::Protocol, "IMAP flag UID missing")
+            })?;
+            if !requested.contains(&uid) || !received.insert(uid) {
+                return Err(MailFailure::new(
+                    MailFailureKind::Protocol,
+                    "unexpected or duplicate IMAP flag identity",
+                ));
+            }
+            let flags = flags
+                .ok_or_else(|| MailFailure::new(MailFailureKind::Protocol, "IMAP FLAGS missing"))?;
             let seen = flags.iter().any(|flag| flag.eq_ignore_ascii_case("\\Seen"));
             let flagged = flags
                 .iter()

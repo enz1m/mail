@@ -4,10 +4,8 @@ use super::transport::ImapSession;
 use super::types::{MailFailure, MailFailureKind, MailResult};
 use crate::backend::AccountConfig;
 use crate::model::types::MailboxKind;
-use enzui_services::credential_store::Secret;
 use imap_proto::{MailboxDatum, NameAttribute, Response};
 use std::collections::HashMap;
-use std::sync::atomic::AtomicBool;
 use std::sync::{LazyLock, Mutex};
 
 const MAX_MAILBOX_LIST_BYTES: usize = 4 * 1024 * 1024;
@@ -89,22 +87,12 @@ pub(super) fn session_mailbox_names(
     }
     let names = discover_mailbox_names(session)?;
     if let (Some(names), Ok(mut cache)) = (&names, DISCOVERED.lock()) {
+        if cache.len() >= 64 {
+            cache.clear();
+        }
         cache.insert(account_key(config), names.clone());
     }
     Ok(names)
-}
-
-pub(super) fn account_mailbox_names(
-    config: &AccountConfig,
-    secret: &Secret,
-    cancel: &AtomicBool,
-    root_url: &str,
-) -> MailResult<Option<ImapMailboxNames>> {
-    if let Some(names) = cached_names(config) {
-        return Ok(Some(names));
-    }
-    let mut session = ImapSession::open(config, secret, cancel, root_url)?;
-    session_mailbox_names(&mut session, config)
 }
 
 // `Unavailable` when a listing showed that the server has no such mailbox.
@@ -144,19 +132,6 @@ pub(super) fn imap_quoted(name: &str) -> String {
         out.push(character);
     }
     out.push('"');
-    out
-}
-
-// libcurl percent-decodes the URL path into the mailbox it selects.
-pub(super) fn imap_mailbox_path(name: &str) -> String {
-    let mut out = String::with_capacity(name.len());
-    for byte in name.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
-            out.push(char::from(byte));
-        } else {
-            out.push_str(&format!("%{byte:02X}"));
-        }
-    }
     out
 }
 

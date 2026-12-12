@@ -638,6 +638,13 @@ impl State {
         let schedule_local_save = !matches!(&msg, Message::LocalStateSaved(..));
         let schedule_payload_cleanup = !matches!(&msg, Message::AttachmentCleanupFinished(..));
 
+        let opened = matches!(
+            msg,
+            Message::SelectConversation { .. }
+                | Message::SelectNextConversation
+                | Message::SelectPreviousConversation
+                | Message::SelectSearchResult(_)
+        );
         let task = self.update_impl(msg);
         let html_after = (
             self.store.generation(),
@@ -650,7 +657,12 @@ impl State {
         } else {
             Task::none()
         };
-        let task = Task::batch([task, html]);
+        let bodies = if (opened || html_before.1 != html_after.1) && !self.compose.open {
+            self.queue_selected_bodies()
+        } else {
+            Task::none()
+        };
+        let task = Task::batch([task, html, bodies]);
         let send_reconciliation = self.reconcile_undo_send_toast_removals();
         #[cfg(feature = "center")]
         self.reconcile_review();

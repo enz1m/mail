@@ -18,7 +18,7 @@ use super::curl_backend::{MailFailure, MailFailureKind, WatchProgress, watch_inb
 
 // The first wait before reconnecting after a dropped connection; each
 // further failure doubles it up to [`MAX_BACKOFF`].
-const FIRST_BACKOFF: Duration = Duration::from_secs(30);
+const FIRST_BACKOFF: Duration = Duration::from_secs(2);
 const MAX_BACKOFF: Duration = Duration::from_secs(15 * 60);
 const ONE: NonZeroUsize = NonZeroUsize::new(1).unwrap();
 
@@ -168,11 +168,12 @@ fn run(
     let mut failures = 0u32;
     loop {
         let reconnecting = failures > 0;
+        let started = std::time::Instant::now();
         let result = watch_inbox(config, secret, cancel, &wake, |progress| {
             if progress == WatchProgress::Changed || reconnecting {
                 let _ = sender.send_progress(InboxWatchEvent::Changed);
             }
-            if progress == WatchProgress::Ready {
+            if progress == WatchProgress::Changed {
                 failures = 0;
             }
         });
@@ -186,6 +187,10 @@ fn run(
         if !worth_retrying(failure.kind) {
             let _ = sender.finish(None, InboxWatchEvent::Ended(failure));
             return;
+        }
+        // Reaching EXAMINE alone is not recovery: some servers drop every IDLE.
+        if started.elapsed() >= Duration::from_secs(60) {
+            failures = 0;
         }
         failures = failures.saturating_add(1);
         if !rest(&wake, backoff(failures)) {
