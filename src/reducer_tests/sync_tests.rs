@@ -11,7 +11,7 @@ fn mail_backend_smtp_loopback_reducer_sends_exact_envelope_and_body_before_sent_
     let credentials = std::sync::Arc::new(MemoryCredentialStore::new());
     let mut config = loopback_account_config("acct-smtp-loopback");
     config.smtp.port = port;
-    let outcome = iced_test::futures::futures::executor::block_on(credentials.set(
+    let outcome = iced::futures::executor::block_on(credentials.set(
         State::credential_key(&config),
         Secret::new(b"generated-password".to_vec()),
     ));

@@ -210,8 +210,6 @@ pub(super) fn current_date_value() -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use enzui_iced_core::civil_date::Date;
-    use enzui_iced_core::local_time::LocalCivilTime;
 
     fn decode_words(value: &str) -> String {
         crate::model::header_text::decode_header_text(value)

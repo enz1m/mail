@@ -12,7 +12,7 @@ fn imap_state() -> (
         std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
     let backend = std::sync::Arc::new(SuccessfulMailBackend::default());
     let config = loopback_account_config("acct-push");
-    let outcome = iced_test::futures::futures::executor::block_on(credentials.set(
+    let outcome = iced::futures::executor::block_on(credentials.set(
         State::credential_key(&config),
         Secret::new(b"generated-password".to_vec()),
     ));

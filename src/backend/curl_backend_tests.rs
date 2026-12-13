@@ -308,7 +308,7 @@ fn mail_backend_post_data_cancel_waits_for_uncertain_transport_settlement() {
         .recv_timeout(Duration::from_secs(5))
         .expect("SMTP closure must enter the wire before cancellation");
     operation.cancel_handle().cancel();
-    let (generation, result) = iced_test::futures::futures::executor::block_on(operation.finish());
+    let (generation, result) = iced::futures::executor::block_on(operation.finish());
     assert_eq!(generation, 78);
     assert_eq!(
         result

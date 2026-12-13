@@ -67,31 +67,6 @@ impl SearchIndex {
         let entries = Arc::clone(&self.entries);
         SearchProvider::blocking(move |query| search(&lock(&entries), query))
     }
-
-    #[cfg(test)]
-    pub(crate) fn ids(&self, text: &str) -> Vec<String> {
-        let query = SearchQuery {
-            text: text.to_owned(),
-            limit: enzui_iced_core::activation::dbus::search::MAX_SEARCH_RESULTS,
-            locale: None,
-        };
-        search(&lock(&self.entries), &query)
-            .iter()
-            .map(|result| result.id().to_owned())
-            .collect()
-    }
-
-    #[cfg(test)]
-    pub(crate) fn subtitles(&self, text: &str) -> Vec<String> {
-        let query = SearchQuery {
-            text: text.to_owned(),
-            limit: enzui_iced_core::activation::dbus::search::MAX_SEARCH_RESULTS,
-            locale: None,
-        };
-        matches(&lock(&self.entries), &query)
-            .map(Entry::subtitle)
-            .collect()
-    }
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {

@@ -32,18 +32,6 @@ fn scheduled(state: &mut State) -> String {
         .expect("a scheduled draft")
 }
 
-fn open_custom_schedule(state: &mut State) {
-    let _ = state.update(Message::OpenSchedule);
-}
-
-fn compose_ready(state: &mut State) {
-    let _ = state.update(Message::OpenCompose(model::compose::ComposeMode::New));
-    state.compose.to = "someone@example.com".into();
-    state.compose.subject = "Exact scheduled time".into();
-    state.compose.body = "Ready for later".into();
-    state.sync_body_editor();
-}
-
 #[test]
 fn deleting_a_scheduled_message_keeps_it_in_trash_and_never_sends_it() {
     let (mut state, _) = State::boot_for_test();

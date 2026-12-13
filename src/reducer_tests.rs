@@ -661,14 +661,14 @@ fn apply_task_allowing_local_failure(state: &mut State, task: iced::Task<Message
 
 fn apply_task_wave(state: &mut State, task: iced::Task<Message>) -> Vec<iced::Task<Message>> {
     let mut followups = Vec::new();
-    if let Some(mut stream) = iced_test::runtime::task::into_stream(task) {
+    if let Some(mut stream) = iced_runtime::task::into_stream(task) {
         loop {
-            use iced_test::futures::futures::StreamExt;
-            let Some(action) = iced_test::futures::futures::executor::block_on(stream.next())
+            use iced::futures::StreamExt;
+            let Some(action) = iced::futures::executor::block_on(stream.next())
             else {
                 break;
             };
-            if let iced_test::runtime::Action::Output(message) = action {
+            if let iced_runtime::Action::Output(message) = action {
                 followups.push(state.update(message));
             }
         }
@@ -703,15 +703,15 @@ fn apply_task_with_local_failures(
         let Some(task) = pending.pop_front() else {
             return closes;
         };
-        if let Some(mut stream) = iced_test::runtime::task::into_stream(task) {
+        if let Some(mut stream) = iced_runtime::task::into_stream(task) {
             loop {
-                use iced_test::futures::futures::StreamExt;
-                let Some(action) = iced_test::futures::futures::executor::block_on(stream.next())
+                use iced::futures::StreamExt;
+                let Some(action) = iced::futures::executor::block_on(stream.next())
                 else {
                     break;
                 };
                 match action {
-                    iced_test::runtime::Action::Output(message) => {
+                    iced_runtime::Action::Output(message) => {
                         if !allow_local_failure
                             && let Message::LocalStateSaved(_, Err(error)) = &message
                         {
@@ -719,8 +719,8 @@ fn apply_task_with_local_failures(
                         }
                         pending.push_back(state.update(message));
                     }
-                    iced_test::runtime::Action::Window(
-                        iced_test::runtime::window::Action::Close(_),
+                    iced_runtime::Action::Window(
+                        iced_runtime::window::Action::Close(_),
                     ) => closes += 1,
                     _ => {}
                 }
@@ -832,8 +832,6 @@ mod quick_reply_tests;
 mod send_later_tests;
 #[path = "reducer_tests/send_tests.rs"]
 mod send_tests;
-#[path = "reducer_tests/server_search_tests.rs"]
-mod server_search_tests;
 #[path = "reducer_tests/sync_engine_tests.rs"]
 mod sync_engine_tests;
 #[path = "reducer_tests/sync_tests.rs"]

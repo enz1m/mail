@@ -7,13 +7,13 @@ use crate::model::types::{AttachmentPayloadId, MailboxKind, MessageLocation};
 use crate::{Message, State};
 
 fn drain(task: iced::Task<Message>) -> Vec<Message> {
-    match iced_test::runtime::task::into_stream(task) {
-        Some(stream) => iced_test::futures::futures::executor::block_on(async move {
-            use iced_test::futures::futures::StreamExt;
+    match iced_runtime::task::into_stream(task) {
+        Some(stream) => iced::futures::executor::block_on(async move {
+            use iced::futures::StreamExt;
             stream
                 .filter_map(|action| async move {
                     match action {
-                        iced_test::runtime::Action::Output(message) => Some(message),
+                        iced_runtime::Action::Output(message) => Some(message),
                         _ => None,
                     }
                 })

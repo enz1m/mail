@@ -10,7 +10,7 @@ fn mail_backend_failed_submission_retains_durable_outbox_for_retry() {
         std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
     let backend = std::sync::Arc::new(RetryMailBackend::default());
     let config = loopback_account_config("acct-retry");
-    let outcome = iced_test::futures::futures::executor::block_on(credentials.set(
+    let outcome = iced::futures::executor::block_on(credentials.set(
         State::credential_key(&config),
         Secret::new(b"generated-password".to_vec()),
     ));
@@ -137,7 +137,7 @@ fn mail_backend_cancelled_failed_outbox_returns_to_draft_without_sent_copy() {
         std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
     let backend = std::sync::Arc::new(RetryMailBackend::default());
     let config = loopback_account_config("acct-cancel");
-    let outcome = iced_test::futures::futures::executor::block_on(credentials.set(
+    let outcome = iced::futures::executor::block_on(credentials.set(
         State::credential_key(&config),
         Secret::new(b"generated-password".to_vec()),
     ));
