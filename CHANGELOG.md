@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.21 — 2026-12-13
+
+- Drag attachments from sandboxed Mail into Files using read-only file transfer grants.
+
 ## 0.1.20 — 2026-12-12
 
 - Print message prints the headers and visible text without loading remote content, and mail and sign-in connections follow the desktop proxy settings.
