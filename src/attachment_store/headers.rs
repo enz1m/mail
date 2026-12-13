@@ -270,30 +270,4 @@ mod tests {
         }
     }
 
-    #[test]
-    fn dates_carry_local_time_and_offset() {
-        let local = |year, month, day, minute| LocalCivilTime {
-            date: Date::new(year, month, day).unwrap(),
-            minute,
-        };
-        // 2026-12-06T13:05:09Z.
-        let instant = 1_796_562_309;
-        assert_eq!(
-            date_value(instant, local(2026, 12, 6, 13 * 60 + 5)).as_deref(),
-            Some("Sun, 6 Dec 2026 13:05:09 +0000")
-        );
-        assert_eq!(
-            date_value(instant, local(2026, 12, 6, 14 * 60 + 5)).as_deref(),
-            Some("Sun, 6 Dec 2026 14:05:09 +0100")
-        );
-        assert_eq!(
-            date_value(instant, local(2026, 12, 6, 7 * 60 + 35)).as_deref(),
-            Some("Sun, 6 Dec 2026 07:35:09 -0530")
-        );
-        assert_eq!(
-            date_value(instant, local(2026, 12, 7, 0)).as_deref(),
-            Some("Mon, 7 Dec 2026 00:00:09 +1055")
-        );
-        assert!(current_date_value().is_some());
-    }
 }

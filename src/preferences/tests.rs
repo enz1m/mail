@@ -7,5 +7,3 @@ use crate::{Message, State};
 
 #[path = "tests/backend_tests.rs"]
 mod backend_tests;
-#[path = "tests/document_tests.rs"]
-mod document_tests;

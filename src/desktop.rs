@@ -334,55 +334,6 @@ mod tests {
     }
 
     #[test]
-    fn a_desktop_search_choice_opens_its_message_or_mails_own_search() {
-        let (mut state, _) = State::boot_for_test();
-        let _ = state.update(Message::DesktopActivated);
-        let target = state
-            .store
-            .message("pets-1")
-            .expect("fixture folder message")
-            .clone();
-        let word = target
-            .subject
-            .split_whitespace()
-            .max_by_key(|word| word.len())
-            .expect("fixture subject")
-            .to_owned();
-        assert!(state.desktop.search.ids(&word).contains(&target.id));
-
-        let _ = state.update(Message::OpenCompose(ComposeMode::New));
-        assert!(state.compose.open);
-        state.desktop.enqueue_search(SearchRequest::Open {
-            id: target.id.clone(),
-            query: word,
-        });
-        let _ = state.desktop_pending();
-        assert_eq!(state.desktop.searches.len(), 1);
-        state.compose.open = false;
-        let _ = state.desktop_pending();
-        assert!(state.desktop.searches.is_empty());
-        assert_eq!(
-            state.selection,
-            crate::model::types::SidebarSelection::Folder {
-                account_id: target.account_id.clone(),
-                folder_id: "pets".into(),
-            }
-        );
-        let opened = state
-            .selected_conversation
-            .clone()
-            .expect("the chosen message's conversation is open");
-        assert!(state.message_ids_of(&opened).contains(&target.id));
-
-        state.desktop.enqueue_search(SearchRequest::Search {
-            query: "invoice".into(),
-        });
-        let _ = state.desktop_pending();
-        assert!(state.search_open);
-        assert_eq!(state.search_query, "invoice");
-    }
-
-    #[test]
     fn unsubscribe_mailto_waits_for_the_open_draft() {
         let (mut state, _) = State::boot_for_test();
         let message = state

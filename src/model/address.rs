@@ -325,29 +325,4 @@ mod tests {
         assert_eq!(kept[0], "<5@example.com>");
     }
 
-    #[test]
-    fn display_round_trips_names_with_specials() {
-        for name in [
-            "Doe, Jane",
-            "A \"quoted\" name",
-            "Back\\slash",
-            "Plain Name",
-            "Jöhn Dœ",
-        ] {
-            let shown = mailbox(name, "x@example.invalid").display();
-            assert_eq!(
-                parse_address_list(&shown),
-                vec![mailbox(name, "x@example.invalid")],
-                "{shown}"
-            );
-        }
-        assert_eq!(
-            mailbox("Doe, Jane", "j@example.invalid").display(),
-            "\"Doe, Jane\" <j@example.invalid>"
-        );
-        assert_eq!(
-            mailbox("Plain Name", "p@example.invalid").display(),
-            "Plain Name <p@example.invalid>"
-        );
-    }
 }

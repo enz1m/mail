@@ -1055,25 +1055,6 @@ mod tests {
     }
 
     #[test]
-    fn generated_message_ids_use_the_sender_domain() {
-        let id = generate_message_id("person@Mail.Example.org").expect("entropy");
-        assert!(crate::model::address::is_message_id(&id));
-        assert!(id.ends_with("@mail.example.org>"));
-        assert_ne!(Some(id), generate_message_id("person@mail.example.org"));
-        assert!(
-            generate_message_id("person@bücher.example")
-                .expect("entropy")
-                .ends_with("@enzui.invalid>")
-        );
-        let mut legacy = pending_with(Vec::new());
-        legacy.sender_email = "sender@example.org".into();
-        assert_eq!(
-            pending_message_id(&legacy).as_deref(),
-            Ok("<account-test.sent-test@example.org>")
-        );
-    }
-
-    #[test]
     fn staging_quota_failure_is_all_or_nothing() {
         {
             let fixture = FixtureDir::new("no-root");

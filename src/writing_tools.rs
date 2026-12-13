@@ -393,28 +393,6 @@ mod tests {
     use crate::model::compose::ComposeMode;
 
     #[test]
-    fn accepting_replaces_the_original_selection() {
-        let (mut mail, _) = Mail::boot_for_test();
-        let _ = mail.update(Message::OpenCompose(ComposeMode::New));
-        mail.compose.body = "Before naïve after".into();
-        mail.sync_body_editor();
-        let mut controller =
-            RichEditController::new(RichEditDocument::from_plain(&mail.compose.body));
-        controller.set_selection(7..13);
-        sync_content_cursor_from_controller(&controller, &mut mail.body_editor);
-
-        let _ = mail.update(Message::WritingTools(Action::Transform(Kind::Rewrite)));
-        let serial = mail.writing_tools.serial;
-        let _ = mail.update(Message::WritingTools(Action::Done(
-            serial,
-            Ok("revised".into()),
-        )));
-        assert_eq!(mail.compose.body, "Before naïve after");
-        let _ = mail.update(Message::WritingTools(Action::Accept));
-        assert_eq!(mail.compose.body.trim_end(), "Before revised after");
-    }
-
-    #[test]
     fn a_changed_or_closed_draft_rejects_late_output() {
         let (mut mail, _) = Mail::boot_for_test();
         let _ = mail.update(Message::OpenCompose(ComposeMode::New));

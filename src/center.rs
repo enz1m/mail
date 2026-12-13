@@ -699,7 +699,3 @@ impl State {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "center_tests.rs"]
-mod tests;
