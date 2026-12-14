@@ -267,5 +267,4 @@ mod tests {
             assert!(line.len() <= 78, "{line}");
         }
     }
-
 }

@@ -32,9 +32,9 @@ mod mailboxes;
 mod mime;
 #[path = "curl_backend/oauth.rs"]
 pub(crate) mod oauth;
-mod proxy;
 #[path = "curl_backend/operations.rs"]
 mod operations;
+mod proxy;
 #[path = "curl_backend/transport.rs"]
 mod transport;
 #[path = "curl_backend/types.rs"]

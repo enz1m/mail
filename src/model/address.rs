@@ -324,5 +324,4 @@ mod tests {
         assert_eq!(kept.len(), MAX_REFERENCES);
         assert_eq!(kept[0], "<5@example.com>");
     }
-
 }

@@ -664,8 +664,7 @@ fn apply_task_wave(state: &mut State, task: iced::Task<Message>) -> Vec<iced::Ta
     if let Some(mut stream) = iced_runtime::task::into_stream(task) {
         loop {
             use iced::futures::StreamExt;
-            let Some(action) = iced::futures::executor::block_on(stream.next())
-            else {
+            let Some(action) = iced::futures::executor::block_on(stream.next()) else {
                 break;
             };
             if let iced_runtime::Action::Output(message) = action {
@@ -706,8 +705,7 @@ fn apply_task_with_local_failures(
         if let Some(mut stream) = iced_runtime::task::into_stream(task) {
             loop {
                 use iced::futures::StreamExt;
-                let Some(action) = iced::futures::executor::block_on(stream.next())
-                else {
+                let Some(action) = iced::futures::executor::block_on(stream.next()) else {
                     break;
                 };
                 match action {
@@ -719,9 +717,9 @@ fn apply_task_with_local_failures(
                         }
                         pending.push_back(state.update(message));
                     }
-                    iced_runtime::Action::Window(
-                        iced_runtime::window::Action::Close(_),
-                    ) => closes += 1,
+                    iced_runtime::Action::Window(iced_runtime::window::Action::Close(_)) => {
+                        closes += 1
+                    }
                     _ => {}
                 }
             }

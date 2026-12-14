@@ -174,9 +174,7 @@ fn account_removal_deletes_the_exact_credential_before_owned_state() {
         (first_key.clone(), b"first-secret".to_vec()),
         (second_key.clone(), b"second-secret".to_vec()),
     ] {
-        let outcome = iced::futures::executor::block_on(
-            credentials.set(key, Secret::new(value)),
-        );
+        let outcome = iced::futures::executor::block_on(credentials.set(key, Secret::new(value)));
         assert_eq!(outcome, CredentialOutcome::Stored);
     }
     state.credential_store = CredentialStoreHandle(std::sync::Arc::<
@@ -684,8 +682,7 @@ fn an_oauth_account_signs_in_again_from_edit_account() {
     let revoked = Secret::new(
         b"enzui-mail-oauth/1\nprovider=google\nclient_id=c\ntoken_endpoint=https://oauth2.googleapis.com/token\nrefresh_token=revoked\n".to_vec(),
     );
-    let stored =
-        iced::futures::executor::block_on(credentials.set(key.clone(), revoked));
+    let stored = iced::futures::executor::block_on(credentials.set(key.clone(), revoked));
     assert_eq!(stored, CredentialOutcome::Stored);
     state.credential_store = CredentialStoreHandle(std::sync::Arc::<
         enzui_services::credential_store::MemoryCredentialStore,
