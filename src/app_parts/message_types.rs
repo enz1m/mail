@@ -70,6 +70,10 @@ impl std::fmt::Debug for OAuthHandoff {
 }
 
 // Debug output contains only the event kind because payloads can contain credentials or mail content.
+#[expect(
+    clippy::enum_variant_names,
+    reason = "message commands use workflow-specific names"
+)]
 #[derive(Clone)]
 pub(crate) enum Message {
     Theme(Box<ThemeEvent>),
