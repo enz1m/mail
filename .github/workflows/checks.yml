@@ -29,5 +29,7 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Run Clippy
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
-      - name: Run tests
-        run: ICED_TEST_BACKEND=software cargo test --locked --all-targets -- --test-threads=1
+      - name: Build native test image
+        run: docker build -f .github/workflows/native-tests.Dockerfile --tag ci-mail-tests .
+      - name: Run tests in native environment
+        run: docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges ci-mail-tests
