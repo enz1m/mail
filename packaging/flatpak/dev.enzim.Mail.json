@@ -10,7 +10,7 @@
   "command": "mail-app",
   "finish-args": [
     "--socket=wayland",
-    "--talk-name=org.enzimos.AI1",
+    "--talk-name=dev.enzim.AI1",
     "--device=dri",
     "--share=network",
     "--talk-name=org.freedesktop.secrets"
