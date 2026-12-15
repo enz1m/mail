@@ -21,7 +21,7 @@
   </description>
   <launchable type="desktop-id">dev.enzim.Mail.desktop</launchable>
   <provides>
-    <binary>mail-app</binary>
+    <binary>enzim-mail</binary>
   </provides>
   <categories>
     <category>Network</category>

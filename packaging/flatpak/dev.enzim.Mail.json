@@ -7,7 +7,7 @@
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
   ],
-  "command": "mail-app",
+  "command": "enzim-mail",
   "finish-args": [
     "--socket=wayland",
     "--talk-name=dev.enzim.AI1",
@@ -23,8 +23,8 @@
       "name": "mail",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin mail-app",
-        "install -Dm755 target/release/mail-app /app/bin/mail-app",
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-mail",
+        "install -Dm755 target/release/enzim-mail /app/bin/enzim-mail",
         "install -Dm644 assets/dev.enzim.Mail.desktop /app/share/applications/dev.enzim.Mail.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Mail.metainfo.xml /app/share/metainfo/dev.enzim.Mail.metainfo.xml",
         "install -Dm644 assets/dev.enzim.Mail.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Mail.svg",

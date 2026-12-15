@@ -520,7 +520,7 @@ fn main() -> std::process::ExitCode {
 }
 
 fn run_main() -> std::process::ExitCode {
-    enzui_iced_core::crash_report::CrashReporter::for_app("mail-app", env!("CARGO_PKG_VERSION"));
+    enzui_iced_core::crash_report::CrashReporter::for_app("enzim-mail", env!("CARGO_PKG_VERSION"));
     // Attachment rows draw icon-theme artwork; find the theme off the UI thread.
     enzui_iced_widgets::file_icon::prewarm_icon_theme();
     #[cfg(feature = "center")]
@@ -536,14 +536,14 @@ fn run_main() -> std::process::ExitCode {
                     Ok(Some(state)) => run_gui(Some(state)),
                     Ok(None) => std::process::ExitCode::SUCCESS,
                     Err(error) => {
-                        eprintln!("mail-app: background mode: {error}");
+                        eprintln!("enzim-mail: background mode: {error}");
                         std::process::ExitCode::FAILURE
                     }
                 };
             }
             Ok(LaunchMode::Gui) => {}
             Err(error) => {
-                eprintln!("mail-app: {error}");
+                eprintln!("enzim-mail: {error}");
                 return std::process::ExitCode::from(2);
             }
         }
@@ -576,7 +576,7 @@ fn run_gui(presented: Option<State>) -> std::process::ExitCode {
             Ok(background::DesktopClaim::Independent) => {}
             Err(error) => {
                 // Never start a second instance beside one that refused.
-                eprintln!("mail-app: could not reach the running instance: {error}");
+                eprintln!("enzim-mail: could not reach the running instance: {error}");
                 return std::process::ExitCode::FAILURE;
             }
         }
@@ -590,7 +590,7 @@ fn run_gui(presented: Option<State>) -> std::process::ExitCode {
             InstanceStart::Forwarded => return std::process::ExitCode::SUCCESS,
             InstanceStart::Owner(_, _) => {
                 // Mail must not write beside an owner that refused a forwarded launch.
-                eprintln!("mail-app: could not establish shared desktop ownership");
+                eprintln!("enzim-mail: could not establish shared desktop ownership");
                 return std::process::ExitCode::FAILURE;
             }
         }
@@ -640,7 +640,7 @@ fn run_gui(presented: Option<State>) -> std::process::ExitCode {
     match result {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("mail-app: {error}");
+            eprintln!("enzim-mail: {error}");
             std::process::ExitCode::FAILURE
         }
     }

@@ -121,12 +121,12 @@ impl State {
         let provider = self.desktop.search.provider();
         #[cfg(feature = "center")]
         if let Err(error) = self.agent.serve_search(provider.clone()) {
-            eprintln!("mail-app: Search provider unavailable: {error}");
+            eprintln!("enzim-mail: Search provider unavailable: {error}");
         }
         if let Some(instance) = self.desktop.instance.as_mut()
             && let Err(error) = instance.serve_search(provider)
         {
-            eprintln!("mail-app: Search provider unavailable: {error}");
+            eprintln!("enzim-mail: Search provider unavailable: {error}");
         }
     }
 

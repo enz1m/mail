@@ -118,7 +118,7 @@ impl InboxWatch {
             type Output = InboxWatchUpdate;
             fn hash(&self, state: &mut Hasher) {
                 use std::hash::Hash;
-                "mail-app::inbox-watch".hash(state);
+                "enzim-mail::inbox-watch".hash(state);
                 self.id.hash(state);
             }
             fn stream(self: Box<Self>, _events: EventStream) -> BoxStream<'static, Self::Output> {

@@ -105,7 +105,7 @@ fn localized_root(s: &State) -> Element<'_, Msg> {
         && s.attachment_cleanup_inflight == 0
         && !READY.swap(true, std::sync::atomic::Ordering::Relaxed)
     {
-        eprintln!("[CAPTURE_READY] mail-app");
+        eprintln!("[CAPTURE_READY] enzim-mail");
     }
 
     let shell: Element<Msg> = match s.mode() {

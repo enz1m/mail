@@ -1,5 +1,5 @@
 [package]
-name = "mail-app"
+name = "enzim-mail"
 repository = "https://github.com/enz1m/mail"
 version = "0.1.22"
 authors = ["enzUI contributors"]

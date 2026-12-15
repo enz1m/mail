@@ -91,19 +91,19 @@ impl SaveOrigin {
         match self {
             Self::Rules => {
                 "These rules apply to this session, but may not come back the \
-                 next time mail-app starts."
+                 next time enzim-mail starts."
             }
             Self::SidebarLayout | Self::ReaderFormat | Self::Notifications => {
                 "These settings apply for now, but may not \
-                 come back the next time mail-app starts."
+                 come back the next time enzim-mail starts."
             }
             Self::ComposeFormat => {
                 "New messages use this format for now, but it may not come \
-                 back the next time mail-app starts."
+                 back the next time enzim-mail starts."
             }
             Self::Privacy | Self::CrossOrigin => {
                 "These rules and sender decisions apply to this session, \
-                 but may not come back the next time mail-app starts."
+                 but may not come back the next time enzim-mail starts."
             }
             Self::CloseSettlement => {
                 "The window remains open. Retry saving, keep working, or close without saving."
@@ -199,14 +199,14 @@ impl Preferences {
     }
 }
 
-// The production store: `$XDG_CONFIG_HOME/mail-app/preferences`.
+// The production store: `$XDG_CONFIG_HOME/enzim-mail/preferences`.
 //
 // Falls back to an in-memory backend when XDG cannot be resolved, as
 // [`crate::shortcuts::file_store`] does.
 pub(crate) fn file_store() -> Store<Preferences> {
     match FileBackend::xdg(
         PersistenceKind::Config,
-        "mail-app",
+        "enzim-mail",
         "preferences",
         PREFERENCES_RAW_BYTE_LIMIT,
     )
@@ -220,7 +220,7 @@ pub(crate) fn file_store() -> Store<Preferences> {
 // The production preferences path, so a refused frame can be taken into
 // custody instead of being published over.
 pub(crate) fn file_store_path() -> Option<std::path::PathBuf> {
-    enzui_iced_core::persist::xdg_path(PersistenceKind::Config, "mail-app", "preferences")
+    enzui_iced_core::persist::xdg_path(PersistenceKind::Config, "enzim-mail", "preferences")
         .expect("the static preferences XDG descendants are valid")
 }
 

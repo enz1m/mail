@@ -438,7 +438,7 @@ impl NativeHost {
                         Ok(page) => self.pages.push(page),
                         Err(error) => {
                             if let RenderFailure::Document(message) = error {
-                                eprintln!("mail-app: {message}");
+                                eprintln!("enzim-mail: {message}");
                             }
                             let _ = self.events.try_send(Event::Failed { id, token });
                         }

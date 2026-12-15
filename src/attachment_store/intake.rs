@@ -28,7 +28,7 @@ impl AttachmentStore {
     #[cfg(not(test))]
     pub(crate) fn from_xdg() -> Self {
         let root = XdgResolver::from_env()
-            .resolve(PersistenceKind::State, "mail-app", "attachments")
+            .resolve(PersistenceKind::State, "enzim-mail", "attachments")
             .ok()
             .flatten();
         Self::over(root.and_then(|root| SecureRoot::open(&root).ok()))

@@ -611,7 +611,7 @@ impl State {
             // filters do not apply to them.
             Message::ApplicationWake => return self.application_wake(),
             Message::BackgroundTaskRefused(error) => {
-                eprintln!("mail-app: background task refused: {error}");
+                eprintln!("enzim-mail: background task refused: {error}");
                 return Task::none();
             }
             Message::CenterDeadline => return self.center_deadline(),
