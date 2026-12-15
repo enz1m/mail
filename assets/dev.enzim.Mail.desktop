@@ -24,7 +24,7 @@ Comment[pt_BR]=Gerencie e-mails locais, rascunhos, regras e anexos
 Comment[sv]=Hantera lokal e-post, utkast, regler och bilagor
 Exec=mail-app %U
 Actions=new-message;
-Icon=io.github.enzui.Mail
+Icon=dev.enzim.Mail
 Terminal=false
 StartupNotify=true
 X-GNOME-UsesNotifications=true
@@ -40,7 +40,7 @@ Keywords[nl]=mail;e-mail;inbox;concepten;bijlagen;
 Keywords[pl]=poczta;e-mail;skrzynka odbiorcza;wersje robocze;załączniki;mail;
 Keywords[pt_BR]=e-mail;correio;caixa de entrada;rascunhos;anexos;mail;
 Keywords[sv]=e-post;mejl;inkorg;utkast;bilagor;mail;
-StartupWMClass=io.github.enzui.Mail
+StartupWMClass=dev.enzim.Mail
 MimeType=x-scheme-handler/mailto;
 
 [Desktop Action new-message]

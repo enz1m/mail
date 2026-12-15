@@ -12,7 +12,7 @@ use crate::model::types::Message;
 
 // The identity the portal attributes the notification to, matched to the
 // window's application id.
-const NOTIFY_APP_ID: &str = "io.github.enzui.Mail";
+const NOTIFY_APP_ID: &str = "dev.enzim.Mail";
 const NEW_MAIL_ID: &str = "new-mail";
 pub(crate) const ACTION_REPLY: &str = "reply";
 pub(crate) const ACTION_OPEN: &str = "open";

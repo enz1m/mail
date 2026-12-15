@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.22 — 2026-12-15
+
+- The app ID is now dev.enzim.Mail.
+
 ## 0.1.21 — 2026-12-13
 
 - Drag attachments from sandboxed Mail into Files using read-only file transfer grants.

@@ -1,6 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.enzui.Mail</id>
+  <id>dev.enzim.Mail</id>
   <name>Mail</name>
   <summary>Manage local mail, drafts, rules and attachments</summary>
   <summary xml:lang="de">Lokale E-Mails, Entwürfe, Regeln und Anhänge verwalten</summary>
@@ -19,7 +19,7 @@
        outgoing messages over TLS-protected SMTP. Drafts and queued messages
        remain available locally while offline.</p>
   </description>
-  <launchable type="desktop-id">io.github.enzui.Mail.desktop</launchable>
+  <launchable type="desktop-id">dev.enzim.Mail.desktop</launchable>
   <provides>
     <binary>mail-app</binary>
   </provides>
@@ -27,17 +27,10 @@
     <category>Network</category>
     <category>Email</category>
   </categories>
-  <icon type="stock">io.github.enzui.Mail</icon>
-  <content_rating type="oars-1.1" />
-  <screenshots>
-    <screenshot type="default">
-      <image>https://raw.githubusercontent.com/enz1m/mail/c53b9c0942c3bdc77cb3da82cd223e67923910ee/docs/screenshots/basic-dark.png</image>
-    </screenshot>
-  </screenshots>
+  <icon type="stock">dev.enzim.Mail</icon>
+  <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.1.21" date="2026-12-13">
-      <description><p>Drag attachments from Mail into Files using read-only portal grants.</p></description>
-    </release>
+    <release version="0.1.22" date="2026-12-15"><description><p>The app ID is now dev.enzim.Mail.</p></description></release>
     <release version="0.1.20" date="2026-12-12">
       <description><p>Print message prints the headers and visible text without loading remote content, and mail and sign-in connections follow the desktop proxy settings.</p></description>
     </release>
@@ -91,17 +84,6 @@
     </release>
     <release version="0.1.3" date="2026-11-28">
       <description><p>Use standard IMAP mailbox roles, move emptied Junk to Trash, and improve parsing of mail with legacy encodings.</p></description>
-    </release>
-    <release version="0.1.1" date="2026-11-23">
-      <description>
-        <p>Mail is available on enzim Apps. Add an IMAP and SMTP account to read and send messages, find conversations, and organize incoming mail with rules.</p>
-        <p>The mailbox sidebar opens and closes more smoothly.</p>
-      </description>
-    </release>
-    <release version="0.1.0" date="2026-11-20">
-      <description>
-        <p>Add Flatpak packaging for enzim Apps.</p>
-      </description>
     </release>
   </releases>
 </component>

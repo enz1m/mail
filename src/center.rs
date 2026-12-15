@@ -14,7 +14,7 @@ use super::*;
 use crate::model::{FavoriteKind, MailboxKind, MessageLocation, SidebarSelection};
 
 // The app id the center credential is enrolled under.
-pub(crate) const CENTER_APP_ID: &str = "io.github.enzui.Mail";
+pub(crate) const CENTER_APP_ID: &str = "dev.enzim.Mail";
 pub(crate) const LIST_LIMIT_MAX: usize = 50;
 
 const MAILBOXES: [(&str, FavoriteKind); 4] = [

@@ -35,7 +35,7 @@ Run these commands on an x86-64 Linux desktop with Flatpak.
 
 ```sh
 flatpak remote-add --user --if-not-exists enzimos https://flatpak.enzim.dev/enzimos.flatpakrepo
-flatpak install --user enzimos io.github.enzui.Mail
+flatpak install --user enzimos dev.enzim.Mail
 ```
 
 If the launcher opens an older build, see [Flatpak troubleshooting](https://enzim.dev/docs/apps#install-with-flatpak).
@@ -66,7 +66,7 @@ setup on an empty profile.
 
 ## Files and desktop integration
 
-The [desktop entry](assets/io.github.enzui.Mail.desktop) advertises
+The [desktop entry](assets/dev.enzim.Mail.desktop) advertises
 `mailto:` support. Install the entry and SVG icon to make Mail available to
 the desktop. Select attachment files with the file picker or drop them into a draft.
 

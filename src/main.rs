@@ -657,7 +657,7 @@ mod reducer_tests;
 mod composer_document_tests;
 
 // Window and desktop-entry identities must agree for grouping, icons and activation.
-const DESKTOP_APP_ID: &str = "io.github.enzui.Mail";
+const DESKTOP_APP_ID: &str = "dev.enzim.Mail";
 
 fn with_desktop_identity(settings: iced::window::Settings) -> iced::window::Settings {
     enzui_iced_widgets::app_shell::DesktopApplicationIdentity::new(DESKTOP_APP_ID)

@@ -1,5 +1,5 @@
 {
-  "app-id": "io.github.enzui.Mail",
+  "app-id": "dev.enzim.Mail",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
   "runtime-version": "25.08",
@@ -25,10 +25,10 @@
       "build-commands": [
         "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin mail-app",
         "install -Dm755 target/release/mail-app /app/bin/mail-app",
-        "install -Dm644 assets/io.github.enzui.Mail.desktop /app/share/applications/io.github.enzui.Mail.desktop",
-        "install -Dm644 packaging/flatpak/io.github.enzui.Mail.metainfo.xml /app/share/metainfo/io.github.enzui.Mail.metainfo.xml",
-        "install -Dm644 assets/io.github.enzui.Mail.svg /app/share/icons/hicolor/scalable/apps/io.github.enzui.Mail.svg",
-        "install -Dm644 LICENSE /app/share/licenses/io.github.enzui.Mail/LICENSE"
+        "install -Dm644 assets/dev.enzim.Mail.desktop /app/share/applications/dev.enzim.Mail.desktop",
+        "install -Dm644 packaging/flatpak/dev.enzim.Mail.metainfo.xml /app/share/metainfo/dev.enzim.Mail.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Mail.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Mail.svg",
+        "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Mail/LICENSE"
       ],
       "sources": [
         {
@@ -39,7 +39,7 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/mail/releases/download/v0.1.21/mail-cargo-vendor-0.1.21.tar.xz",
+          "url": "https://github.com/enz1m/mail/releases/download/v0.1.22/mail-cargo-vendor-0.1.22.tar.xz",
           "sha256": "c66910b31c848619cb71bd9f5bfc032aabfebc298cd367769fb174f0f7590dff",
           "strip-components": 1
         },

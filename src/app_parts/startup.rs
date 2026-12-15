@@ -404,7 +404,7 @@ impl State {
 
     pub(crate) fn credential_key(config: &backend::AccountConfig) -> CredentialKey {
         CredentialKey::new(
-            "io.github.enzui.Mail",
+            "dev.enzim.Mail",
             config.credential_owner.clone(),
             "password",
         )
