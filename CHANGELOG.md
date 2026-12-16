@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.24 — 2026-12-16
+
+- Screen readers can now see and read the app.
+
 ## 0.1.23 — 2026-12-16
 
 - The app command is now enzim-mail, and integration with the desktop uses the dev.enzim service names.
