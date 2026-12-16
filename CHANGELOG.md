@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.23 — 2026-12-16
+
+- The app command is now enzim-mail, and integration with the desktop uses the dev.enzim service names.
+
 ## 0.1.22 — 2026-12-15
 
 - The app ID is now dev.enzim.Mail.
