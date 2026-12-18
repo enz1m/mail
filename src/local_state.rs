@@ -125,13 +125,7 @@ impl LocalState {
                     message
                         .body_html
                         .as_deref()
-                        .map(|html| {
-                            let rendered = crate::model::html::sanitize_and_render_html(
-                                html,
-                                crate::model::html::SanitizeOptions::SAFE,
-                            );
-                            crate::model::html::blocks_to_preview(&rendered.blocks)
-                        })
+                        .map(crate::model::html::safe_preview_from_html)
                         .unwrap_or_default()
                 } else {
                     message.body.clone()
