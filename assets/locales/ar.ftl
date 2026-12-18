@@ -712,10 +712,13 @@ mail-app-password-placeholder = كلمة مرور تطبيق من 16 حرفًا
 mail-password-placeholder = كلمة مرور الحساب أو كلمة مرور التطبيق
 
 mail-gmail-app-password-title = يحتاج Gmail إلى كلمة مرور تطبيق
+mail-app-password-sign-in-title = تسجيل الدخول باستخدام كلمة مرور تطبيق
 
 mail-gmail-app-password-body = لا تعمل كلمة مرور Google في البريد. فعّل التحقق بخطوتين لحساب Google، ثم أنشئ كلمة مرور تطبيق وأدخلها هنا.
 
 mail-create-app-password = إنشاء كلمة مرور تطبيق
+mail-use-app-password = استخدام كلمة مرور تطبيق
+mail-sign-in-with-instead = تسجيل الدخول باستخدام { $value } بدلاً من ذلك
 
 mail-microsoft-sign-in-unavailable = تسجيل الدخول عبر Microsoft غير متاح
 

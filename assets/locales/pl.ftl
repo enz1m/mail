@@ -670,10 +670,13 @@ mail-app-password-placeholder = 16-znakowe hasło aplikacji
 mail-password-placeholder = Hasło konta lub hasło aplikacji
 
 mail-gmail-app-password-title = Gmail wymaga hasła aplikacji
+mail-app-password-sign-in-title = Zaloguj się hasłem aplikacji
 
 mail-gmail-app-password-body = Hasło Google nie działa w Mail. Włącz weryfikację dwuetapową na koncie Google, a następnie utwórz hasło aplikacji i wpisz je tutaj.
 
 mail-create-app-password = Utwórz hasło aplikacji
+mail-use-app-password = Użyj hasła aplikacji
+mail-sign-in-with-instead = Zamiast tego zaloguj się przez { $value }
 
 mail-microsoft-sign-in-unavailable = Logowanie przez Microsoft jest niedostępne
 

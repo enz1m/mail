@@ -632,10 +632,13 @@ mail-app-password-placeholder = Applösenord på 16 tecken
 mail-password-placeholder = Kontolösenord eller applösenord
 
 mail-gmail-app-password-title = Gmail kräver ett applösenord
+mail-app-password-sign-in-title = Logga in med ett applösenord
 
 mail-gmail-app-password-body = Ditt Google-lösenord fungerar inte i Mail. Aktivera tvåstegsverifiering för ditt Google-konto, skapa sedan ett applösenord och ange det här.
 
 mail-create-app-password = Skapa ett applösenord
+mail-use-app-password = Använd ett applösenord
+mail-sign-in-with-instead = Logga in med { $value } i stället
 
 mail-microsoft-sign-in-unavailable = Inloggning med Microsoft är inte tillgänglig
 

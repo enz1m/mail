@@ -740,10 +740,13 @@ mail-app-password-placeholder = 16-character app password
 mail-password-placeholder = Account password or app password
 
 mail-gmail-app-password-title = Gmail needs an app password
+mail-app-password-sign-in-title = Sign in with an app password
 
 mail-gmail-app-password-body = Your Google password does not work in Mail. Turn on 2-Step Verification for your Google account, then create an app password and enter it here.
 
 mail-create-app-password = Create an app password
+mail-use-app-password = Use an app password
+mail-sign-in-with-instead = Sign in with { $value } instead
 
 mail-microsoft-sign-in-unavailable = Microsoft sign-in is not available
 

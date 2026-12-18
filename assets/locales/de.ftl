@@ -740,10 +740,13 @@ mail-app-password-placeholder = 16-stelliges App-Passwort
 mail-password-placeholder = Kontopasswort oder App-Passwort
 
 mail-gmail-app-password-title = Gmail benötigt ein App-Passwort
+mail-app-password-sign-in-title = Mit App-Passwort anmelden
 
 mail-gmail-app-password-body = Ihr Google-Passwort funktioniert in Mail nicht. Aktivieren Sie die Bestätigung in zwei Schritten für Ihr Google-Konto, erstellen Sie dann ein App-Passwort und geben Sie es hier ein.
 
 mail-create-app-password = App-Passwort erstellen
+mail-use-app-password = App-Passwort verwenden
+mail-sign-in-with-instead = Stattdessen mit { $value } anmelden
 
 mail-microsoft-sign-in-unavailable = Microsoft-Anmeldung nicht verfügbar
 

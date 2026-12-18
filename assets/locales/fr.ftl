@@ -632,10 +632,13 @@ mail-app-password-placeholder = Mot de passe d'application de 16 caractères
 mail-password-placeholder = Mot de passe du compte ou d'application
 
 mail-gmail-app-password-title = Gmail exige un mot de passe d'application
+mail-app-password-sign-in-title = Se connecter avec un mot de passe d'application
 
 mail-gmail-app-password-body = Votre mot de passe Google ne fonctionne pas dans Mail. Activez la validation en deux étapes pour votre compte Google, puis créez un mot de passe d'application et saisissez-le ici.
 
 mail-create-app-password = Créer un mot de passe d'application
+mail-use-app-password = Utiliser un mot de passe d'application
+mail-sign-in-with-instead = Se connecter plutôt avec { $value }
 
 mail-microsoft-sign-in-unavailable = Connexion Microsoft indisponible
 

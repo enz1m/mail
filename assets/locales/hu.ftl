@@ -632,10 +632,13 @@ mail-app-password-placeholder = 16 karakteres alkalmazásjelszó
 mail-password-placeholder = Fiókjelszó vagy alkalmazásjelszó
 
 mail-gmail-app-password-title = A Gmailhez alkalmazásjelszó kell
+mail-app-password-sign-in-title = Bejelentkezés alkalmazásjelszóval
 
 mail-gmail-app-password-body = A Google-jelszava nem működik a Mailben. Kapcsolja be a kétlépcsős azonosítást a Google-fiókjában, majd hozzon létre egy alkalmazásjelszót, és írja be ide.
 
 mail-create-app-password = Alkalmazásjelszó létrehozása
+mail-use-app-password = Alkalmazásjelszó használata
+mail-sign-in-with-instead = Bejelentkezés inkább ezzel: { $value }
 
 mail-microsoft-sign-in-unavailable = A Microsoft-bejelentkezés nem érhető el
 

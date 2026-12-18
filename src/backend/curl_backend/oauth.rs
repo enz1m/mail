@@ -111,33 +111,32 @@ impl OAuthProvider {
     }
 
     fn configured_client(self) -> (Option<String>, Option<String>) {
-        let (build_id, build_secret, id_var, secret_var) = match self {
+        // Release builds pass `ENZIM_*` values from the build configuration.
+        let (build_id, build_secret) = match self {
             Self::Google => (
-                option_env!("ENZUI_MAIL_GOOGLE_CLIENT_ID"),
-                option_env!("ENZUI_MAIL_GOOGLE_CLIENT_SECRET"),
-                "ENZUI_MAIL_GOOGLE_CLIENT_ID",
-                "ENZUI_MAIL_GOOGLE_CLIENT_SECRET",
+                option_env!("ENZIM_MAIL_GOOGLE_CLIENT_ID"),
+                option_env!("ENZIM_MAIL_GOOGLE_CLIENT_SECRET"),
+            ),
+            Self::Microsoft => (option_env!("ENZIM_MAIL_MICROSOFT_CLIENT_ID"), None),
+        };
+        let (id_var, secret_var) = self.client_vars();
+        (
+            client_value(std::env::var(id_var).ok(), build_id),
+            client_value(std::env::var(secret_var).ok(), build_secret),
+        )
+    }
+
+    fn client_vars(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Google => (
+                "ENZIM_MAIL_GOOGLE_CLIENT_ID",
+                "ENZIM_MAIL_GOOGLE_CLIENT_SECRET",
             ),
             Self::Microsoft => (
-                option_env!("ENZUI_MAIL_MICROSOFT_CLIENT_ID"),
-                None,
-                "ENZUI_MAIL_MICROSOFT_CLIENT_ID",
-                "ENZUI_MAIL_MICROSOFT_CLIENT_SECRET",
+                "ENZIM_MAIL_MICROSOFT_CLIENT_ID",
+                "ENZIM_MAIL_MICROSOFT_CLIENT_SECRET",
             ),
-        };
-        // A run-time value overrides the built-in one, so a client can be
-        // tried without rebuilding.
-        let read = |build: Option<&str>, var: &str| {
-            let usable = |value: String| {
-                let value = value.trim().to_owned();
-                (!value.is_empty()).then_some(value)
-            };
-            std::env::var(var)
-                .ok()
-                .and_then(usable)
-                .or_else(|| build.map(str::to_owned).and_then(usable))
-        };
-        (read(build_id, id_var), read(build_secret, secret_var))
+        }
     }
 
     // Whether this build can offer the browser sign-in at all. Without a
@@ -152,6 +151,19 @@ impl OAuthProvider {
             self.configured_client().0.is_some()
         }
     }
+}
+
+// A run-time value overrides the built-in one, so a client can be tried
+// without rebuilding. Blank values count as unset.
+pub(crate) fn client_value(run_time: Option<String>, built_in: Option<&str>) -> Option<String> {
+    let usable = |value: &str| {
+        let value = value.trim();
+        (!value.is_empty()).then(|| value.to_owned())
+    };
+    run_time
+        .as_deref()
+        .and_then(usable)
+        .or_else(|| built_in.and_then(usable))
 }
 
 #[derive(Clone, Debug)]
@@ -171,10 +183,7 @@ impl OAuthClient {
         }
         let (id, secret) = provider.configured_client();
         let Some(id) = id else {
-            let var = match provider {
-                OAuthProvider::Google => "ENZUI_MAIL_GOOGLE_CLIENT_ID",
-                OAuthProvider::Microsoft => "ENZUI_MAIL_MICROSOFT_CLIENT_ID",
-            };
+            let var = provider.client_vars().0;
             return Err(format!(
                 "This build has no {} client ID, so it cannot sign in with {}. Set {var}, or use an app password.",
                 provider.label(),

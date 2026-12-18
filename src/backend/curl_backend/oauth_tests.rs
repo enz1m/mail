@@ -659,3 +659,22 @@ fn oauth_grants_stay_on_the_provider_s_encrypted_servers() {
         MailFailureKind::Configuration
     );
 }
+
+#[test]
+fn a_run_time_client_overrides_the_built_in_one_and_blank_values_are_unset() {
+    assert_eq!(client_value(None, None), None);
+    assert_eq!(client_value(None, Some("  ")), None);
+    assert_eq!(client_value(Some(String::new()), None), None);
+    assert_eq!(
+        client_value(None, Some(" built-in ")),
+        Some("built-in".to_owned())
+    );
+    assert_eq!(
+        client_value(Some("run-time".into()), Some("built-in")),
+        Some("run-time".to_owned())
+    );
+    assert_eq!(
+        client_value(Some(" ".into()), Some("built-in")),
+        Some("built-in".to_owned())
+    );
+}

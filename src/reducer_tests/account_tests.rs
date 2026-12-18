@@ -740,3 +740,51 @@ fn an_oauth_account_signs_in_again_from_edit_account() {
         Some(&"probe")
     );
 }
+
+#[test]
+fn gmail_offers_an_app_password_beside_the_browser_sign_in() {
+    use crate::backend::curl_backend::oauth::{OAuthProvider, TEST_CLIENT, test_support};
+    use crate::backend::{AuthMethod, SignInRoute};
+    let mut state = production_state_for_mail_backend();
+    let gmail = |state: &mut State| {
+        state.settings.add_account.begin();
+        let _ = state.update(Message::AddAccountEmailEdited("person@gmail.com".into()));
+        let _ = state.update(Message::AddAccountContinue);
+    };
+
+    // Without a Google client there is no browser sign-in to offer.
+    TEST_CLIENT.with(|slot| *slot.borrow_mut() = None);
+    gmail(&mut state);
+    let add = &state.settings.add_account;
+    assert_eq!(add.route(), SignInRoute::AppPassword);
+    assert!(!add.offers_app_password());
+    assert_eq!(add.offers_browser_sign_in(), None);
+
+    let provider = test_support::Provider::start("UNUSED");
+    TEST_CLIENT.with(|slot| *slot.borrow_mut() = Some(provider.client()));
+    gmail(&mut state);
+    let add = &state.settings.add_account;
+    assert_eq!(add.route(), SignInRoute::Browser(OAuthProvider::Google));
+    assert!(add.offers_app_password());
+    assert!(!add.configure_step_asks_password());
+
+    let _ = state.update(Message::SetAddAccountAuth(AuthMethod::Plain));
+    let add = &state.settings.add_account;
+    assert_eq!(add.route(), SignInRoute::AppPassword);
+    assert!(add.configure_step_asks_password());
+    assert_eq!(add.offers_browser_sign_in(), Some(OAuthProvider::Google));
+
+    let _ = state.update(Message::SetAddAccountAuth(AuthMethod::OAuth2));
+    assert_eq!(
+        state.settings.add_account.route(),
+        SignInRoute::Browser(OAuthProvider::Google)
+    );
+
+    // Other providers keep their single route.
+    state.settings.add_account.begin();
+    let _ = state.update(Message::AddAccountEmailEdited("person@fastmail.com".into()));
+    let _ = state.update(Message::AddAccountContinue);
+    assert!(!state.settings.add_account.offers_app_password());
+    assert_eq!(state.settings.add_account.offers_browser_sign_in(), None);
+    TEST_CLIENT.with(|slot| *slot.borrow_mut() = None);
+}

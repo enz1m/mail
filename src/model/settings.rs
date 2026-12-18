@@ -6,6 +6,7 @@ use crate::backend::config::{
 };
 
 use super::types::{Account, MailboxKind, MailboxStore};
+use crate::backend::curl_backend::oauth::OAuthProvider;
 use enzui_iced_widgets::modal_host::{ModalPresentation, ModalPresentationKey};
 
 // The wired Settings panes. `Junk` is absent: no server-side junk policy
@@ -294,6 +295,17 @@ impl AddAccountState {
             self.route(),
             SignInRoute::Password | SignInRoute::AppPassword
         ) && !self.email_step_asks_password()
+    }
+
+    // Gmail offers both ways in: a browser account can switch to an app
+    // password, for instance when Google refuses the sign-in, and back again.
+    pub(crate) fn offers_app_password(&self) -> bool {
+        self.route() == SignInRoute::Browser(OAuthProvider::Google)
+    }
+
+    pub(crate) fn offers_browser_sign_in(&self) -> Option<OAuthProvider> {
+        (self.route() == SignInRoute::AppPassword && OAuthProvider::Google.has_client())
+            .then_some(OAuthProvider::Google)
     }
 
     pub(crate) fn can_continue(&self) -> bool {

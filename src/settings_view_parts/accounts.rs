@@ -553,7 +553,7 @@ fn email_step_sign_in(s: &State) -> Element<'_, Msg> {
             let app_password = route == Some(SignInRoute::AppPassword);
             let mut items = column![].spacing(sp.sm());
             if app_password {
-                items = items.push(app_password_banner());
+                items = items.push(app_password_banner(false));
             }
             items
                 .push(add_account_password_field(s, app_password))
@@ -604,8 +604,14 @@ fn add_account_password_field(s: &State, app_password: bool) -> Element<'_, Msg>
     .into()
 }
 
-fn app_password_banner<'a>() -> Element<'a, Msg> {
-    enz_banner(crate::l10n::tr("Gmail needs an app password"))
+// With the browser sign-in also available, an app password is a choice
+// rather than a requirement.
+fn app_password_banner<'a>(browser_available: bool) -> Element<'a, Msg> {
+    enz_banner(crate::l10n::tr(if browser_available {
+        "Sign in with an app password"
+    } else {
+        "Gmail needs an app password"
+    }))
         .body(crate::l10n::tr(
             "Your Google password does not work in Mail. Turn on 2-Step Verification for your Google account, then create an app password and enter it here.",
         ))
@@ -882,13 +888,44 @@ fn configure_step_sign_in(s: &State) -> Element<'_, Msg> {
     let password = add.configure_step_asks_password();
     match route {
         SignInRoute::Browser(provider) => {
-            oauth_sign_in_row(s, provider, &add.oauth, Msg::AddAccountOAuthSignIn)
+            let alternative = add.offers_app_password().then(|| {
+                (
+                    crate::l10n::tr("Use an app password"),
+                    Msg::SetAddAccountAuth(crate::backend::AuthMethod::Plain),
+                )
+            });
+            oauth_sign_in_row_with(
+                s,
+                provider,
+                &add.oauth,
+                Msg::AddAccountOAuthSignIn,
+                alternative,
+            )
         }
         SignInRoute::Unsupported => microsoft_unsupported_banner(),
         SignInRoute::AppPassword => {
-            let mut items = column![app_password_banner()].spacing(enz.spacing.sm());
+            let browser = add.offers_browser_sign_in();
+            let mut items =
+                column![app_password_banner(browser.is_some())].spacing(enz.spacing.sm());
             if password {
                 items = items.push(add_account_password_field(s, true));
+            }
+            if let Some(provider) = browser {
+                items = items.push(
+                    row![
+                        Space::new().width(Length::Fill),
+                        enz_button(
+                            crate::l10n::message(
+                                "mail-sign-in-with-instead",
+                                &[("value", provider.label().to_owned())],
+                            ),
+                            Msg::SetAddAccountAuth(crate::backend::AuthMethod::OAuth2),
+                        )
+                        .kind(ButtonKind::Ghost),
+                    ]
+                    .mirrored(crate::l10n::rtl())
+                    .align_y(Alignment::Center),
+                );
             }
             items.into()
         }
@@ -903,6 +940,18 @@ fn oauth_sign_in_row<'a>(
     provider: crate::backend::curl_backend::oauth::OAuthProvider,
     oauth: &'a OAuthSignInStatus,
     sign_in: Msg,
+) -> Element<'a, Msg> {
+    oauth_sign_in_row_with(s, provider, oauth, sign_in, None)
+}
+
+// `alternative` is another way in, offered beside the sign-in button until
+// the sign-in succeeds.
+fn oauth_sign_in_row_with<'a>(
+    s: &'a State,
+    provider: crate::backend::curl_backend::oauth::OAuthProvider,
+    oauth: &'a OAuthSignInStatus,
+    sign_in: Msg,
+    alternative: Option<(String, Msg)>,
 ) -> Element<'a, Msg> {
     let enz = s.theme_ref();
     let sp = &enz.spacing;
@@ -982,18 +1031,19 @@ fn oauth_sign_in_row<'a>(
         .into(),
         None => status,
     };
-    enz_preferences_group(
-        column![
-            status,
-            row![Space::new().width(Length::Fill), control]
-                .mirrored(crate::l10n::rtl())
-                .align_y(Alignment::Center),
-        ]
-        .spacing(sp.sm()),
-    )
-    .title(&crate::l10n::tr("Sign-in"))
-    .spacing_scale(*sp)
-    .into_element()
+    let mut controls = row![Space::new().width(Length::Fill)]
+        .spacing(sp.sm())
+        .align_y(Alignment::Center);
+    if let (Some((label, message)), OAuthSignInStatus::NotStarted | OAuthSignInStatus::Failed(_)) =
+        (alternative, oauth)
+    {
+        controls = controls.push(enz_button(label, message).kind(ButtonKind::Ghost));
+    }
+    let controls = controls.push(control).mirrored(crate::l10n::rtl());
+    enz_preferences_group(column![status, controls].spacing(sp.sm()))
+        .title(&crate::l10n::tr("Sign-in"))
+        .spacing_scale(*sp)
+        .into_element()
 }
 
 fn picker<'a, I>(

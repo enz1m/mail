@@ -43,13 +43,36 @@ built-in one.
 
 | Variable | Purpose |
 |---|---|
-| `ENZUI_MAIL_GOOGLE_CLIENT_ID` | Google OAuth client ID ("Desktop app") |
-| `ENZUI_MAIL_GOOGLE_CLIENT_SECRET` | The secret Google issues with a Desktop client. Google does not treat it as confidential for installed apps. |
-| `ENZUI_MAIL_MICROSOFT_CLIENT_ID` | Microsoft Entra application (client) ID. Public client, no secret. |
+| `ENZIM_MAIL_GOOGLE_CLIENT_ID` | Google OAuth client ID ("Desktop app") |
+| `ENZIM_MAIL_GOOGLE_CLIENT_SECRET` | The secret Google issues with a Desktop client. Google does not treat it as confidential for installed apps. |
+| `ENZIM_MAIL_MICROSOFT_CLIENT_ID` | Microsoft Entra application (client) ID. Public client, no secret. |
 
-For the Flatpak, add the build-time values to the module's
-`build-options.env` in the release manifest. Do not commit them to this
-repository.
+Cargo reads the build-time values with `option_env!`, so they must be in the
+environment of the `cargo build` that compiles Mail.
+
+### Release builds
+
+The enzim Store builder passes the scalar `ENZIM_*` values in this
+repository's `ENZIM_BUILD_CONFIG` Actions secret into the Flatpak build
+environment. The builder masks the values in the log and leaves them out of the
+exported manifest. Set the secret from a private file:
+
+```sh
+gh secret set ENZIM_BUILD_CONFIG --repo enz1m/mail < /private/mail-build-config.json
+```
+
+```json
+{
+  "ENZIM_MAIL_GOOGLE_CLIENT_ID": "….apps.googleusercontent.com",
+  "ENZIM_MAIL_GOOGLE_CLIENT_SECRET": "…"
+}
+```
+
+For a local `flatpak-builder` run, add the same names to the `mail` module's
+`build-options.env` in a copy of the manifest outside the checkout. Never commit
+them. Values compiled into the app can be extracted from it.
+
+## Without a client, and the app-password fallback
 
 Without a client ID, Mail offers no sign-in button for that provider:
 
@@ -58,6 +81,12 @@ Without a client ID, Mail offers no sign-in button for that provider:
 - **Outlook.com, Hotmail and Microsoft 365** explain that Microsoft accepts
   only the browser sign-in, so the account cannot be added with this build.
   Continue stays disabled.
+
+With a Google client, Gmail starts with **Sign in with Google**, and offers
+**Use an app password** beside it until the sign-in succeeds. Use that when
+Google refuses the sign-in, for example while the app is unverified and the
+account is not a listed test user. The app-password screen then offers
+**Sign in with Google instead**.
 
 ## Registering the clients
 

@@ -632,10 +632,13 @@ mail-app-password-placeholder = App-wachtwoord van 16 tekens
 mail-password-placeholder = Accountwachtwoord of app-wachtwoord
 
 mail-gmail-app-password-title = Gmail vereist een app-wachtwoord
+mail-app-password-sign-in-title = Aanmelden met een app-wachtwoord
 
 mail-gmail-app-password-body = Je Google-wachtwoord werkt niet in Mail. Zet verificatie in twee stappen aan voor je Google-account, maak dan een app-wachtwoord en voer het hier in.
 
 mail-create-app-password = App-wachtwoord maken
+mail-use-app-password = App-wachtwoord gebruiken
+mail-sign-in-with-instead = In plaats daarvan aanmelden met { $value }
 
 mail-microsoft-sign-in-unavailable = Aanmelden bij Microsoft is niet beschikbaar
 

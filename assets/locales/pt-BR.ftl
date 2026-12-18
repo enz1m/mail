@@ -632,10 +632,13 @@ mail-app-password-placeholder = Senha de app de 16 caracteres
 mail-password-placeholder = Senha da conta ou senha de app
 
 mail-gmail-app-password-title = O Gmail exige uma senha de app
+mail-app-password-sign-in-title = Entrar com uma senha de app
 
 mail-gmail-app-password-body = Sua senha do Google não funciona no Mail. Ative a verificação em duas etapas na sua Conta do Google, crie uma senha de app e digite-a aqui.
 
 mail-create-app-password = Criar uma senha de app
+mail-use-app-password = Usar uma senha de app
+mail-sign-in-with-instead = Entrar com { $value } em vez disso
 
 mail-microsoft-sign-in-unavailable = O login da Microsoft não está disponível
 

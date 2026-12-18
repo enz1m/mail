@@ -739,10 +739,12 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "16-character app password" => Some("mail-app-password-placeholder"),
         "Account password or app password" => Some("mail-password-placeholder"),
         "Gmail needs an app password" => Some("mail-gmail-app-password-title"),
+        "Sign in with an app password" => Some("mail-app-password-sign-in-title"),
         "Your Google password does not work in Mail. Turn on 2-Step Verification for your Google account, then create an app password and enter it here." => {
             Some("mail-gmail-app-password-body")
         }
         "Create an app password" => Some("mail-create-app-password"),
+        "Use an app password" => Some("mail-use-app-password"),
         "Microsoft sign-in is not available" => Some("mail-microsoft-sign-in-unavailable"),
         "Outlook.com, Hotmail and Microsoft 365 accounts only allow signing in with Microsoft in your browser. This build of Mail has no Microsoft sign-in, so these accounts cannot be added." => {
             Some("mail-microsoft-sign-in-unavailable-body")
