@@ -2,6 +2,8 @@
 
 Read and organize IMAP mail in a native desktop interface. Built with [enzUI](https://github.com/enz1m/enzui).
 
+[Mail on enzim.dev](https://enzim.dev/apps/mail)
+
 <table>
   <tr>
     <td align="center"><a href="docs/screenshots/basic-dark.png"><img src="docs/screenshots/basic-dark.png" width="390" alt="Inbox and HTML message in dark mode"></a><br><sub>Inbox · Dark</sub></td>
