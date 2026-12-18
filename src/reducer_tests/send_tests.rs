@@ -9,6 +9,10 @@ fn malformed_recipient_keeps_the_message_in_compose() {
         "notes@",
         "notes@example.",
         "valid@example.com, notes@@example.com",
+        "Person <notes@example.com",
+        "Person stray@example.com <notes@example.com>",
+        "Person <notes@example.com> trailing",
+        "Person <notes@example.com> <other@example.com>",
     ] {
         let _ = state.update(Message::ComposeToEdited(address.into()));
         assert!(!state.compose.can_send(), "{address}");
@@ -31,8 +35,16 @@ fn malformed_recipient_keeps_the_message_in_compose() {
         pending.smtp_envelope_recipients().unwrap(),
         ["notes+receipt@example.com", r#""notes@desk"@example.com"#]
     );
-    pending.cc_raw = "notes@@example.com".into();
-    assert!(pending.smtp_envelope_recipients().is_err());
+    for malformed in [
+        "notes@@example.com",
+        "Person <notes@example.com",
+        "Person stray@example.com <notes@example.com>",
+    ] {
+        pending.cc_raw = malformed.into();
+        assert!(pending.smtp_envelope_recipients().is_err(), "{malformed}");
+    }
+    pending.cc_raw = r#""Doe, Jane" (desk) <jane@example.com> (work)"#.into();
+    assert!(pending.smtp_envelope_recipients().is_ok());
 }
 
 #[test]

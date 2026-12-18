@@ -5,8 +5,8 @@ use super::{
     AttachmentFailure, AttachmentStore, Backend, CleanupState, MAX_ATTACHMENT_BYTES,
     MAX_ATTACHMENT_COUNT, MAX_ATTACHMENT_MIME_BYTES, MAX_TOTAL_ATTACHMENT_BYTES, MemoryPayload,
     MemoryStore, OpenedAttachment, append_mime_bytes, attachment_payload_ref, bounded_display_name,
-    clean_header, encode_mime_part, guess_mime, normalize_body, open_payload_file,
-    payload_identity, pending_message_id, verify_file_identity,
+    encode_mime_part, guess_mime, normalize_body, open_payload_file, payload_identity,
+    pending_message_id, verify_file_identity,
 };
 use crate::model::compose::PendingSend;
 use crate::model::types::{
@@ -28,7 +28,7 @@ impl AttachmentStore {
     #[cfg(not(test))]
     pub(crate) fn from_xdg() -> Self {
         let root = XdgResolver::from_env()
-            .resolve(PersistenceKind::State, "mail-app", "attachments")
+            .resolve(PersistenceKind::State, "enzim-mail", "attachments")
             .ok()
             .flatten();
         Self::over(root.and_then(|root| SecureRoot::open(&root).ok()))
@@ -135,6 +135,7 @@ impl AttachmentStore {
             size: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
             payload_id: Some(payload.id),
             payload_identity: Some(payload.identity),
+            content_id: None,
         })
     }
 
@@ -157,6 +158,7 @@ impl AttachmentStore {
             size: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
             payload_id: Some(payload.id),
             payload_identity: Some(payload.identity),
+            content_id: None,
         })
     }
 
@@ -372,38 +374,53 @@ impl AttachmentStore {
             .map(AttachmentPayloadId::from_bytes)
             .map_err(|_| AttachmentFailure::IdentityUnavailable)?;
         let boundary = format!("mail-app-{}", boundary_id.as_str());
-        let from = if pending.sender_name.trim().is_empty() {
-            clean_header(&pending.sender_email)
-        } else {
-            format!(
-                "{} <{}>",
-                clean_header(&pending.sender_name),
-                clean_header(&pending.sender_email)
-            )
-        };
-        let mut out = Vec::new();
-        append_mime_bytes(
-            &mut out,
-            format!("From: {from}\r\nTo: {}\r\n", clean_header(&pending.to_raw)).as_bytes(),
-        )?;
+        let from = super::headers::mailbox(&crate::model::address::Mailbox {
+            name: pending.sender_name.clone(),
+            email: pending.sender_email.clone(),
+        });
+        let mut head = super::headers::field("From", &from);
         if let Some(date) = super::headers::current_date_value() {
-            append_mime_bytes(&mut out, format!("Date: {date}\r\n").as_bytes())?;
+            head.push_str(&super::headers::field("Date", &date));
         }
-        if !pending.cc_raw.trim().is_empty() {
-            append_mime_bytes(
-                &mut out,
-                format!("Cc: {}\r\n", clean_header(&pending.cc_raw)).as_bytes(),
-            )?;
+        head.push_str(&super::headers::field(
+            "To",
+            &super::headers::address_list(&pending.to_raw),
+        ));
+        let cc = super::headers::address_list(&pending.cc_raw);
+        if !cc.is_empty() {
+            head.push_str(&super::headers::field("Cc", &cc));
         }
-        append_mime_bytes(&mut out, format!("Message-ID: {message_id}\r\n").as_bytes())?;
-        append_mime_bytes(
-            &mut out,
-            format!(
-                "Subject: {}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"{boundary}\"\r\n\r\n",
-                clean_header(&pending.subject)
-            )
-            .as_bytes(),
-        )?;
+        head.push_str(&super::headers::field("Message-ID", &message_id));
+        let parent = pending
+            .in_reply_to
+            .as_deref()
+            .filter(|id| crate::model::address::is_message_id(id));
+        if let Some(parent) = parent {
+            head.push_str(&super::headers::field("In-Reply-To", parent));
+        }
+        let mut references = pending
+            .references
+            .iter()
+            .filter(|id| crate::model::address::is_message_id(id))
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        if let Some(parent) = parent
+            && !references.contains(&parent)
+        {
+            references.push(parent);
+        }
+        if !references.is_empty() {
+            head.push_str(&super::headers::field("References", &references.join(" ")));
+        }
+        head.push_str(&super::headers::field(
+            "Subject",
+            &super::headers::unstructured(&pending.subject),
+        ));
+        head.push_str(&format!(
+            "MIME-Version: 1.0\r\nContent-Type: multipart/mixed;\r\n boundary=\"{boundary}\"\r\n\r\n"
+        ));
+        let mut out = Vec::new();
+        append_mime_bytes(&mut out, head.as_bytes())?;
         let (body_type, body) = pending
             .body_html
             .as_deref()

@@ -34,6 +34,7 @@ mod mime;
 pub(crate) mod oauth;
 #[path = "curl_backend/operations.rs"]
 mod operations;
+mod proxy;
 #[path = "curl_backend/transport.rs"]
 mod transport;
 #[path = "curl_backend/types.rs"]
@@ -48,22 +49,25 @@ use fetch::{
 use mime::{MimeParseFailure, decode_transfer, parse_mime_message};
 #[cfg(test)]
 pub(crate) use operations::ready_operation;
-pub(crate) use operations::{CurlMailBackend, WatchProgress, watch_inbox};
+pub(crate) use operations::{CurlMailBackend, WatchProgress, search_needs_body, watch_inbox};
 #[cfg(test)]
 use operations::{internal_owner, submit_smtp_operation};
 #[cfg(test)]
 use transport::{SmtpEndpoint, imap_endpoint_url, smtp_endpoint};
+pub(crate) use types::{
+    AppendRequest, ImapContentIdentity, MailBackend, MailFailure, MailFailureKind,
+    MailOperationOutput, MutationDisposition, MutationRequest, OperationCancel, SendRequest,
+    SyncBatch, SyncCoverage, SyncRequest,
+};
 #[cfg(test)]
 pub(crate) use types::{
     AttachmentCompletion, FetchedMessage, MailOperation, MailResult, MutationResult,
     RetainedMessage,
 };
-pub(crate) use types::{
-    ImapContentIdentity, MailBackend, MailFailure, MailFailureKind, MailOperationOutput,
-    MutationDisposition, MutationRequest, OperationCancel, SendRequest, SyncBatch, SyncCoverage,
-    SyncRequest,
-};
 
+#[cfg(test)]
+#[path = "curl_backend/submit_tests.rs"]
+mod submit_tests;
 #[cfg(test)]
 #[path = "curl_backend_tests.rs"]
 mod tests;

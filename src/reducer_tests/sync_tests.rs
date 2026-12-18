@@ -11,7 +11,7 @@ fn mail_backend_smtp_loopback_reducer_sends_exact_envelope_and_body_before_sent_
     let credentials = std::sync::Arc::new(MemoryCredentialStore::new());
     let mut config = loopback_account_config("acct-smtp-loopback");
     config.smtp.port = port;
-    let outcome = iced_test::futures::futures::executor::block_on(credentials.set(
+    let outcome = iced::futures::executor::block_on(credentials.set(
         State::credential_key(&config),
         Secret::new(b"generated-password".to_vec()),
     ));
@@ -90,9 +90,14 @@ fn mail_backend_smtp_loopback_reducer_sends_exact_envelope_and_body_before_sent_
     assert!(state.pending_send.is_none());
     assert!(state.local_state_is_published());
     assert_eq!(sent_count(&state), sent_before + 1);
+    // The fixture serves no IMAP, so only the Sent APPEND fails: the message
+    // is not resubmitted and the local Sent copy stays.
     assert!(state.mail_notice.as_ref().is_some_and(|notice| {
-        notice.title == "Message sent" && notice.body.contains("SMTP server accepted")
+        notice.title == "Message sent; server copy not saved"
+            && notice.body.contains("still in Sent on this device")
+            && !notice.retryable
     }));
+    assert!(state.mail_retry.is_none());
     assert!(state.store.message(&draft_id).is_none());
 }
 

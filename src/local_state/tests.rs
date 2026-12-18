@@ -7,13 +7,13 @@ use crate::model::types::{AttachmentPayloadId, MailboxKind, MessageLocation};
 use crate::{Message, State};
 
 fn drain(task: iced::Task<Message>) -> Vec<Message> {
-    match iced_test::runtime::task::into_stream(task) {
-        Some(stream) => iced_test::futures::futures::executor::block_on(async move {
-            use iced_test::futures::futures::StreamExt;
+    match iced_runtime::task::into_stream(task) {
+        Some(stream) => iced::futures::executor::block_on(async move {
+            use iced::futures::StreamExt;
             stream
                 .filter_map(|action| async move {
                     match action {
-                        iced_test::runtime::Action::Output(message) => Some(message),
+                        iced_runtime::Action::Output(message) => Some(message),
                         _ => None,
                     }
                 })
@@ -374,4 +374,50 @@ fn journaled_empty_of_a_non_trash_mailbox_resumes_as_a_move_to_trash() {
         parse_mutation_kind("empty", "trash", 1),
         Ok(ServerMutationKind::EmptyMailbox(MailboxKind::Trash))
     );
+}
+
+#[test]
+fn header_identities_and_content_ids_survive_a_restart() {
+    let mut state = LocalState::persist_default();
+    let mut message = crate::model::fixture::seed().messages[0].clone();
+    message.id = "imap-acct-1-7".to_owned();
+    message.message_id = Some("<original@example.com>".to_owned());
+    message.to = vec!["\"Doe, Jane\" <jane@example.invalid>".to_owned()];
+    message.attachments = vec![crate::model::types::Attachment {
+        name: "logo.png".to_owned(),
+        mime: "image/png".to_owned(),
+        size: 4,
+        payload_id: None,
+        payload_identity: None,
+        content_id: Some("Logo@Example".to_owned()),
+    }];
+    message.has_attachment = true;
+    let account_id = message.account_id.clone();
+    state.messages = vec![message.clone()];
+    state.accounts = crate::model::fixture::seed()
+        .accounts
+        .into_iter()
+        .filter(|account| account.id == account_id)
+        .collect();
+    let restored = LocalState::persist_deserialize(&state.persist_serialize().expect("serialize"))
+        .expect("deserialize");
+    let back = &restored.messages[0];
+    assert_eq!(back.message_id, message.message_id);
+    assert_eq!(back.to, message.to);
+    assert_eq!(
+        back.attachments[0].content_id.as_deref(),
+        Some("Logo@Example")
+    );
+
+    let legacy = LocalState::persist_deserialize(
+        &state
+            .persist_serialize()
+            .expect("serialize")
+            .lines()
+            .filter(|line| !line.starts_with("message-id\t"))
+            .collect::<Vec<_>>()
+            .join("\n"),
+    )
+    .expect("records without header identities stay readable");
+    assert_eq!(legacy.messages[0].message_id, None);
 }

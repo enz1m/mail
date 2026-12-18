@@ -1,5 +1,25 @@
 //! Process-main-thread entry point for isolated HTML renderer contracts.
 
+// The renderer caches readable text from the app model. These contracts cover
+// painting and selection only, so a minimal stand-in keeps the model out.
+mod model {
+    pub(crate) mod html {
+        #[derive(Debug, Default)]
+        pub(crate) struct RenderedHtml;
+
+        #[derive(Clone, Copy)]
+        pub(crate) struct SanitizeOptions;
+
+        impl SanitizeOptions {
+            pub(crate) const SAFE: SanitizeOptions = SanitizeOptions;
+        }
+
+        pub(crate) fn sanitize_and_render_html(_: &str, _: SanitizeOptions) -> RenderedHtml {
+            RenderedHtml
+        }
+    }
+}
+
 #[allow(
     dead_code,
     reason = "The renderer runner includes the reader without unrelated app entry points."

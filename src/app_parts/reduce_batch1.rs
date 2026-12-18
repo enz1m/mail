@@ -334,7 +334,7 @@ impl State {
                                 self.mail_notice = None;
                                 return self.restore_cancelled_outbox();
                             }
-                            MailIntent::SyncMailbox { .. } => {
+                            MailIntent::SyncMailbox { .. } | MailIntent::AppendSent { .. } => {
                                 self.mail_intent = None;
                                 return self.start_next_mail_operation();
                             }
@@ -471,7 +471,9 @@ impl State {
                             self.outgoing_mime = None;
                             self.restore_cancelled_outbox()
                         }
-                        MailIntent::SyncMailbox { .. } => self.start_next_mail_operation(),
+                        MailIntent::SyncMailbox { .. } | MailIntent::AppendSent { .. } => {
+                            self.start_next_mail_operation()
+                        }
                         MailIntent::SearchServer { .. } => {
                             self.server_search = ServerSearch::Idle;
                             self.start_next_mail_operation()
@@ -491,6 +493,60 @@ impl State {
                     self.mail_notice = None;
                     self.outgoing_mime = None;
                     return self.restore_cancelled_outbox();
+                }
+            }
+            Message::PrintMessage(anchor) => {
+                use enzui_iced_core::portal::PortalOutcome;
+                use enzui_iced_widgets::print_pdf::{PageSetup, PdfDocument};
+                let Some(mail) = self.store.message(&anchor) else {
+                    return Task::none();
+                };
+                let html = mail.body_html.is_some() && !self.shows_plain_text(&anchor);
+                let body = if html {
+                    mail.body_html.as_deref().unwrap_or_default()
+                } else {
+                    &mail.body
+                };
+                if !mail.body_state.is_complete() || body.len() > 512 * 1024 {
+                    return self.update(Message::PrintFinished(Some(false)));
+                }
+                let body = body.to_owned();
+                let title = model::types::shown_subject(&mail.subject).into_owned();
+                let mut pdf = PdfDocument::new(PageSetup::A4);
+                pdf.heading(&title)
+                    .paragraph(format!("{} <{}>", mail.sender_name, mail.sender_email))
+                    .paragraph(mail.date.detail_label())
+                    .paragraph(format!("To: {}", mail.to.join(", ")));
+                if !mail.cc.is_empty() {
+                    pdf.paragraph(format!("Cc: {}", mail.cc.join(", ")));
+                }
+                let job = self.submit_blocking(move || {
+                    let body = printable_body(body, html)?;
+                    pdf.paragraph(body);
+                    Some(pdf.print_request().ok()?.title(title))
+                });
+                return Task::perform(
+                    async move {
+                        let Ok(Some(request)) = job.await.into_result() else {
+                            return Some(false);
+                        };
+                        match request.send().await {
+                            PortalOutcome::Completed(_) => Some(true),
+                            PortalOutcome::Cancelled(_) => None,
+                            _ => Some(false),
+                        }
+                    },
+                    Message::PrintFinished,
+                );
+            }
+            Message::PrintFinished(result) => {
+                if let Some(ok) = result {
+                    self.undo_send_toasts
+                        .push(enzui_iced_widgets::toast_host::ToastSpec::new(if ok {
+                            "Sent to the printer"
+                        } else {
+                            "Could not print the message"
+                        }));
                 }
             }
             Message::DismissMailNotice => self.mail_notice = None,
@@ -612,4 +668,27 @@ impl State {
         }
         Task::none()
     }
+}
+
+fn printable_body(body: String, html: bool) -> Option<String> {
+    let text = if html {
+        use crate::model::html::{SanitizeOptions, blocks_to_plain_text, sanitize_and_render_html};
+        let rendered = sanitize_and_render_html(&body, SanitizeOptions::SAFE);
+        blocks_to_plain_text(&rendered.blocks)
+    } else {
+        body
+    };
+    (!text.trim().is_empty() && text.lines().take(10001).count() <= 10000).then_some(text)
+}
+
+#[test]
+fn print_html_as_visible_text_without_remote_content() {
+    let text = printable_body(
+        "<p>Order 42</p><img src='https://example.org/pixel'>".into(),
+        true,
+    )
+    .unwrap();
+    assert!(text.contains("Order 42"));
+    assert!(!text.contains("example.org"));
+    assert!(printable_body(" ".into(), false).is_none());
 }

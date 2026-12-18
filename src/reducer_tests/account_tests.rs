@@ -174,9 +174,7 @@ fn account_removal_deletes_the_exact_credential_before_owned_state() {
         (first_key.clone(), b"first-secret".to_vec()),
         (second_key.clone(), b"second-secret".to_vec()),
     ] {
-        let outcome = iced_test::futures::futures::executor::block_on(
-            credentials.set(key, Secret::new(value)),
-        );
+        let outcome = iced::futures::executor::block_on(credentials.set(key, Secret::new(value)));
         assert_eq!(outcome, CredentialOutcome::Stored);
     }
     state.credential_store = CredentialStoreHandle(std::sync::Arc::<
@@ -199,6 +197,7 @@ fn account_removal_deletes_the_exact_credential_before_owned_state() {
         size: 5,
         payload_id: None,
         payload_identity: None,
+        content_id: None,
     }];
     first_draft.has_attachment = true;
     let mut second_message = model::fixture::seed().messages[0].clone();
@@ -211,6 +210,7 @@ fn account_removal_deletes_the_exact_credential_before_owned_state() {
         size: 6,
         payload_id: None,
         payload_identity: None,
+        content_id: None,
     }];
     second_message.has_attachment = true;
     state.store.messages.extend([first_draft, second_message]);
@@ -682,8 +682,7 @@ fn an_oauth_account_signs_in_again_from_edit_account() {
     let revoked = Secret::new(
         b"enzui-mail-oauth/1\nprovider=google\nclient_id=c\ntoken_endpoint=https://oauth2.googleapis.com/token\nrefresh_token=revoked\n".to_vec(),
     );
-    let stored =
-        iced_test::futures::futures::executor::block_on(credentials.set(key.clone(), revoked));
+    let stored = iced::futures::executor::block_on(credentials.set(key.clone(), revoked));
     assert_eq!(stored, CredentialOutcome::Stored);
     state.credential_store = CredentialStoreHandle(std::sync::Arc::<
         enzui_services::credential_store::MemoryCredentialStore,
@@ -732,7 +731,7 @@ fn an_oauth_account_signs_in_again_from_edit_account() {
     apply_task(&mut state, commit);
     TEST_CLIENT.with(|slot| *slot.borrow_mut() = None);
     assert_eq!(credentials.contains(&key), CredentialPresence::Present);
-    let current = iced_test::futures::futures::executor::block_on(credentials.get(key));
+    let current = iced::futures::executor::block_on(credentials.get(key));
     assert!(matches!(current, CredentialOutcome::Retrieved(secret)
         if secret.expose_secret() == renewed.as_bytes()));
     assert!(state.oauth_grant.is_none());

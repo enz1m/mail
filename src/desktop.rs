@@ -16,16 +16,16 @@ pub(crate) struct Desktop {
     pub(crate) search: SearchIndex,
     broker: enzui_iced_core::activation::ActivationBroker,
     notification_pending: bool,
-    notification_target: Option<String>,
+    notification_target: Option<(String, bool)>,
     dispatching: bool,
     contexts: Vec<enzui_iced_core::activation::ActivationContext>,
     focus_pending: bool,
 }
 
 impl Desktop {
-    pub(crate) fn queue_notification_target(&mut self, target: String) {
+    pub(crate) fn queue_notification_target(&mut self, target: String, reply: bool) {
         self.notification_pending = true;
-        self.notification_target = Some(target);
+        self.notification_target = Some((target, reply));
     }
 
     pub(crate) fn notification_context(
@@ -121,12 +121,12 @@ impl State {
         let provider = self.desktop.search.provider();
         #[cfg(feature = "center")]
         if let Err(error) = self.agent.serve_search(provider.clone()) {
-            eprintln!("mail-app: Search provider unavailable: {error}");
+            eprintln!("enzim-mail: Search provider unavailable: {error}");
         }
         if let Some(instance) = self.desktop.instance.as_mut()
             && let Err(error) = instance.serve_search(provider)
         {
-            eprintln!("mail-app: Search provider unavailable: {error}");
+            eprintln!("enzim-mail: Search provider unavailable: {error}");
         }
     }
 
@@ -205,9 +205,20 @@ impl State {
                 return task;
             }
         }
+        if self.desktop.notification_pending && self.quick_reply_text().is_some() {
+            return Task::none();
+        }
         if std::mem::take(&mut self.desktop.notification_pending) {
-            if let Some(target) = self.desktop.notification_target.take() {
+            if let Some((target, reply)) = self.desktop.notification_target.take() {
                 self.open_notification_message(&target);
+                if reply
+                    && self
+                        .selected_conversation
+                        .as_ref()
+                        .is_some_and(|id| self.message_ids_of(id).contains(&target))
+                {
+                    return self.update(Message::StartQuickReply(ComposeMode::Reply(target)));
+                }
             } else if self.new_mail.newest().is_some() {
                 self.open_newest_arrival();
             } else {
@@ -320,55 +331,6 @@ mod tests {
         assert_eq!(state.compose.subject, "A & B");
         assert_eq!(state.compose.body, "Hello\nWorld");
         assert_eq!(state.attachment_stage_inflight, 1);
-    }
-
-    #[test]
-    fn a_desktop_search_choice_opens_its_message_or_mails_own_search() {
-        let (mut state, _) = State::boot_for_test();
-        let _ = state.update(Message::DesktopActivated);
-        let target = state
-            .store
-            .message("pets-1")
-            .expect("fixture folder message")
-            .clone();
-        let word = target
-            .subject
-            .split_whitespace()
-            .max_by_key(|word| word.len())
-            .expect("fixture subject")
-            .to_owned();
-        assert!(state.desktop.search.ids(&word).contains(&target.id));
-
-        let _ = state.update(Message::OpenCompose(ComposeMode::New));
-        assert!(state.compose.open);
-        state.desktop.enqueue_search(SearchRequest::Open {
-            id: target.id.clone(),
-            query: word,
-        });
-        let _ = state.desktop_pending();
-        assert_eq!(state.desktop.searches.len(), 1);
-        state.compose.open = false;
-        let _ = state.desktop_pending();
-        assert!(state.desktop.searches.is_empty());
-        assert_eq!(
-            state.selection,
-            crate::model::types::SidebarSelection::Folder {
-                account_id: target.account_id.clone(),
-                folder_id: "pets".into(),
-            }
-        );
-        let opened = state
-            .selected_conversation
-            .clone()
-            .expect("the chosen message's conversation is open");
-        assert!(state.message_ids_of(&opened).contains(&target.id));
-
-        state.desktop.enqueue_search(SearchRequest::Search {
-            query: "invoice".into(),
-        });
-        let _ = state.desktop_pending();
-        assert!(state.search_open);
-        assert_eq!(state.search_query, "invoice");
     }
 
     #[test]

@@ -27,6 +27,8 @@ pub(crate) enum MailFailureKind {
     // the recorded UID identity before it can issue another command.
     MutationUncertain,
     Envelope,
+    // A sender or recipient address needs SMTPUTF8, which the server lacks.
+    InternationalAddress,
     MessageTooLarge,
     Network,
     Unavailable,
@@ -76,6 +78,9 @@ impl MailFailure {
                 "The server mutation outcome is unknown. Its durable identity was kept for reconciliation before retry."
             }
             MailFailureKind::Envelope => "The outgoing sender or recipient list is invalid.",
+            MailFailureKind::InternationalAddress => {
+                "This mail server cannot send to or from addresses with accents or non-Latin letters. Cancel the queued send, change those addresses, and send again."
+            }
             MailFailureKind::MessageTooLarge => "The outgoing message exceeds the safety limit.",
             MailFailureKind::Network => "The mail server could not be reached.",
             MailFailureKind::Unavailable => {
@@ -151,6 +156,7 @@ pub(crate) struct FetchedMessage {
 #[derive(Clone, Debug)]
 pub(crate) struct SyncBatch {
     pub(crate) older_than_uid: Option<u32>,
+    pub(crate) missing_older_uids: std::collections::HashSet<u32>,
     pub(crate) retained: Vec<RetainedMessage>,
     pub(crate) account_id: String,
     pub(crate) mailbox: MailboxKind,
@@ -183,6 +189,10 @@ pub(crate) enum MailOperationOutput {
     Search(SyncBatch),
     Mutation(MutationResult),
     Submitted,
+    // The accepted message was stored in the server's Sent mailbox.
+    SentAppended,
+    // The submission server filed its own copy in Sent, so none was added.
+    SentFiledByServer,
 }
 
 const SMTP_PRE_WIRE: u8 = 0;
@@ -341,7 +351,15 @@ pub(crate) struct SendRequest {
     pub(crate) config: AccountConfig,
     pub(crate) envelope_from: String,
     pub(crate) recipients: Vec<String>,
-    pub(crate) mime: Vec<u8>,
+    pub(crate) mime: Arc<[u8]>,
+    pub(crate) secret: Secret,
+}
+
+// A copy of an accepted message for the account's Sent mailbox.
+#[derive(Debug)]
+pub(crate) struct AppendRequest {
+    pub(crate) config: AccountConfig,
+    pub(crate) mime: Arc<[u8]>,
     pub(crate) secret: Secret,
 }
 
@@ -352,6 +370,8 @@ pub(crate) struct SyncRequest {
     // `(uid_validity, uid)` of messages the app already holds in the mailbox
     // being synced; a sync fetches only their flags.
     pub(crate) known: Vec<(u32, u32)>,
+    pub(crate) bodies: Vec<(u32, u32)>,
+    pub(crate) check_older: Vec<(u32, u32)>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -380,6 +400,7 @@ pub(crate) trait MailBackend: Send + Sync {
     ) -> MailOperation;
     fn mutate(&self, generation: u64, request: MutationRequest) -> MailOperation;
     fn submit(&self, generation: u64, request: SendRequest) -> MailOperation;
+    fn append_sent(&self, generation: u64, request: AppendRequest) -> MailOperation;
     fn search_mailbox(
         &self,
         generation: u64,

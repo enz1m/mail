@@ -482,6 +482,12 @@ fn reader_action_bar_with_unsubscribe(
         );
     }
 
+    actions.push(enzui_iced_widgets::action_bar::ActionItem::command(
+        enzui_iced_core::action_overflow::Descriptor::new("mail.print").always_overflow(),
+        enzui_iced_core::Action::new("mail.print", Msg::PrintMessage(message_id.to_owned()))
+            .with_label("Print message…"),
+    ));
+
     // Keyed by message: any value shared between stacked cards opens every menu
     // at once and collides in the widget tree.
     let toggle_msg_id = message_id.to_owned();
@@ -657,21 +663,37 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
             }
             Some(source) => {
                 let display_source = s.reader_html_source(m, &quotes).unwrap_or(source);
-                // Sanitization never turns remote URLs into fetchable view state.
-                let rendered = s.store.render_html_cached(&m.id, source, false);
-                let strip = block_info_strip(s, m, &rendered, enz);
-                let body: Element<Msg> = if let Some(pane) =
+                let pane =
                     s.html_reader.panes.get(&m.id).filter(|pane| {
                         pane.display_matches(display_source, s.html_images_allowed(m))
-                    }) {
+                    });
+                let rendered = pane.and_then(|pane| {
+                    if pane.failed {
+                        Some(pane.readable.get_or_init(|| {
+                            crate::model::html::sanitize_and_render_html(
+                                display_source,
+                                crate::model::html::SanitizeOptions::SAFE,
+                            )
+                        }))
+                    } else {
+                        pane.readable.get()
+                    }
+                });
+                let strip = rendered.map_or_else(
+                    || Space::new().height(0).into(),
+                    |rendered| block_info_strip(s, m, rendered, enz),
+                );
+                let body: Element<Msg> = if let Some(pane) = pane {
                     if let Some(presented) = &pane.presented {
                         html_frame(pane, presented, pane.can_input(presented))
-                    } else if pane.failed {
+                    } else if pane.failed
+                        && let Some(rendered) = rendered
+                    {
                         column![
                             enz_text(crate::l10n::tr(
                                 "HTML display unavailable. Showing readable text."
                             )),
-                            html_blocks_view(rendered.blocks, enz)
+                            html_blocks_view(rendered.blocks.clone(), enz)
                         ]
                         .spacing(sp.sm())
                         .into()
@@ -727,6 +749,19 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
         Space::new().into()
     };
 
+    // Parts the HTML body already shows keep their row but not a second preview.
+    let shown_inline = match s.inline_images.get(&m.id) {
+        Some(Some(images)) if m.body_html.is_some() && !s.shows_plain_text(&m.id) => Some(images),
+        _ => None,
+    };
+    let is_shown_inline = |attachment: &Attachment| {
+        shown_inline.is_some_and(|images| {
+            attachment
+                .content_id
+                .as_deref()
+                .is_some_and(|id| images.contains_key(&id.trim().to_ascii_lowercase()))
+        })
+    };
     let attach_strip: Element<Msg> = if m.attachments.is_empty() {
         Space::new().into()
     } else {
@@ -739,7 +774,10 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
                         &s.attachment_store,
                         a,
                     );
-                    match attachment_preview(s, a) {
+                    match (!is_shown_inline(a))
+                        .then(|| attachment_preview(s, a))
+                        .flatten()
+                    {
                         Some(preview) => column![preview, row].spacing(sp.xs()).into(),
                         None => row,
                     }
@@ -753,14 +791,15 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
     // The message is not a card: the surface is transparent and square, kept
     // only for its text inset. The inline image note covers MIME-bundled images,
     // not remote `<img src>`.
-    let inline_image_note: Element<Msg> = if m.has_inline_image {
-        enz_text(crate::l10n::tr("Inline image bundled with the message"))
-            .size(TextSize::Caption)
-            .color(t::text_secondary(enz))
-            .into()
-    } else {
-        Space::new().height(0).into()
-    };
+    let inline_image_note: Element<Msg> =
+        if m.has_inline_image && !shown_inline.is_some_and(|images| !images.is_empty()) {
+            enz_text(crate::l10n::tr("Inline image bundled with the message"))
+                .size(TextSize::Caption)
+                .color(t::text_secondary(enz))
+                .into()
+        } else {
+            Space::new().height(0).into()
+        };
 
     let selectable = enz_selection_scope(column![
         header,
@@ -861,17 +900,17 @@ fn snooze_banner<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
     .into()
 }
 
+fn show_blocked_images(s: &State, m: &Message, rendered: &RenderedHtml) -> bool {
+    !s.html_images_allowed(m) && !rendered.blocked_remote_urls.is_empty()
+}
+
 fn block_info_strip<'a>(
     s: &'a State,
     m: &'a Message,
     rendered: &RenderedHtml,
     enz: &EnzTheme,
 ) -> Element<'a, Msg> {
-    if s.html_images_allowed(m)
-        || (!m.has_remote_content
-            && rendered.blocked_remote_urls.is_empty()
-            && rendered.trackers.is_empty())
-    {
+    if !show_blocked_images(s, m, rendered) {
         return Space::new().height(0).into();
     }
     let enabled = !s.privacy.proxy_remote_content
@@ -1019,4 +1058,28 @@ fn html_frame<'a>(
         widget = widget.on_input(move |input| Msg::HtmlInput(view, input));
     }
     container(widget.into_element()).width(Length::Fill).into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::html::{SanitizeOptions, sanitize_and_render_html};
+
+    #[test]
+    fn blocked_images_strip_uses_remote_images_in_the_rendered_message() {
+        let (mut state, _) = State::boot_for_test();
+        let mut message = state.store.messages[0].clone();
+        message.has_remote_content = true;
+        let inline = "<img src='cid:logo@example.test'><img src='data:image/png;base64,AA=='>";
+        let rendered = sanitize_and_render_html(inline, SanitizeOptions::SAFE);
+        assert!(!show_blocked_images(&state, &message, &rendered));
+
+        message.has_remote_content = false;
+        let mixed = format!("{inline}<img src='https://example.test/hero.png'>");
+        let rendered = sanitize_and_render_html(&mixed, SanitizeOptions::SAFE);
+        assert!(show_blocked_images(&state, &message, &rendered));
+
+        state.remote_images_once.insert(message.id.clone());
+        assert!(!show_blocked_images(&state, &message, &rendered));
+    }
 }

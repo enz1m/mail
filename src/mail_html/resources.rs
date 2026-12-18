@@ -46,6 +46,7 @@ pub(super) struct Images {
     pub allowed: HashSet<String>,
     pub cancelled: Arc<AtomicBool>,
     remaining: Arc<AtomicUsize>,
+    inline: super::InlineImages,
 }
 
 impl Images {
@@ -54,7 +55,25 @@ impl Images {
             allowed,
             cancelled,
             remaining: Arc::new(AtomicUsize::new(DOCUMENT_BYTES)),
+            inline: super::InlineImages::default(),
         }
+    }
+
+    // Serves the message's own `cid:` parts; they need no network or consent.
+    pub(super) fn with_inline(mut self, inline: super::InlineImages) -> Self {
+        self.inline = inline;
+        self
+    }
+
+    fn inline_image(&self, address: &str) -> Option<Bytes> {
+        let bytes = self.inline.get(&super::inline_key(address)?)?;
+        let decoded = decoded_size(bytes)?;
+        self.remaining
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |available| {
+                available.checked_sub(decoded)
+            })
+            .ok()?;
+        Some(Bytes::copy_from_slice(bytes))
     }
 }
 
@@ -63,6 +82,11 @@ impl NetProvider for Images {
         let address = request.url.as_str().to_owned();
         if address == super::PLACEHOLDER {
             handler.bytes(address, Bytes::new());
+            return;
+        }
+        if address.starts_with(super::INLINE_URL_PREFIX) {
+            let bytes = self.inline_image(&address).unwrap_or_default();
+            handler.bytes(address, bytes);
             return;
         }
         if !self.allowed.contains(&address) || self.cancelled.load(Ordering::Acquire) {
@@ -185,16 +209,22 @@ fn fetch_image(address: &str, cancelled: &AtomicBool) -> Option<(Vec<u8>, usize)
         if !(200..300).contains(&status) {
             return None;
         }
-        let reader = image::ImageReader::new(Cursor::new(&bytes))
-            .with_guessed_format()
-            .ok()?;
-        let (width, height) = reader.into_dimensions().ok()?;
-        if width == 0 || height == 0 || u64::from(width) * u64::from(height) > 4_194_304 {
-            return None;
-        }
-        return Some((bytes, width as usize * height as usize * 4));
+        let decoded = decoded_size(&bytes)?;
+        return Some((bytes, decoded));
     }
     None
+}
+
+// The RGBA size `bytes` decode to, or `None` for an unreadable or oversized image.
+fn decoded_size(bytes: &[u8]) -> Option<usize> {
+    let reader = image::ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?;
+    let (width, height) = reader.into_dimensions().ok()?;
+    if width == 0 || height == 0 || u64::from(width) * u64::from(height) > 4_194_304 {
+        return None;
+    }
+    Some(width as usize * height as usize * 4)
 }
 
 #[cfg(test)]
@@ -206,6 +236,31 @@ mod tests {
             let _ = self.0.send(bytes);
         }
     }
+    #[test]
+    fn inline_parts_are_served_without_consent_and_bounded() {
+        const PNG: &[u8] = include_bytes!("../model/fixture_assets/dinner.png");
+        let inline: super::super::InlineImages = Arc::new(std::collections::BTreeMap::from([
+            ("logo@example".to_owned(), Arc::from(PNG)),
+            (
+                "broken@example".to_owned(),
+                Arc::from(b"not an image".as_slice()),
+            ),
+        ]));
+        let images =
+            Images::new(HashSet::new(), Arc::new(AtomicBool::new(false))).with_inline(inline);
+        for (key, served) in [
+            ("logo@example", true),
+            ("broken@example", false),
+            ("absent@example", false),
+        ] {
+            let (send, receive) = mpsc::channel();
+            let url = super::super::inline_url(key);
+            images.fetch(1, Request::get(url.parse().unwrap()), Box::new(Reply(send)));
+            let bytes = receive.recv_timeout(Duration::from_secs(1)).unwrap();
+            assert_eq!(!bytes.is_empty(), served, "{key}");
+        }
+    }
+
     #[test]
     fn image_requests_require_current_consent_and_public_https_destinations() {
         for address in [

@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use std::ffi::OsStr;
 
 use super::html;
-use super::html::RenderedHtml;
 use super::privacy::RemoteContentPolicy;
 use super::thread::{self, Conversation};
 
@@ -106,6 +105,9 @@ pub(crate) struct Attachment {
     // `None` denotes a metadata-only record whose bytes are unavailable.
     pub(crate) payload_id: Option<AttachmentPayloadId>,
     pub(crate) payload_identity: Option<AttachmentPayloadIdentity>,
+    // The MIME `Content-ID` without angle brackets, which `cid:` URLs in the
+    // message's HTML name.
+    pub(crate) content_id: Option<String>,
 }
 
 impl Attachment {
@@ -156,7 +158,15 @@ impl MessageBodyState {
         matches!(self, Self::Complete)
     }
 
+    pub(crate) fn is_deferred(self) -> bool {
+        matches!(self, Self::Incomplete { limit_bytes, .. }
+            if limit_bytes < crate::backend::curl_backend::MAX_MESSAGE_BODY_BYTES)
+    }
+
     pub(crate) fn disclosure(self) -> String {
+        if self.is_deferred() {
+            return "This message body hasn’t been downloaded yet.".to_owned();
+        }
         match self {
             Self::Complete => String::new(),
             Self::Incomplete {
@@ -215,6 +225,9 @@ pub(crate) struct Message {
     // Threading uses the chain, so a reply whose direct parent is not in the
     // current mailbox keeps its thread; see [`super::thread`].
     pub(crate) references: Vec<String>,
+    // The RFC 5322 `Message-ID`, angle brackets included, when the message
+    // has one; `id` is the local identity.
+    pub(crate) message_id: Option<String>,
     pub(crate) unsubscribe: Option<ListUnsubscribe>,
     // Hidden until this local time, then back in its mailbox unread.
     pub(crate) snoozed_until: Option<MessageDate>,
@@ -351,8 +364,9 @@ struct Derived {
     built_at: u64,
     search: HashMap<String, String>,
     unread: Option<HashMap<SidebarSelection, usize>>,
+    totals: Vec<(SidebarSelection, usize)>,
+    oldest: Option<(String, MailboxKind, Option<u32>)>,
     convos: Option<(SidebarSelection, std::rc::Rc<Vec<Conversation>>)>,
-    html: HashMap<(String, bool), RenderedHtml>,
     quotes: HashMap<String, std::rc::Rc<super::quoted::QuotedBody>>,
 }
 
@@ -361,13 +375,14 @@ impl Derived {
         self.built_at = generation;
         self.search.clear();
         self.unread = None;
+        self.totals.clear();
+        self.oldest = None;
         self.convos = None;
-        self.html.clear();
         self.quotes.clear();
     }
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Debug, Default)]
 pub(crate) struct MailboxStore {
     pub(crate) accounts: Vec<Account>,
     pub(crate) messages: Vec<Message>,
@@ -376,6 +391,18 @@ pub(crate) struct MailboxStore {
     // local-state persistence gate both use this generation.
     generation: u64,
     derived: RefCell<Derived>,
+}
+
+impl Clone for MailboxStore {
+    fn clone(&self) -> Self {
+        Self {
+            accounts: self.accounts.clone(),
+            messages: self.messages.clone(),
+            today: self.today,
+            generation: self.generation,
+            derived: RefCell::default(),
+        }
+    }
 }
 
 // The uncached, lowercased searchable plaintext of a message body: the
@@ -471,7 +498,47 @@ impl MailboxStore {
     }
 
     pub(crate) fn message_count(&self, selection: &SidebarSelection) -> usize {
-        self.messages_for(selection).len()
+        let mut d = self.derived.borrow_mut();
+        if d.built_at != self.generation {
+            d.reset(self.generation);
+        }
+        if let Some((_, total)) = d.totals.iter().find(|(sel, _)| sel == selection) {
+            return *total;
+        }
+        let total = self
+            .messages
+            .iter()
+            .filter(|m| selection_matches(selection, m, self.today))
+            .count();
+        // Only the active summary, Scheduled and Snoozed need total counts.
+        if d.totals.len() == 3 {
+            d.totals.remove(0);
+        }
+        d.totals.push((selection.clone(), total));
+        total
+    }
+
+    // Rebuilding the list while scrolling must not reparse every server ID.
+    pub(crate) fn oldest_mailbox_uid(
+        &self,
+        account: &str,
+        mailbox: MailboxKind,
+        compute: impl FnOnce() -> Option<u32>,
+    ) -> Option<u32> {
+        let mut d = self.derived.borrow_mut();
+        if d.built_at != self.generation {
+            d.reset(self.generation);
+        }
+        if let Some((id, kind, uid)) = &d.oldest
+            && id == account
+            && *kind == mailbox
+        {
+            return *uid;
+        }
+        drop(d);
+        let uid = compute();
+        self.derived.borrow_mut().oldest = Some((account.to_owned(), mailbox, uid));
+        uid
     }
 
     // Maintained unread count for a sidebar row.
@@ -532,29 +599,6 @@ impl MailboxStore {
             .entry(m.id.clone())
             .or_insert_with(|| searchable_body_lower(m))
             .contains(q_lower)
-    }
-
-    pub(crate) fn render_html_cached(
-        &self,
-        id: &str,
-        source: &str,
-        allow_remote_images: bool,
-    ) -> RenderedHtml {
-        let mut d = self.derived.borrow_mut();
-        if d.built_at != self.generation {
-            d.reset(self.generation);
-        }
-        d.html
-            .entry((id.to_owned(), allow_remote_images))
-            .or_insert_with(|| {
-                html::sanitize_and_render_html(
-                    source,
-                    html::SanitizeOptions {
-                        allow_remote_images,
-                    },
-                )
-            })
-            .clone()
     }
 
     pub(crate) fn quoted_body(&self, message: &Message) -> std::rc::Rc<super::quoted::QuotedBody> {

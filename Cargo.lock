@@ -21,7 +21,7 @@ checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
 [[package]]
 name = "accesskit"
 version = "0.25.2"
-source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=1ae742395b45ddcf96cdbf5038e7e792ce7e77aa#1ae742395b45ddcf96cdbf5038e7e792ce7e77aa"
+source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=f1147c4e13f0a703429901e4778e71351a699959#f1147c4e13f0a703429901e4778e71351a699959"
 dependencies = [
  "uuid",
 ]
@@ -29,7 +29,7 @@ dependencies = [
 [[package]]
 name = "accesskit_atspi_common"
 version = "0.21.1"
-source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=1ae742395b45ddcf96cdbf5038e7e792ce7e77aa#1ae742395b45ddcf96cdbf5038e7e792ce7e77aa"
+source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=f1147c4e13f0a703429901e4778e71351a699959#f1147c4e13f0a703429901e4778e71351a699959"
 dependencies = [
  "accesskit",
  "accesskit_consumer",
@@ -42,7 +42,7 @@ dependencies = [
 [[package]]
 name = "accesskit_consumer"
 version = "0.39.2"
-source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=1ae742395b45ddcf96cdbf5038e7e792ce7e77aa#1ae742395b45ddcf96cdbf5038e7e792ce7e77aa"
+source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=f1147c4e13f0a703429901e4778e71351a699959#f1147c4e13f0a703429901e4778e71351a699959"
 dependencies = [
  "accesskit",
  "hashbrown 0.17.1",
@@ -51,7 +51,7 @@ dependencies = [
 [[package]]
 name = "accesskit_ios"
 version = "0.2.2"
-source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=1ae742395b45ddcf96cdbf5038e7e792ce7e77aa#1ae742395b45ddcf96cdbf5038e7e792ce7e77aa"
+source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=f1147c4e13f0a703429901e4778e71351a699959#f1147c4e13f0a703429901e4778e71351a699959"
 dependencies = [
  "accesskit",
  "accesskit_consumer",
@@ -64,7 +64,7 @@ dependencies = [
 [[package]]
 name = "accesskit_macos"
 version = "0.27.2"
-source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=1ae742395b45ddcf96cdbf5038e7e792ce7e77aa#1ae742395b45ddcf96cdbf5038e7e792ce7e77aa"
+source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=f1147c4e13f0a703429901e4778e71351a699959#f1147c4e13f0a703429901e4778e71351a699959"
 dependencies = [
  "accesskit",
  "accesskit_consumer",
@@ -77,7 +77,7 @@ dependencies = [
 [[package]]
 name = "accesskit_unix"
 version = "0.24.1"
-source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=1ae742395b45ddcf96cdbf5038e7e792ce7e77aa#1ae742395b45ddcf96cdbf5038e7e792ce7e77aa"
+source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=f1147c4e13f0a703429901e4778e71351a699959#f1147c4e13f0a703429901e4778e71351a699959"
 dependencies = [
  "accesskit",
  "accesskit_atspi_common",
@@ -92,7 +92,7 @@ dependencies = [
 [[package]]
 name = "accesskit_windows"
 version = "0.35.2"
-source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=1ae742395b45ddcf96cdbf5038e7e792ce7e77aa#1ae742395b45ddcf96cdbf5038e7e792ce7e77aa"
+source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=f1147c4e13f0a703429901e4778e71351a699959#f1147c4e13f0a703429901e4778e71351a699959"
 dependencies = [
  "accesskit",
  "accesskit_consumer",
@@ -105,7 +105,7 @@ dependencies = [
 [[package]]
 name = "accesskit_winit"
 version = "0.34.2"
-source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=1ae742395b45ddcf96cdbf5038e7e792ce7e77aa#1ae742395b45ddcf96cdbf5038e7e792ce7e77aa"
+source = "git+https://github.com/enz1m/enzim-accesskit.git?rev=f1147c4e13f0a703429901e4778e71351a699959#f1147c4e13f0a703429901e4778e71351a699959"
 dependencies = [
  "accesskit",
  "accesskit_ios",
@@ -160,7 +160,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0f2a1bb052857d5dd49572219344a7332b31b76405648eabac5bc68978251bcd"
 dependencies = [
  "android-properties",
- "bitflags 2.13.1",
+ "bitflags",
  "cc",
  "jni",
  "libc",
@@ -202,7 +202,7 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1755d0ef8e00e87b6b825dfbe5a35d34d3b302e97e80a48e93f9cd361fbada06"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo",
  "peniko",
  "raw-window-handle",
  "smallvec",
@@ -219,7 +219,7 @@ dependencies = [
  "color",
  "debug_timer",
  "glifo",
- "kurbo 0.13.1",
+ "kurbo",
  "peniko",
  "vello_common",
  "vello_cpu",
@@ -486,9 +486,9 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "base64"
-version = "0.22.1"
+version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "bit-set"
@@ -507,12 +507,6 @@ checksum = "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51"
 
 [[package]]
 name = "bitflags"
-version = "1.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
-
-[[package]]
-name = "bitflags"
 version = "2.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
@@ -526,7 +520,7 @@ dependencies = [
  "accesskit",
  "app_units",
  "atomic_refcell",
- "bitflags 2.13.1",
+ "bitflags",
  "blitz-traits",
  "color",
  "cssparser",
@@ -539,7 +533,7 @@ dependencies = [
  "icu_segmenter",
  "image",
  "keyboard-types",
- "kurbo 0.13.1",
+ "kurbo",
  "linebender_resource_handle",
  "markup5ever",
  "objc2 0.6.5",
@@ -586,7 +580,7 @@ dependencies = [
  "bytemuck",
  "color",
  "euclid",
- "kurbo 0.13.1",
+ "kurbo",
  "parley",
  "peniko",
  "skrifa",
@@ -602,7 +596,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d339c3ff7fe8bed623e27695a4c15dd1ec8faa9bf9158b7475bf180280e4018c"
 dependencies = [
  "atomic_refcell",
- "bitflags 2.13.1",
+ "bitflags",
  "bytes",
  "cursor-icon",
  "http",
@@ -722,7 +716,7 @@ version = "0.14.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "43b32313e937c8721c9d17ee9bf60699a6402b4b7c2cb6ac1bee0ffcaa4b4e5e"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "polling",
  "rustix",
  "tracing",
@@ -840,7 +834,7 @@ version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fa95a34622365fa5bbf40b20b75dba8dfa8c94c734aea8ac9a5ca38af14316f1"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "core-foundation",
  "core-graphics-types",
  "foreign-types",
@@ -853,7 +847,7 @@ version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d44a101f213f6c4cdc1853d4b78aef6db6bdfa3468798cc1d9912f4735013eb"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "core-foundation",
  "libc",
 ]
@@ -878,9 +872,9 @@ name = "cosmic-text"
 version = "0.19.0"
 source = "git+https://github.com/enz1m/enzim-cosmic-text.git?rev=bdf3ee737f76f5c2c32782dc2760fdfcb1e251b6#bdf3ee737f76f5c2c32782dc2760fdfcb1e251b6"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "fontconfig-parser",
- "fontdb 0.24.0",
+ "fontdb",
  "harfrust",
  "hashbrown 0.17.1",
  "libloading",
@@ -1141,7 +1135,7 @@ version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.6.2",
  "libc",
  "objc2 0.6.5",
@@ -1256,9 +1250,53 @@ dependencies = [
 ]
 
 [[package]]
+name = "enzim-mail"
+version = "0.1.24"
+dependencies = [
+ "ammonia",
+ "anyrender",
+ "anyrender_vello_cpu",
+ "blitz-dom",
+ "blitz-html",
+ "blitz-paint",
+ "blitz-traits",
+ "csscolorparser",
+ "cssparser",
+ "curl",
+ "cursor-icon",
+ "encoding_rs",
+ "enzui-agent",
+ "enzui-agent-app",
+ "enzui-ai",
+ "enzui-core",
+ "enzui-parent-lease",
+ "enzui-resources",
+ "enzui-services",
+ "enzui-theme",
+ "enzui-wayland",
+ "enzui-webkit",
+ "enzui-webview",
+ "enzui-widgets",
+ "futures-channel",
+ "html5ever",
+ "iced",
+ "iced_renderer",
+ "iced_runtime",
+ "image",
+ "imap-proto",
+ "keyboard-types",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "url",
+ "zbus",
+]
+
+[[package]]
 name = "enzui-agent"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "enzui-center-protocol",
  "enzui-security",
@@ -1274,7 +1312,7 @@ dependencies = [
 [[package]]
 name = "enzui-agent-app"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "enzui-agent",
  "enzui-core",
@@ -1287,7 +1325,7 @@ dependencies = [
 [[package]]
 name = "enzui-ai"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "futures-util",
  "rustix",
@@ -1299,7 +1337,7 @@ dependencies = [
 [[package]]
 name = "enzui-center-protocol"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "enzui-security",
  "hex",
@@ -1310,7 +1348,7 @@ dependencies = [
 [[package]]
 name = "enzui-clipboard"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "enzui-core",
  "enzui-security",
@@ -1324,7 +1362,7 @@ dependencies = [
 [[package]]
 name = "enzui-clipboard-runtime"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "enzui-clipboard",
  "enzui-core",
@@ -1340,7 +1378,7 @@ dependencies = [
 [[package]]
 name = "enzui-core"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "accesskit",
  "ashpd",
@@ -1367,7 +1405,7 @@ dependencies = [
  "libc",
  "log",
  "memchr",
- "roxmltree 0.20.0",
+ "roxmltree 0.21.2",
  "rustix",
  "serde",
  "serde_json",
@@ -1378,7 +1416,7 @@ dependencies = [
  "unic-langid",
  "unicode-normalization",
  "unicode-segmentation",
- "usvg 0.45.1",
+ "usvg",
  "writeable",
  "zbus",
  "zbus_names",
@@ -1388,7 +1426,7 @@ dependencies = [
 [[package]]
 name = "enzui-external-image"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "ash",
  "bytemuck",
@@ -1401,17 +1439,17 @@ dependencies = [
 [[package]]
 name = "enzui-icons"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 
 [[package]]
 name = "enzui-parent-lease"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 
 [[package]]
 name = "enzui-resources"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "curl",
  "enzui-core",
@@ -1426,7 +1464,7 @@ dependencies = [
 [[package]]
 name = "enzui-security"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "rustix",
 ]
@@ -1434,7 +1472,7 @@ dependencies = [
 [[package]]
 name = "enzui-services"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "cc",
  "curl",
@@ -1455,7 +1493,7 @@ dependencies = [
 [[package]]
 name = "enzui-theme"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "iced_core",
  "iced_futures",
@@ -1465,7 +1503,7 @@ dependencies = [
 [[package]]
 name = "enzui-wayland"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "enzui-core",
  "enzui-parent-lease",
@@ -1478,17 +1516,18 @@ dependencies = [
 [[package]]
 name = "enzui-webkit"
 version = "0.2.0"
-source = "git+https://github.com/enz1m/enzim-webkit-rs.git?rev=cd0029a439043fae485e1f947485f147dff87420#cd0029a439043fae485e1f947485f147dff87420"
+source = "git+https://github.com/enz1m/enzim-webkit-rs.git?rev=cd7bd3cfa28f61f0de7729d1f400f6fa2d48085d#cd7bd3cfa28f61f0de7729d1f400f6fa2d48085d"
 dependencies = [
  "enzui-security",
  "memchr",
  "rustix",
+ "zbus",
 ]
 
 [[package]]
 name = "enzui-webview"
 version = "0.2.0"
-source = "git+https://github.com/enz1m/enzim-webkit-rs.git?rev=cd0029a439043fae485e1f947485f147dff87420#cd0029a439043fae485e1f947485f147dff87420"
+source = "git+https://github.com/enz1m/enzim-webkit-rs.git?rev=cd7bd3cfa28f61f0de7729d1f400f6fa2d48085d#cd7bd3cfa28f61f0de7729d1f400f6fa2d48085d"
 dependencies = [
  "enzui-core",
  "enzui-external-image",
@@ -1501,7 +1540,7 @@ dependencies = [
 [[package]]
 name = "enzui-widgets"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=ae578d3af9d840535ba66ea2d58da392c70ba4b4#ae578d3af9d840535ba66ea2d58da392c70ba4b4"
+source = "git+https://github.com/enz1m/enzui.git?rev=b50af6445029a4d2d855f4153a29f77293572820#b50af6445029a4d2d855f4153a29f77293572820"
 dependencies = [
  "bytemuck",
  "enzui-clipboard",
@@ -1517,15 +1556,11 @@ dependencies = [
  "iced_wgpu",
  "iced_winit",
  "image",
- "kurbo 0.11.3",
  "log",
  "pulldown-cmark",
  "qrcode",
  "raw-window-handle",
- "resvg 0.45.1",
- "roxmltree 0.20.0",
- "simplecss",
- "svgtypes 0.15.3",
+ "resvg",
  "unicode-linebreak",
  "unicode-segmentation",
  "unicode-width",
@@ -1737,19 +1772,6 @@ dependencies = [
 
 [[package]]
 name = "fontdb"
-version = "0.23.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "457e789b3d1202543297a350643cf459f836cade38934e7a4cf6a39e7cde2905"
-dependencies = [
- "fontconfig-parser",
- "log",
- "slotmap",
- "tinyvec",
- "ttf-parser",
-]
-
-[[package]]
-name = "fontdb"
 version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2660c5e9157bf76d2db1294e4a9feba604ef610819a3b591088d0d8392a3290f"
@@ -1947,15 +1969,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "getopts"
-version = "0.2.24"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cfe4fbac503b8d1f88e6676011885f34b7174f46e59956bba534ba83abded4df"
-dependencies = [
- "unicode-width",
-]
-
-[[package]]
 name = "getrandom"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2093,7 +2106,7 @@ version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c03d949a14aa089bbb282f7dd76a498a7f684428e4257202efc119ec010376f9"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "bytemuck",
  "read-fonts",
  "smallvec",
@@ -2176,7 +2189,7 @@ dependencies = [
 [[package]]
 name = "iced"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "iced_core",
  "iced_debug",
@@ -2192,9 +2205,9 @@ dependencies = [
 [[package]]
 name = "iced_core"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "bytes",
  "glam",
  "lilt",
@@ -2211,7 +2224,7 @@ dependencies = [
 [[package]]
 name = "iced_debug"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "iced_core",
  "iced_futures",
@@ -2221,7 +2234,7 @@ dependencies = [
 [[package]]
 name = "iced_futures"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "futures",
  "iced_core",
@@ -2235,9 +2248,9 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "bytemuck",
  "cosmic-text",
  "half",
@@ -2256,7 +2269,7 @@ dependencies = [
 [[package]]
 name = "iced_program"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "iced_graphics",
  "iced_runtime",
@@ -2265,7 +2278,7 @@ dependencies = [
 [[package]]
 name = "iced_renderer"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "iced_graphics",
  "iced_tiny_skia",
@@ -2277,7 +2290,7 @@ dependencies = [
 [[package]]
 name = "iced_runtime"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "bytes",
  "iced_core",
@@ -2287,53 +2300,29 @@ dependencies = [
 ]
 
 [[package]]
-name = "iced_selector"
-version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
-dependencies = [
- "iced_core",
-]
-
-[[package]]
-name = "iced_test"
-version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
-dependencies = [
- "iced_futures",
- "iced_program",
- "iced_renderer",
- "iced_runtime",
- "iced_selector",
- "nom",
- "png 0.18.1",
- "sha2",
- "thiserror 2.0.19",
-]
-
-[[package]]
 name = "iced_tiny_skia"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "bytemuck",
  "cosmic-text",
  "iced_debug",
  "iced_graphics",
- "kurbo 0.13.1",
+ "kurbo",
  "log",
- "resvg 0.48.1",
+ "resvg",
  "rustc-hash 2.1.3",
  "softbuffer",
- "tiny-skia 0.12.0",
+ "tiny-skia",
 ]
 
 [[package]]
 name = "iced_wgpu"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "ash",
- "bitflags 2.13.1",
+ "bitflags",
  "bytemuck",
  "cryoglyph",
  "futures",
@@ -2342,7 +2331,7 @@ dependencies = [
  "iced_graphics",
  "log",
  "lyon",
- "resvg 0.48.1",
+ "resvg",
  "rustc-hash 2.1.3",
  "thiserror 2.0.19",
  "wgpu",
@@ -2351,13 +2340,12 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "iced_renderer",
  "iced_runtime",
  "log",
  "num-traits",
- "pulldown-cmark",
  "qrcode",
  "rustc-hash 2.1.3",
  "thiserror 2.0.19",
@@ -2367,7 +2355,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.15.0-dev"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "accesskit",
  "accesskit_winit",
@@ -2739,7 +2727,7 @@ dependencies = [
  "image-webp",
  "moxcms",
  "num-traits",
- "png 0.18.1",
+ "png",
  "tiff",
  "zune-core",
  "zune-jpeg",
@@ -2754,12 +2742,6 @@ dependencies = [
  "byteorder-lite",
  "quick-error",
 ]
-
-[[package]]
-name = "imagesize"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "edcd27d72f2f071c64249075f42e205ff93c9a4c5f6c6da53e79ed9f9832c285"
 
 [[package]]
 name = "imagesize"
@@ -2920,7 +2902,7 @@ version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fbe853b403ae61a04233030ae8a79d94975281ed9770a1f9e246732b534b28d"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "serde",
 ]
 
@@ -2940,17 +2922,6 @@ name = "khronos_api"
 version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
-
-[[package]]
-name = "kurbo"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c62026ae44756f8a599ba21140f350303d4f08dcdcc71b5ad9c9bb8128c13c62"
-dependencies = [
- "arrayvec",
- "euclid",
- "smallvec",
-]
 
 [[package]]
 name = "kurbo"
@@ -2992,7 +2963,7 @@ version = "0.1.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2026a5056764a10b2bf5d56488cba40da507f5493a6a429340e2004d9ed085fa"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "libc",
  "plain",
  "redox_syscall 0.9.1",
@@ -3114,49 +3085,6 @@ dependencies = [
  "float_next_after",
  "lyon_path",
  "num-traits",
-]
-
-[[package]]
-name = "mail-app"
-version = "0.1.12"
-dependencies = [
- "ammonia",
- "anyrender",
- "anyrender_vello_cpu",
- "blitz-dom",
- "blitz-html",
- "blitz-paint",
- "blitz-traits",
- "csscolorparser",
- "cssparser",
- "curl",
- "cursor-icon",
- "encoding_rs",
- "enzui-agent",
- "enzui-agent-app",
- "enzui-ai",
- "enzui-core",
- "enzui-parent-lease",
- "enzui-resources",
- "enzui-services",
- "enzui-theme",
- "enzui-wayland",
- "enzui-webkit",
- "enzui-webview",
- "enzui-widgets",
- "futures-channel",
- "html5ever",
- "iced",
- "iced_renderer",
- "iced_test",
- "image",
- "imap-proto",
- "keyboard-types",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "url",
 ]
 
 [[package]]
@@ -3292,7 +3220,7 @@ source = "git+https://github.com/enz1m/enzim-wgpu.git?rev=38c09dc3e4d3e6516cd9fa
 dependencies = [
  "arrayvec",
  "bit-set",
- "bitflags 2.13.1",
+ "bitflags",
  "cfg-if",
  "cfg_aliases",
  "codespan-reporting",
@@ -3327,7 +3255,7 @@ version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "jni-sys 0.3.1",
  "log",
  "ndk-sys",
@@ -3459,7 +3387,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e4e89ad9e3d7d297152b17d39ed92cd50ca8063a89a9fa569046d41568891eff"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.5.1",
  "libc",
  "objc2 0.5.2",
@@ -3475,7 +3403,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.6.2",
  "libc",
  "objc2 0.6.5",
@@ -3496,7 +3424,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.5.1",
  "objc2 0.5.2",
  "objc2-core-location 0.2.2",
@@ -3509,7 +3437,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73ad74d880bb43877038da939b7427bba67e9dd42004a18b809ba7d87cee241c"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
 ]
@@ -3531,7 +3459,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "617fbf49e071c178c0b24c080767db52958f716d9eabdf0890523aeae54773ef"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.5.1",
  "objc2 0.5.2",
  "objc2-foundation 0.2.2",
@@ -3543,7 +3471,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b402a653efbb5e82ce4df10683b6b28027616a2715e90009947d50b8dd298fa"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
 ]
@@ -3554,7 +3482,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.6.2",
  "dispatch2",
  "libc",
@@ -3567,7 +3495,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "dispatch2",
  "objc2 0.6.5",
  "objc2-core-foundation",
@@ -3624,7 +3552,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0cde0dfb48d25d2b4862161a4d5fcc0e3c24367869ad306b0c9ec0073bfed92d"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-core-graphics",
@@ -3636,7 +3564,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d425caf1df73233f29fd8a5c3e5edbc30d2d4307870f802d18f00d83dc5141a6"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-core-graphics",
@@ -3655,7 +3583,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ee638a5da3799329310ad4cfa62fbf045d5f56e3ef5ba4149e7452dcf89d5a8"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.5.1",
  "libc",
  "objc2 0.5.2",
@@ -3667,7 +3595,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.6.2",
  "libc",
  "objc2 0.6.5",
@@ -3680,7 +3608,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "objc2 0.6.5",
  "objc2-core-foundation",
 ]
@@ -3703,7 +3631,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dd0cba1276f6023976a406a14ffa85e1fdd19df6b0f737b063b95f6c8c7aadd6"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.5.1",
  "objc2 0.5.2",
  "objc2-foundation 0.2.2",
@@ -3715,7 +3643,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.6.2",
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
@@ -3727,7 +3655,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e42bee7bff906b14b167da2bac5efe6b6a07e6f7c0a21a7308d40c960242dc7a"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.5.1",
  "objc2 0.5.2",
  "objc2-foundation 0.2.2",
@@ -3740,7 +3668,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-core-graphics",
@@ -3764,7 +3692,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8bb46798b20cd6b91cbd113524c490f1686f4c4e8f49502431415f3512e2b6f"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.5.1",
  "objc2 0.5.2",
  "objc2-cloud-kit 0.2.2",
@@ -3785,7 +3713,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.6.2",
  "objc2 0.6.5",
  "objc2-cloud-kit 0.3.2",
@@ -3817,7 +3745,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.5.1",
  "objc2 0.5.2",
  "objc2-core-location 0.2.2",
@@ -4002,7 +3930,7 @@ checksum = "839c8299360d2e998bdb106dc0a6cd71dcc5f4df51df1b620361bf50e283cca6"
 dependencies = [
  "bytemuck",
  "color",
- "kurbo 0.13.1",
+ "kurbo",
  "linebender_resource_handle",
  "smallvec",
 ]
@@ -4185,24 +4113,11 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
 name = "png"
-version = "0.17.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82151a2fc869e011c153adc57cf2789ccb8d9906ce52c0b39a6b5697749d7526"
-dependencies = [
- "bitflags 1.3.2",
- "crc32fast",
- "fdeflate",
- "flate2",
- "miniz_oxide",
-]
-
-[[package]]
-name = "png"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "crc32fast",
  "fdeflate",
  "flate2",
@@ -4300,18 +4215,10 @@ version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f86ba2052aebccc42cbbb3ed234b8b13ce76f75c3551a303cb2bcffcff12bb14"
 dependencies = [
- "bitflags 2.13.1",
- "getopts",
+ "bitflags",
  "memchr",
- "pulldown-cmark-escape",
  "unicase",
 ]
-
-[[package]]
-name = "pulldown-cmark-escape"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "007d8adb5ddab6f8e3f491ac63566a7d5002cc7ed73901f72057943fa71ae1ae"
 
 [[package]]
 name = "pxfm"
@@ -4428,7 +4335,7 @@ version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
 ]
 
 [[package]]
@@ -4437,7 +4344,7 @@ version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "07507be7b4a5f9f26eeb41eeaebb1f5a7ff29dfb29739facc21d35bf8b11c21e"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
 ]
 
 [[package]]
@@ -4445,20 +4352,6 @@ name = "renderdoc-sys"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
-
-[[package]]
-name = "resvg"
-version = "0.45.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8928798c0a55e03c9ca6c4c6846f76377427d2c1e1f7e6de3c06ae57942df43"
-dependencies = [
- "log",
- "pico-args",
- "rgb",
- "svgtypes 0.15.3",
- "tiny-skia 0.11.4",
- "usvg 0.45.1",
-]
 
 [[package]]
 name = "resvg"
@@ -4470,9 +4363,9 @@ dependencies = [
  "log",
  "pico-args",
  "rgb",
- "svgtypes 0.16.2",
- "tiny-skia 0.12.0",
- "usvg 0.48.1",
+ "svgtypes",
+ "tiny-skia",
+ "usvg",
 ]
 
 [[package]]
@@ -4526,7 +4419,7 @@ version = "1.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6fe4565b9518b83ef4f91bb47ce29620ca828bd32cb7e408f0062e9930ba190"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "errno",
  "libc",
  "linux-raw-sys",
@@ -4538,24 +4431,6 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
-
-[[package]]
-name = "rustybuzz"
-version = "0.20.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd3c7c96f8a08ee34eff8857b11b49b07d71d1c3f4e88f8a88d4c9e9f90b1702"
-dependencies = [
- "bitflags 2.13.1",
- "bytemuck",
- "core_maths",
- "log",
- "smallvec",
- "ttf-parser",
- "unicode-bidi-mirroring",
- "unicode-ccc",
- "unicode-properties",
- "unicode-script",
-]
 
 [[package]]
 name = "same-file"
@@ -4597,7 +4472,7 @@ dependencies = [
  "log",
  "memmap2",
  "smithay-client-toolkit",
- "tiny-skia 0.12.0",
+ "tiny-skia",
 ]
 
 [[package]]
@@ -4606,7 +4481,7 @@ version = "0.41.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8322aebea94a6cc288ff884e8a49bdbceef60206c400c6c46d22e62fc4fd91a6"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "cssparser",
  "derive_more",
  "log",
@@ -4811,7 +4686,7 @@ version = "0.21.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "74dc9ee14b0fdcb535f9556141bacac070c994a977d2240ee455d7438a617f00"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "calloop",
  "calloop-wayland-source",
  "cursor-icon",
@@ -4853,7 +4728,7 @@ dependencies = [
 [[package]]
 name = "softbuffer"
 version = "0.4.8"
-source = "git+https://github.com/enz1m/enzim-iced.git?rev=0832a95be1c9686a7af490ab1091804b44368777#0832a95be1c9686a7af490ab1091804b44368777"
+source = "git+https://github.com/enz1m/enzim-iced.git?rev=f1193451608079188e5c6a42cce75bb8691f8118#f1193451608079188e5c6a42cce75bb8691f8118"
 dependencies = [
  "as-raw-xcb-connection",
  "bytemuck",
@@ -4886,7 +4761,7 @@ version = "0.4.0+sdk-1.4.341.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
 ]
 
 [[package]]
@@ -4962,7 +4837,7 @@ dependencies = [
  "app_units",
  "arrayvec",
  "atomic_refcell",
- "bitflags 2.13.1",
+ "bitflags",
  "byteorder",
  "cssparser",
  "derive_more",
@@ -5039,7 +4914,7 @@ version = "0.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9febcb03f2b669ef06b3e8a5209e6280971ed55cecf83fbf3c0562fcf2aa2ec6"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "stylo_malloc_size_of",
 ]
 
@@ -5077,7 +4952,7 @@ version = "0.3.0-beta.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d932deb3145f9e1c4159d09237f7999a29632fba9125896abb364dab080e0c0"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "stylo",
  "stylo_atoms",
  "taffy",
@@ -5090,7 +4965,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "645d6bfe40eb6e86ebe9f2d2adadcbced41bfa96175de7cb13d4d178d27bc83d"
 dependencies = [
  "app_units",
- "bitflags 2.13.1",
+ "bitflags",
  "cssparser",
  "euclid",
  "malloc_size_of_derive",
@@ -5113,21 +4988,11 @@ checksum = "0193cc4331cfd2f3d2011ef287590868599a2f33c3e69bc22c1a3d3acf9e02fb"
 
 [[package]]
 name = "svgtypes"
-version = "0.15.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68c7541fff44b35860c1a7a47a7cadf3e4a304c457b58f9870d9706ece028afc"
-dependencies = [
- "kurbo 0.11.3",
- "siphasher",
-]
-
-[[package]]
-name = "svgtypes"
 version = "0.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f12b12995e3638c70618c1facb1ce65302f6a6f706b675f07c58a5d7391120e"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo",
  "siphasher",
 ]
 
@@ -5308,21 +5173,6 @@ dependencies = [
 
 [[package]]
 name = "tiny-skia"
-version = "0.11.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83d13394d44dae3207b52a326c0c85a8bf87f1541f23b0d143811088497b09ab"
-dependencies = [
- "arrayref",
- "arrayvec",
- "bytemuck",
- "cfg-if",
- "log",
- "png 0.17.16",
- "tiny-skia-path 0.11.4",
-]
-
-[[package]]
-name = "tiny-skia"
 version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47ffee5eaaf5527f630fb0e356b90ebdec84d5d18d937c5e440350f88c5a91ea"
@@ -5332,19 +5182,8 @@ dependencies = [
  "bytemuck",
  "cfg-if",
  "log",
- "png 0.18.1",
- "tiny-skia-path 0.12.0",
-]
-
-[[package]]
-name = "tiny-skia-path"
-version = "0.11.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9c9e7fc0c2e86a30b117d0462aa261b72b7a99b7ebd7deb3a14ceda95c5bdc93"
-dependencies = [
- "arrayref",
- "bytemuck",
- "strict-num",
+ "png",
+ "tiny-skia-path",
 ]
 
 [[package]]
@@ -5563,9 +5402,6 @@ name = "ttf-parser"
 version = "0.25.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
-dependencies = [
- "core_maths",
-]
 
 [[package]]
 name = "type-map"
@@ -5642,18 +5478,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5"
 
 [[package]]
-name = "unicode-bidi-mirroring"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5dfa6e8c60bb66d49db113e0125ee8711b7647b5579dc7f5f19c42357ed039fe"
-
-[[package]]
-name = "unicode-ccc"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce61d488bcdc9bc8b5d1772c404828b17fc481c0a582b5581e95fb233aef503e"
-
-[[package]]
 name = "unicode-ident"
 version = "1.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5673,12 +5497,6 @@ checksum = "5fd4f6878c9cb28d874b009da9e8d183b5abc80117c40bbd187a1fde336be6e8"
 dependencies = [
  "tinyvec",
 ]
-
-[[package]]
-name = "unicode-properties"
-version = "0.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7df058c713841ad818f1dc5d3fd88063241cc61f49f5fbea4b951e8cf5a8d71d"
 
 [[package]]
 name = "unicode-script"
@@ -5719,48 +5537,29 @@ dependencies = [
 
 [[package]]
 name = "usvg"
-version = "0.45.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80be9b06fbae3b8b303400ab20778c80bbaf338f563afe567cf3c9eea17b47ef"
-dependencies = [
- "base64",
- "data-url",
- "flate2",
- "fontdb 0.23.0",
- "imagesize 0.13.0",
- "kurbo 0.11.3",
- "log",
- "pico-args",
- "roxmltree 0.20.0",
- "rustybuzz",
- "simplecss",
- "siphasher",
- "strict-num",
- "svgtypes 0.15.3",
- "tiny-skia-path 0.11.4",
- "unicode-bidi",
- "unicode-script",
- "unicode-vo",
- "xmlwriter",
-]
-
-[[package]]
-name = "usvg"
 version = "0.48.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "977d0a4abdef933f424a99fe09f95576e089b90aebc6f016a3bc813762493e91"
 dependencies = [
+ "base64",
  "data-url",
- "imagesize 0.15.0",
- "kurbo 0.13.1",
+ "fontdb",
+ "harfrust",
+ "imagesize",
+ "kurbo",
  "log",
  "pico-args",
  "roxmltree 0.21.2",
  "simplecss",
  "siphasher",
+ "skrifa",
  "strict-num",
- "svgtypes 0.16.2",
- "tiny-skia-path 0.12.0",
+ "svgtypes",
+ "tiny-skia-path",
+ "unicode-bidi",
+ "unicode-script",
+ "unicode-vo",
+ "xmlwriter",
 ]
 
 [[package]]
@@ -5804,7 +5603,7 @@ dependencies = [
  "guillotiere 0.7.0",
  "log",
  "peniko",
- "png 0.18.1",
+ "png",
  "smallvec",
  "thiserror 2.0.19",
 ]
@@ -5947,7 +5746,7 @@ version = "0.31.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3c36a0f861ad76d0901f2800b46321410d9f73f2ea88aac0650d86c32688073"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "log",
  "rustix",
  "wayland-backend",
@@ -5960,7 +5759,7 @@ version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "625c5029dbd43d25e6aa9615e88b829a5cad13b2819c4ae129fdbb7c31ab4c7e"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "cursor-icon",
  "wayland-backend",
 ]
@@ -5982,7 +5781,7 @@ version = "0.32.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "23d0c813de3daa2ed6520af85a3bd49b0e722a3078506899aa9686fea58dc4b6"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "wayland-backend",
  "wayland-client",
  "wayland-scanner",
@@ -5994,7 +5793,7 @@ version = "20251230.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "91c6c3e7178e553d093d46999032bc79aafea9dedd71dd702c8ace7bbc25cf13"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
@@ -6007,7 +5806,7 @@ version = "0.3.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6e9567599ef23e09b8dad6e429e5738d4509dfc46b3b21f32841a304d16b29c8"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
@@ -6020,7 +5819,7 @@ version = "0.3.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2b6d8cf1eb2c1c31ed1f5643c88a6e53538129d4af80030c8cabd1f9fa884d91"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
@@ -6033,7 +5832,7 @@ version = "0.3.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "eb04e52f7836d7c7976c78ca0250d61e33873c34156a2a1fc9474828ec268234"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
@@ -6107,7 +5906,7 @@ version = "30.0.2"
 source = "git+https://github.com/enz1m/enzim-wgpu.git?rev=38c09dc3e4d3e6516cd9fadfbb39527fb79c03fc#38c09dc3e4d3e6516cd9fadfbb39527fb79c03fc"
 dependencies = [
  "arrayvec",
- "bitflags 2.13.1",
+ "bitflags",
  "bytemuck",
  "cfg-if",
  "cfg_aliases",
@@ -6138,7 +5937,7 @@ dependencies = [
  "arrayvec",
  "bit-set",
  "bit-vec",
- "bitflags 2.13.1",
+ "bitflags",
  "bytemuck",
  "cfg_aliases",
  "document-features",
@@ -6196,7 +5995,7 @@ dependencies = [
  "arrayvec",
  "ash",
  "bit-set",
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.6.2",
  "bytemuck",
  "cfg-if",
@@ -6256,7 +6055,7 @@ name = "wgpu-types"
 version = "30.0.2"
 source = "git+https://github.com/enz1m/enzim-wgpu.git?rev=38c09dc3e4d3e6516cd9fadfbb39527fb79c03fc#38c09dc3e4d3e6516cd9fadfbb39527fb79c03fc"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "bytemuck",
  "js-sys",
  "log",
@@ -6549,7 +6348,7 @@ dependencies = [
  "ahash",
  "android-activity",
  "atomic-waker",
- "bitflags 2.13.1",
+ "bitflags",
  "block2 0.6.2",
  "bytemuck",
  "calloop",
@@ -6687,7 +6486,7 @@ version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d039de8032a9a8856a6be89cea3e5d12fdd82306ab7c94d74e6deab2460651c5"
 dependencies = [
- "bitflags 2.13.1",
+ "bitflags",
  "dlib",
  "log",
  "once_cell",

@@ -29,6 +29,17 @@ Click any screenshot to enlarge. The screenshots use fictional messages and shar
 - Rich message viewing, attachments and composition.
 - Scheduled sends, undoable moves and desktop notifications.
 
+## Install with Flatpak
+
+Run these commands on an x86-64 Linux desktop with Flatpak.
+
+```sh
+flatpak remote-add --user --if-not-exists enzim https://flatpak.enzim.dev/enzim.flatpakrepo
+flatpak install --user enzim dev.enzim.Mail
+```
+
+If the launcher opens an older build, see [Flatpak troubleshooting](https://enzim.dev/docs/apps#install-with-flatpak).
+
 ## Build and run
 
 Use Rust **1.99.1** (minimum **1.95**), a C/C++ toolchain, and pkg-config.
@@ -55,7 +66,7 @@ setup on an empty profile.
 
 ## Files and desktop integration
 
-The [desktop entry](assets/io.github.enzui.Mail.desktop) advertises
+The [desktop entry](assets/dev.enzim.Mail.desktop) advertises
 `mailto:` support. Install the entry and SVG icon to make Mail available to
 the desktop. Select attachment files with the file picker or drop them into a draft.
 

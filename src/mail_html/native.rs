@@ -93,7 +93,8 @@ impl Page {
         if request.source.len() > 4 * 1024 * 1024 {
             return Err("HTML document exceeds the display budget".into());
         }
-        let (html, allowed) = approved_document(&request.source, request.images_allowed);
+        let (html, allowed) =
+            approved_document(&request.source, request.images_allowed, &request.inline);
         let shell = Arc::new(Shell {
             wake: Arc::clone(wake),
             revision: AtomicU64::new(1),
@@ -117,10 +118,10 @@ impl Page {
                 )),
                 html_parser_provider: Some(Arc::new(HtmlProvider)),
                 style_threading: blitz_dom::StyleThreading::Sequential,
-                net_provider: Some(Arc::new(resources::Images::new(
-                    allowed,
-                    Arc::clone(&cancelled),
-                ))),
+                net_provider: Some(Arc::new(
+                    resources::Images::new(allowed, Arc::clone(&cancelled))
+                        .with_inline(Arc::clone(&request.inline)),
+                )),
                 shell_provider: Some(Arc::clone(&shell) as _),
                 navigation_provider: Some(Arc::clone(&shell) as _),
                 ..Default::default()
@@ -413,6 +414,12 @@ impl NativeHost {
                     }
                 }
                 Command::Render(request) => {
+                    request.readable.get_or_init(|| {
+                        crate::model::html::sanitize_and_render_html(
+                            &request.source,
+                            crate::model::html::SanitizeOptions::SAFE,
+                        )
+                    });
                     self.pages.retain(|page| page.id != request.id);
                     while self.pages.len() >= 4 {
                         self.pages.remove(0);
@@ -431,7 +438,7 @@ impl NativeHost {
                         Ok(page) => self.pages.push(page),
                         Err(error) => {
                             if let RenderFailure::Document(message) = error {
-                                eprintln!("mail-app: {message}");
+                                eprintln!("enzim-mail: {message}");
                             }
                             let _ = self.events.try_send(Event::Failed { id, token });
                         }

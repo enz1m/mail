@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.enzui.Mail</id>
+  <id>dev.enzim.Mail</id>
   <name>Mail</name>
   <summary>Manage local mail, drafts, rules and attachments</summary>
   <summary xml:lang="de">Lokale E-Mails, Entwürfe, Regeln und Anhänge verwalten</summary>
@@ -9,7 +9,7 @@
   <project_license>MIT</project_license>
   <url type="homepage">https://github.com/enz1m/mail</url>
   <url type="bugtracker">https://github.com/enz1m/mail/issues</url>
-  <developer id="io.github.enzui">
+  <developer id="dev.enzim">
     <name>enzUI contributors</name>
   </developer>
   <description>
@@ -19,17 +19,44 @@
        outgoing messages over TLS-protected SMTP. Drafts and queued messages
        remain available locally while offline.</p>
   </description>
-  <launchable type="desktop-id">io.github.enzui.Mail.desktop</launchable>
+  <launchable type="desktop-id">dev.enzim.Mail.desktop</launchable>
   <provides>
-    <binary>mail-app</binary>
+    <binary>enzim-mail</binary>
   </provides>
   <categories>
     <category>Network</category>
     <category>Email</category>
   </categories>
-  <icon type="stock">io.github.enzui.Mail</icon>
+  <icon type="stock">dev.enzim.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.24" date="2026-12-16"><description><p>Screen readers can now see and read the app.</p></description></release>
+    <release version="0.1.23" date="2026-12-16"><description><p>The app command is now enzim-mail, and integration with the desktop uses the dev.enzim service names.</p></description></release>
+    <release version="0.1.22" date="2026-12-15"><description><p>The app ID is now dev.enzim.Mail.</p></description></release>
+    <release version="0.1.20" date="2026-12-12">
+      <description><p>Print message prints the headers and visible text without loading remote content, and mail and sign-in connections follow the desktop proxy settings.</p></description>
+    </release>
+    <release version="0.1.19" date="2026-12-12">
+      <description><p>A notification about one new message offers Reply, and opening a message from a notification keeps the draft you were writing.</p></description>
+    </release>
+    <release version="0.1.18" date="2026-12-12">
+      <description><p>Subject search needs fewer server round trips, sync works in bounded steps and keeps only messages that match the mailbox, and long new messages download when opened. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>
+    </release>
+    <release version="0.1.17" date="2026-12-12">
+      <description><p>Opens faster and uses less memory.</p></description>
+    </release>
+    <release version="0.1.16" date="2026-12-10">
+      <description><p>Interface and accessibility improvements.</p></description>
+    </release>
+    <release version="0.1.15" date="2026-12-09">
+      <description><p>Thread summaries use your language, desktop search results show local times, and Mail tells you when it blocks remote images. Press Ctrl+F to focus search.</p></description>
+    </release>
+    <release version="0.1.14" date="2026-12-07">
+      <description><p>Sent mail is dated, threads correctly, handles non-ASCII names and subjects, and is saved to your Sent folder. Inline images show, addresses with quoted names and commas work, and malformed addresses are refused.</p></description>
+    </release>
+    <release version="0.1.13" date="2026-12-06">
+      <description><p>Older messages you load stay loaded when you change your search, and messages deleted on the server are removed even when they are outside the sync window.</p></description>
+    </release>
     <release version="0.1.12" date="2026-12-03">
       <description><p>Save attachments to folders selected in the desktop file chooser.</p></description>
     </release>

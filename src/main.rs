@@ -179,6 +179,7 @@ const CLOSE_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 const CLOSE_RETRY_INTERVAL: Duration = Duration::from_millis(200);
 const BLOCKING_RETRY_INTERVAL: Duration = Duration::from_millis(200);
 const MAILBOX_SYNC_INTERVAL: Duration = Duration::from_secs(5 * 60);
+const OLDER_MAIL_CHECK_INTERVAL: Duration = Duration::from_mins(15);
 const MAILBOX_SYNC_RETRY_DELAYS: [Duration; 6] = [
     Duration::from_secs(2),
     Duration::from_secs(5),
@@ -363,6 +364,7 @@ pub(crate) struct State {
     notifications: enzui_iced_core::persist::Tracked<notification_settings::NotificationSettings>,
     message_plain_text: HashMap<String, bool>,
     quoted_text_expanded: HashSet<String>,
+    older_mail_checks: HashMap<(String, MailboxKind), Instant>,
     older_mailboxes_exhausted: HashSet<(String, MailboxKind)>,
     conversation_scroll: enzui_iced_widgets::scroll_view::ScrollTranslation,
     attachment_reminder_open: bool,
@@ -389,6 +391,10 @@ pub(crate) struct State {
     // Previews of the open conversation's attachments, by payload id, and the
     // conversation and store generation they were gathered for.
     attachment_previews: std::collections::HashMap<String, AttachmentPreview>,
+    // Inline `cid:` images per message id; `None` while they load.
+    inline_images: std::collections::HashMap<String, Option<mail_html::InlineImages>>,
+    // The submitted MIME of the Outbox item in flight, kept for its Sent APPEND.
+    sent_copy_mime: Option<(String, std::sync::Arc<[u8]>)>,
     previews_for: Option<(String, u64)>,
     // Messages a server search added; kept from sync retirement until the
     // search changes, then dropped.
@@ -516,7 +522,7 @@ fn main() -> std::process::ExitCode {
 }
 
 fn run_main() -> std::process::ExitCode {
-    enzui_iced_core::crash_report::CrashReporter::for_app("mail-app", env!("CARGO_PKG_VERSION"));
+    enzui_iced_core::crash_report::CrashReporter::for_app("enzim-mail", env!("CARGO_PKG_VERSION"));
     // Attachment rows draw icon-theme artwork; find the theme off the UI thread.
     enzui_iced_widgets::file_icon::prewarm_icon_theme();
     #[cfg(feature = "center")]
@@ -532,14 +538,14 @@ fn run_main() -> std::process::ExitCode {
                     Ok(Some(state)) => run_gui(Some(state)),
                     Ok(None) => std::process::ExitCode::SUCCESS,
                     Err(error) => {
-                        eprintln!("mail-app: background mode: {error}");
+                        eprintln!("enzim-mail: background mode: {error}");
                         std::process::ExitCode::FAILURE
                     }
                 };
             }
             Ok(LaunchMode::Gui) => {}
             Err(error) => {
-                eprintln!("mail-app: {error}");
+                eprintln!("enzim-mail: {error}");
                 return std::process::ExitCode::from(2);
             }
         }
@@ -572,7 +578,7 @@ fn run_gui(presented: Option<State>) -> std::process::ExitCode {
             Ok(background::DesktopClaim::Independent) => {}
             Err(error) => {
                 // Never start a second instance beside one that refused.
-                eprintln!("mail-app: could not reach the running instance: {error}");
+                eprintln!("enzim-mail: could not reach the running instance: {error}");
                 return std::process::ExitCode::FAILURE;
             }
         }
@@ -586,7 +592,7 @@ fn run_gui(presented: Option<State>) -> std::process::ExitCode {
             InstanceStart::Forwarded => return std::process::ExitCode::SUCCESS,
             InstanceStart::Owner(_, _) => {
                 // Mail must not write beside an owner that refused a forwarded launch.
-                eprintln!("mail-app: could not establish shared desktop ownership");
+                eprintln!("enzim-mail: could not establish shared desktop ownership");
                 return std::process::ExitCode::FAILURE;
             }
         }
@@ -636,7 +642,7 @@ fn run_gui(presented: Option<State>) -> std::process::ExitCode {
     match result {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("mail-app: {error}");
+            eprintln!("enzim-mail: {error}");
             std::process::ExitCode::FAILURE
         }
     }
@@ -653,7 +659,7 @@ mod reducer_tests;
 mod composer_document_tests;
 
 // Window and desktop-entry identities must agree for grouping, icons and activation.
-const DESKTOP_APP_ID: &str = "io.github.enzui.Mail";
+const DESKTOP_APP_ID: &str = "dev.enzim.Mail";
 
 fn with_desktop_identity(settings: iced::window::Settings) -> iced::window::Settings {
     enzui_iced_widgets::app_shell::DesktopApplicationIdentity::new(DESKTOP_APP_ID)

@@ -592,6 +592,12 @@ impl State {
             self.html_reader.allocated(request, result);
             return self.update_html_reader();
         }
+        if let Message::InlineImagesLoaded(id, images) = msg {
+            if let Some(slot) = self.inline_images.get_mut(&id) {
+                *slot = Some(images.unwrap_or_default());
+            }
+            return self.update_html_reader();
+        }
         if let Message::HtmlInput(view, input) = msg {
             self.html_reader.input(view, input);
             return Task::none();
@@ -605,7 +611,7 @@ impl State {
             // filters do not apply to them.
             Message::ApplicationWake => return self.application_wake(),
             Message::BackgroundTaskRefused(error) => {
-                eprintln!("mail-app: background task refused: {error}");
+                eprintln!("enzim-mail: background task refused: {error}");
                 return Task::none();
             }
             Message::CenterDeadline => return self.center_deadline(),
@@ -632,6 +638,13 @@ impl State {
         let schedule_local_save = !matches!(&msg, Message::LocalStateSaved(..));
         let schedule_payload_cleanup = !matches!(&msg, Message::AttachmentCleanupFinished(..));
 
+        let opened = matches!(
+            msg,
+            Message::SelectConversation { .. }
+                | Message::SelectNextConversation
+                | Message::SelectPreviousConversation
+                | Message::SelectSearchResult(_)
+        );
         let task = self.update_impl(msg);
         let html_after = (
             self.store.generation(),
@@ -644,7 +657,12 @@ impl State {
         } else {
             Task::none()
         };
-        let task = Task::batch([task, html]);
+        let bodies = if (opened || html_before.1 != html_after.1) && !self.compose.open {
+            self.queue_selected_bodies()
+        } else {
+            Task::none()
+        };
+        let task = Task::batch([task, html, bodies]);
         let send_reconciliation = self.reconcile_undo_send_toast_removals();
         #[cfg(feature = "center")]
         self.reconcile_review();
@@ -809,6 +827,7 @@ impl State {
             | Message::HtmlTick
             | Message::HtmlInput(..)
             | Message::HtmlAllocated(..)
+            | Message::InlineImagesLoaded(..)
             | Message::HtmlNativeReady(..) => Task::none(),
             #[cfg(feature = "center")]
             Message::Center(event) => self.center_event(event),
@@ -1062,6 +1081,8 @@ impl State {
             | Message::MailOperationFinished(..)
             | Message::RetryMailOperation
             | Message::CancelMailOperation
+            | Message::PrintMessage(..)
+            | Message::PrintFinished(..)
             | Message::DismissMailNotice
             | Message::HideNotice(..)
             | Message::LoadOlderMailbox

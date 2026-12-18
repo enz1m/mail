@@ -52,11 +52,11 @@ impl AppInstance {
             }
             // A refused forward must never start a second owner of the same identity.
             Err(error @ (Error::Forward(_) | Error::NameNotAcquired(_))) => {
-                eprintln!("mail-app: the running instance did not take this launch: {error}");
+                eprintln!("enzim-mail: the running instance did not take this launch: {error}");
                 InstanceStart::Forwarded
             }
             Err(error) => {
-                eprintln!("mail-app: no session bus instance: {error}");
+                eprintln!("enzim-mail: no session bus instance: {error}");
                 InstanceStart::Owner(Self::with_service(None), intent)
             }
         }

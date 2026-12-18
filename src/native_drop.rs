@@ -75,6 +75,21 @@ impl State {
     }
 }
 
+// The document portal must be able to resolve the backing file outside
+// Flatpak's private temporary filesystem.
+fn staging_directory(cache: Option<&std::path::Path>) -> std::io::Result<tempfile::TempDir> {
+    use std::os::unix::fs::PermissionsExt;
+    let mut builder = tempfile::Builder::new();
+    builder
+        .prefix("enz-mail-drag-")
+        .permissions(std::fs::Permissions::from_mode(0o700));
+    match cache {
+        Some(root) if root.is_absolute() => builder.tempdir_in(root),
+        Some(_) => Err(std::io::ErrorKind::InvalidInput.into()),
+        None => builder.tempdir(),
+    }
+}
+
 pub(crate) fn attachment_source<'a>(
     content: iced::Element<'a, crate::Message>,
     store: &crate::attachment_store::AttachmentStore,
@@ -90,10 +105,14 @@ pub(crate) fn attachment_source<'a>(
         if cancel.is_terminal() {
             return Err("Drag cancelled".into());
         }
-        let directory = tempfile::Builder::new()
-            .prefix("enz-mail-drag-")
-            .tempdir()
-            .map_err(|error| error.to_string())?;
+        let cache = if std::path::Path::new("/.flatpak-info").exists() {
+            Some(std::path::PathBuf::from(
+                std::env::var_os("XDG_CACHE_HOME").ok_or("Missing application cache")?,
+            ))
+        } else {
+            None
+        };
+        let directory = staging_directory(cache.as_deref()).map_err(|error| error.to_string())?;
         let path = directory
             .path()
             .join(crate::attachment_store::bounded_display_name(
@@ -105,12 +124,40 @@ pub(crate) fn attachment_source<'a>(
         if cancel.is_terminal() {
             return Err("Drag cancelled".into());
         }
-        Ok(enzui_iced_widgets::file_drag::PreparedFiles::owned(
-            vec![path],
-            directory,
-        ))
+        let files = enzui_iced_widgets::file_drag::PreparedFiles::owned(vec![path], directory);
+        Ok(if cache.is_some() {
+            files.portal_only()
+        } else {
+            files
+        })
     })
     .key(source_key)
     .allows_captured_press(true)
     .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn private_attachment_staging_lives_until_source_completion() {
+        let cache = tempfile::tempdir().unwrap();
+        let directory = staging_directory(Some(cache.path())).unwrap();
+        let path = directory.path().join("letter.txt");
+        assert!(path.starts_with(cache.path()));
+        assert_eq!(
+            directory.path().metadata().unwrap().permissions().mode() & 0o777,
+            0o700
+        );
+        std::fs::write(&path, "sample").unwrap();
+        let export =
+            enzui_iced_widgets::file_drag::PreparedFiles::owned(vec![path.clone()], directory)
+                .portal_only();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "sample");
+        drop(export);
+        assert!(!path.exists());
+        assert!(staging_directory(Some(std::path::Path::new("relative"))).is_err());
+    }
 }

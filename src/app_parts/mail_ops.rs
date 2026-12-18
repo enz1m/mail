@@ -143,25 +143,45 @@ impl State {
                     config: config.clone(),
                     secret,
                     known: Vec::new(),
+                    bodies: Vec::new(),
+                    check_older: Vec::new(),
                 },
             ),
             MailIntent::SyncMailbox {
                 config, mailbox, ..
-            } => self.mail_backend.sync_mailbox(
-                generation,
-                backend::curl_backend::SyncRequest {
-                    config: config.clone(),
-                    secret,
-                    known: self.known_uids(&config.id, *mailbox),
-                },
-                *mailbox,
-            ),
+            } => {
+                let key = (config.id.clone(), *mailbox);
+                let now = Instant::now();
+                let check_older = if self
+                    .older_mail_checks
+                    .get(&key)
+                    .is_none_or(|last| now.duration_since(*last) >= OLDER_MAIL_CHECK_INTERVAL)
+                {
+                    self.older_mail_checks.insert(key, now);
+                    self.mailbox_uids(&config.id, *mailbox, |_| true)
+                } else {
+                    Vec::new()
+                };
+                self.mail_backend.sync_mailbox(
+                    generation,
+                    backend::curl_backend::SyncRequest {
+                        config: config.clone(),
+                        secret,
+                        known: self.known_uids(&config.id, *mailbox),
+                        bodies: self.selected_bodies(&config.id, *mailbox),
+                        check_older,
+                    },
+                    *mailbox,
+                )
+            }
             MailIntent::ProbeAccountEdit(config) => self.mail_backend.probe(
                 generation,
                 backend::curl_backend::SyncRequest {
                     config: config.clone(),
                     secret,
                     known: Vec::new(),
+                    bodies: Vec::new(),
+                    check_older: Vec::new(),
                 },
             ),
             MailIntent::SearchServer {
@@ -174,7 +194,12 @@ impl State {
                 backend::curl_backend::SyncRequest {
                     config: config.clone(),
                     secret,
-                    known: self.known_uids(&config.id, *mailbox),
+                    known: self.mailbox_uids(&config.id, *mailbox, |message| {
+                        !message.body_state.is_deferred()
+                            || !backend::curl_backend::search_needs_body(criteria)
+                    }),
+                    bodies: Vec::new(),
+                    check_older: Vec::new(),
                 },
                 *mailbox,
                 criteria.clone(),
@@ -233,6 +258,8 @@ impl State {
                     });
                     return Task::none();
                 };
+                let mime: std::sync::Arc<[u8]> = mime.into();
+                self.sent_copy_mime = Some((pending_id.clone(), std::sync::Arc::clone(&mime)));
                 self.mail_backend.submit(
                     generation,
                     backend::curl_backend::SendRequest {
@@ -244,6 +271,14 @@ impl State {
                     },
                 )
             }
+            MailIntent::AppendSent { config, mime } => self.mail_backend.append_sent(
+                generation,
+                backend::curl_backend::AppendRequest {
+                    config: config.clone(),
+                    mime: std::sync::Arc::clone(mime),
+                    secret,
+                },
+            ),
         };
         self.mail_cancel = Some((generation, operation.cancel_handle()));
         Task::perform(operation.finish(), |(generation, result)| {
@@ -412,11 +447,12 @@ impl State {
         {
             return None;
         }
-        let uid = self
-            .known_uids(&config.id, mailbox)
-            .iter()
-            .map(|(_, uid)| *uid)
-            .min()?;
+        let uid = self.store.oldest_mailbox_uid(&config.id, mailbox, || {
+            self.known_uids(&config.id, mailbox)
+                .into_iter()
+                .map(|(_, uid)| uid)
+                .min()
+        })?;
         (uid > 1).then_some((config, mailbox, uid))
     }
 
@@ -597,7 +633,7 @@ impl State {
         MailNotice {
             title: crate::l10n::message(
                 "mail-notice-could-not-complete",
-                &[("value1", (intent.label()).to_owned())],
+                &[("value1", crate::l10n::tr(intent.label()))],
             ),
             body: body.to_owned(),
             retryable: !matches!(
@@ -880,6 +916,8 @@ impl State {
             .retain(|message| message.account_id != account_id);
         self.store.accounts.retain(|item| item.id != account_id);
         self.forget_inbox_watch(&account_id);
+        self.older_mail_checks
+            .retain(|(id, _), _| *id != account_id);
         self.mail_queue
             .retain(|intent| intent.config().id != account_id);
         if self

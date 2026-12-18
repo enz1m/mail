@@ -70,6 +70,10 @@ impl std::fmt::Debug for OAuthHandoff {
 }
 
 // Debug output contains only the event kind because payloads can contain credentials or mail content.
+#[expect(
+    clippy::enum_variant_names,
+    reason = "message commands use workflow-specific names"
+)]
 #[derive(Clone)]
 pub(crate) enum Message {
     Theme(Box<ThemeEvent>),
@@ -120,6 +124,7 @@ pub(crate) enum Message {
     QuickReplySend,
     QuickReplyExpand,
     AttachmentPreviewLoaded(String, Option<PreviewPayload>),
+    InlineImagesLoaded(String, Option<crate::mail_html::InlineImages>),
     SearchServer,
     Unsubscribe(String),
     UnsubscribeFinished(String, Result<(), String>),
@@ -159,6 +164,8 @@ pub(crate) enum Message {
     RetryMailOperation,
     CancelMailOperation,
     DismissMailNotice,
+    PrintMessage(String),
+    PrintFinished(Option<bool>),
     // Closes a corner notice that only its cause can clear, until it changes.
     HideNotice(String),
     RefreshMailbox,
@@ -540,6 +547,7 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::QuickReplyExpand => "QuickReplyExpand",
             Self::SearchServer => "SearchServer",
             Self::AttachmentPreviewLoaded(..) => "AttachmentPreviewLoaded",
+            Self::InlineImagesLoaded(..) => "InlineImagesLoaded",
             Self::Unsubscribe(..) => "Unsubscribe",
             Self::UnsubscribeFinished(..) => "UnsubscribeFinished",
             Self::ConfirmOpenUrl(..) => "ConfirmOpenUrl",
@@ -558,6 +566,8 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::MailOperationFinished(..) => "MailOperationFinished",
             Self::RetryMailOperation => "RetryMailOperation",
             Self::CancelMailOperation => "CancelMailOperation",
+            Self::PrintMessage(..) => "PrintMessage",
+            Self::PrintFinished(..) => "PrintFinished",
             Self::DismissMailNotice => "DismissMailNotice",
             Self::HideNotice(..) => "HideNotice",
             Self::RefreshMailbox => "RefreshMailbox",

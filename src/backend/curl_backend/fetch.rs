@@ -1,5 +1,6 @@
 use super::mime::{
-    ParsedMessageContent, address_parts, list_unsubscribe, parse_internal_date, parse_mime_message,
+    ParsedMessageContent, address_parts, header_value, list_unsubscribe, parse_internal_date,
+    parse_mime_message,
 };
 use super::transport::mailbox_identity_token;
 use super::types::{
@@ -219,7 +220,13 @@ pub(super) fn retained_fetched_message_bytes(fetched: &FetchedMessage) -> MailRe
     if let Some(value) = &message.body_html {
         checked_add_retained(&mut bytes, value.capacity())?;
     }
-    if let Some(value) = &message.in_reply_to {
+    for value in [&message.in_reply_to, &message.message_id]
+        .into_iter()
+        .flatten()
+    {
+        checked_add_retained(&mut bytes, value.capacity())?;
+    }
+    for value in &message.references {
         checked_add_retained(&mut bytes, value.capacity())?;
     }
     if let MessageLocation::Folder(value) = &message.location {
@@ -477,10 +484,11 @@ pub(super) fn parse_fetch_messages_with_admission(
             continue;
         };
         let mut uid = None;
-        let mut flags = Vec::new();
+        let mut flags = None;
         let mut date = None;
         let mut envelope = None;
         let mut raw_message = None;
+        let mut full_size = None;
         let mut date_seen = false;
         let mut body_seen = false;
         let mut duplicate_structure = false;
@@ -493,7 +501,19 @@ pub(super) fn parse_fetch_messages_with_admission(
                         uid = Some(value);
                     }
                 }
-                AttributeValue::Flags(value) => flags = value,
+                AttributeValue::Flags(value) => {
+                    if flags.replace(value).is_some() {
+                        return Err(MailFailure::new(
+                            MailFailureKind::Protocol,
+                            "duplicate IMAP FLAGS",
+                        ));
+                    }
+                }
+                AttributeValue::Rfc822Size(size) => {
+                    if full_size.replace(size).is_some() {
+                        duplicate_structure = true;
+                    }
+                }
                 AttributeValue::InternalDate(value) => {
                     if date_seen {
                         duplicate_structure = true;
@@ -552,6 +572,17 @@ pub(super) fn parse_fetch_messages_with_admission(
                 ));
             }
         };
+        let flags = flags
+            .ok_or_else(|| MailFailure::new(MailFailureKind::Protocol, "IMAP FLAGS missing"))?;
+        let full_size = full_size.ok_or_else(|| {
+            MailFailure::new(MailFailureKind::Protocol, "IMAP RFC822.SIZE missing")
+        })?;
+        if (full_size as usize) < raw_message.len() {
+            return Err(MailFailure::new(
+                MailFailureKind::Protocol,
+                "IMAP body exceeds its declared size",
+            ));
+        }
         let (sender_name, sender_email) = envelope
             .from
             .as_deref()
@@ -565,8 +596,9 @@ pub(super) fn parse_fetch_messages_with_admission(
             .as_deref()
             .unwrap_or_default()
             .iter()
-            .map(|address| address_parts(address).1)
-            .filter(|address| !address.is_empty())
+            .map(address_parts)
+            .filter(|(_, email)| !email.is_empty())
+            .map(|(name, email)| crate::model::compose::format_address(&name, &email))
             .collect();
         let subject = envelope
             .subject
@@ -602,14 +634,20 @@ pub(super) fn parse_fetch_messages_with_admission(
                 has_remote_content: false,
                 has_inline_image: false,
             }
-        } else if raw_message.len() > MAX_MESSAGE_BODY_BYTES as usize {
+        } else if raw_message.len() > MAX_MESSAGE_BODY_BYTES as usize
+            || full_size as usize > raw_message.len()
+        {
             ParsedMessageContent {
                 body: String::new(),
                 preview: String::new(),
                 body_html: None,
                 body_state: MessageBodyState::Incomplete {
                     retained_bytes: 0,
-                    limit_bytes: MAX_MESSAGE_BODY_BYTES,
+                    limit_bytes: if full_size <= MAX_MESSAGE_BODY_BYTES {
+                        (raw_message.len() as u32).clamp(1, MAX_MESSAGE_BODY_BYTES)
+                    } else {
+                        MAX_MESSAGE_BODY_BYTES
+                    },
                 },
                 selected_part: "RFC822".to_owned(),
                 attachments: Vec::new(),
@@ -641,6 +679,7 @@ pub(super) fn parse_fetch_messages_with_admission(
                 size: u64::try_from(decoded.bytes.len()).unwrap_or(u64::MAX),
                 payload_id: None,
                 payload_identity: None,
+                content_id: decoded.content_id,
             };
             attachment_completions.push(AttachmentCompletion {
                 identity: ImapContentIdentity {
@@ -677,26 +716,37 @@ pub(super) fn parse_fetch_messages_with_admission(
             in_reply_to: envelope
                 .in_reply_to
                 .as_deref()
-                .map(|value| String::from_utf8_lossy(value).into_owned()),
+                .map(|value| String::from_utf8_lossy(value).into_owned())
+                .and_then(|value| crate::model::address::message_ids(&value).pop()),
             body_state: parsed.body_state,
-            references: Vec::new(),
+            references: header_value(raw_message, "references")
+                .map(|value| crate::model::address::message_ids(&value))
+                .unwrap_or_default(),
             snoozed_until: None,
             send_at: None,
+            message_id: envelope
+                .message_id
+                .as_deref()
+                .map(|value| String::from_utf8_lossy(value).into_owned())
+                .or_else(|| header_value(raw_message, "message-id"))
+                .and_then(|value| crate::model::address::message_ids(&value).pop()),
             cc: envelope
                 .cc
                 .as_deref()
                 .unwrap_or_default()
                 .iter()
-                .map(|address| address_parts(address).1)
-                .filter(|address| !address.is_empty())
+                .map(address_parts)
+                .filter(|(_, email)| !email.is_empty())
+                .map(|(name, email)| crate::model::compose::format_address(&name, &email))
                 .collect(),
             bcc: envelope
                 .bcc
                 .as_deref()
                 .unwrap_or_default()
                 .iter()
-                .map(|address| address_parts(address).1)
-                .filter(|address| !address.is_empty())
+                .map(address_parts)
+                .filter(|(_, email)| !email.is_empty())
+                .map(|(name, email)| crate::model::compose::format_address(&name, &email))
                 .collect(),
             unsubscribe: list_unsubscribe(raw_message),
         };

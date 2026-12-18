@@ -24,28 +24,16 @@ pub(super) fn perform_imap(
     command: Option<&str>,
     limit: usize,
 ) -> MailResult<Vec<u8>> {
-    perform_imap_on(
-        &mut Easy::new(),
-        config,
-        secret,
-        cancel,
-        url,
-        command,
-        limit,
-    )
-}
-
-pub(super) fn perform_imap_on(
-    easy: &mut Easy,
-    config: &AccountConfig,
-    secret: &Secret,
-    cancel: &AtomicBool,
-    url: &str,
-    command: Option<&str>,
-    limit: usize,
-) -> MailResult<Vec<u8>> {
     retry_with_fresh_token(config, secret, || {
-        perform_imap_once(easy, config, secret, cancel, url, command, limit)
+        perform_imap_once(
+            &mut Easy::new(),
+            config,
+            secret,
+            cancel,
+            url,
+            command,
+            limit,
+        )
     })
 }
 
@@ -168,7 +156,7 @@ pub(super) fn validate_submission_config(config: &AccountConfig) -> MailResult<(
 }
 
 pub(super) fn submit_message(
-    request: SendRequest,
+    request: &SendRequest,
     cancel: Arc<AtomicBool>,
     smtp_wire: Arc<SmtpWireState>,
 ) -> MailResult<()> {
@@ -194,6 +182,14 @@ pub(super) fn submit_message(
         recipients.add(recipient).map_err(mail_transport_failure)?;
     }
     drop(sender);
+    if needs_smtputf8(&request.envelope_from, &request.recipients)
+        && !smtp_offers_utf8(&request.config, &request.secret, &endpoint, &cancel)?
+    {
+        return Err(MailFailure::new(
+            MailFailureKind::InternationalAddress,
+            "SMTP server does not offer SMTPUTF8 for a non-ASCII address",
+        ));
+    }
     let credential = Credential::for_account(&request.config, &request.secret)?;
     let mut easy = Easy::new();
     configure_common(
@@ -211,7 +207,7 @@ pub(super) fn submit_message(
     })?)
     .map_err(curl_failure)?;
     let mut offset = 0usize;
-    let mime = request.mime;
+    let mime = Arc::clone(&request.mime);
     // libcurl requests upload bytes only after SMTP accepts the DATA command.
     let wire_flag = Arc::clone(&smtp_wire);
     easy.read_function(move |buffer| {
@@ -256,6 +252,106 @@ pub(super) fn submit_message(
     sent
 }
 
+// RFC 6531: an address outside ASCII may be transmitted only through
+// SMTPUTF8, and libcurl requests it only when the server offers it.
+pub(super) fn needs_smtputf8(sender: &str, recipients: &[String]) -> bool {
+    !sender.is_ascii() || recipients.iter().any(|recipient| !recipient.is_ascii())
+}
+
+// Asks the submission server for its EHLO extensions on a separate
+// signed-in connection that never starts a mail transaction.
+fn smtp_offers_utf8(
+    config: &AccountConfig,
+    secret: &Secret,
+    endpoint: &SmtpEndpoint,
+    cancel: &AtomicBool,
+) -> MailResult<bool> {
+    let credential = Credential::for_account(config, secret)?;
+    let mut easy = Easy::new();
+    configure_common(&mut easy, &endpoint.url, &config.smtp.username, &credential)?;
+    if endpoint.require_ssl {
+        let mut transport = MailTransport::new(&mut easy);
+        transport
+            .set_require_ssl()
+            .map_err(mail_transport_failure)?;
+        let _ = transport.release();
+    }
+    easy.connect_only(true).map_err(curl_failure)?;
+    easy.perform()
+        .map_err(|error| transfer_failure(error, cancel))?;
+    let deadline = std::time::Instant::now() + CONNECT_TIMEOUT;
+    let mut request: &[u8] = b"EHLO enzui.invalid\r\n";
+    while !request.is_empty() {
+        match easy.send(request) {
+            Ok(sent) => request = &request[sent..],
+            Err(error) if error.is_again() => smtp_probe_wait(cancel, deadline)?,
+            Err(error) => return Err(transfer_failure(error, cancel)),
+        }
+    }
+    let mut response = Vec::new();
+    let mut buf = [0_u8; 4096];
+    let lines = loop {
+        if let Some(lines) = ehlo_reply_lines(&response)? {
+            break lines;
+        }
+        match easy.recv(&mut buf) {
+            Ok(0) => return Err(server_closed()),
+            Ok(read) => response.extend_from_slice(&buf[..read]),
+            Err(error) if error.is_again() => smtp_probe_wait(cancel, deadline)?,
+            Err(error) => return Err(transfer_failure(error, cancel)),
+        }
+    };
+    let _ = easy.send(b"QUIT\r\n");
+    Ok(lines.iter().any(|line| {
+        line.get(4..)
+            .and_then(|keyword| keyword.split_whitespace().next())
+            .is_some_and(|keyword| keyword.eq_ignore_ascii_case("SMTPUTF8"))
+    }))
+}
+
+// The complete multi-line EHLO reply in `response`, or `None` while the final
+// `250 ` line has not arrived.
+pub(super) fn ehlo_reply_lines(response: &[u8]) -> MailResult<Option<Vec<String>>> {
+    if response.len() > MAX_CONTROL_RESPONSE_BYTES {
+        return Err(response_too_large());
+    }
+    let text = String::from_utf8_lossy(response);
+    let mut lines = Vec::new();
+    for line in text.split_inclusive("\r\n") {
+        let Some(line) = line.strip_suffix("\r\n") else {
+            return Ok(None);
+        };
+        if !line.starts_with("250") {
+            return Err(MailFailure::new(
+                MailFailureKind::Protocol,
+                "SMTP EHLO was refused",
+            ));
+        }
+        lines.push(line.to_owned());
+        if line.as_bytes().get(3) != Some(&b'-') {
+            return Ok(Some(lines));
+        }
+    }
+    Ok(None)
+}
+
+fn smtp_probe_wait(cancel: &AtomicBool, deadline: std::time::Instant) -> MailResult<()> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(MailFailure::new(
+            MailFailureKind::Cancelled,
+            "operation cancelled before SMTP upload",
+        ));
+    }
+    if std::time::Instant::now() > deadline {
+        return Err(MailFailure::new(
+            MailFailureKind::Timeout,
+            "SMTP capability check exceeded its deadline",
+        ));
+    }
+    std::thread::sleep(std::time::Duration::from_millis(1));
+    Ok(())
+}
+
 // How a connection signs in: the account password, or an OAuth
 // access token refreshed from the stored grant.
 enum Credential<'a> {
@@ -285,7 +381,7 @@ fn configure_common(
     credential: &Credential<'_>,
 ) -> MailResult<()> {
     easy.url(url).map_err(curl_failure)?;
-    easy.proxy("").map_err(curl_failure)?;
+    super::proxy::configure(easy, url)?;
     match credential {
         Credential::Password(password) => {
             easy.username(username).map_err(curl_failure)?;
@@ -553,6 +649,44 @@ impl<'a> ImapSession<'a> {
         }
     }
 
+    // `APPEND` of `message` to `mailbox` (already quoted) with `flags`,
+    // sending the literal only after the server's continuation request.
+    pub(super) fn append(&mut self, mailbox: &str, flags: &str, message: &[u8]) -> MailResult<()> {
+        self.deadline = std::time::Instant::now() + TOTAL_TIMEOUT;
+        let tag = format!("E{}", self.next_tag);
+        self.next_tag = self.next_tag.wrapping_add(1);
+        self.send_all(
+            format!("{tag} APPEND {mailbox} {flags} {{{}}}\r\n", message.len()).as_bytes(),
+        )?;
+        let tagged = format!("{tag} ");
+        loop {
+            let line = self.read_response_line(MAX_CONTROL_RESPONSE_BYTES)?;
+            if line.starts_with(b"+") {
+                break;
+            }
+            if line.starts_with(tagged.as_bytes()) {
+                return Err(MailFailure::new(
+                    MailFailureKind::Protocol,
+                    "IMAP APPEND was refused",
+                ));
+            }
+        }
+        self.send_all(message)?;
+        self.send_all(b"\r\n")?;
+        loop {
+            let line = self.read_response_line(MAX_CONTROL_RESPONSE_BYTES)?;
+            if let Some(status) = line.strip_prefix(tagged.as_bytes()) {
+                if status.starts_with(b"OK") {
+                    return Ok(());
+                }
+                return Err(MailFailure::new(
+                    MailFailureKind::Protocol,
+                    "IMAP APPEND was refused",
+                ));
+            }
+        }
+    }
+
     // Wait in `IDLE` for up to `max` until the selected mailbox changes or
     // `wake` becomes readable, without waking in between.
     //
@@ -652,12 +786,20 @@ impl<'a> ImapSession<'a> {
     fn read_response_line(&mut self, limit: usize) -> MailResult<Vec<u8>> {
         let mut line = Vec::new();
         loop {
+            let mut scanned = 0;
             let end = loop {
-                if let Some(at) = self.pending.windows(2).position(|pair| pair == b"\r\n") {
-                    break at + 2;
+                if let Some(at) = self.pending[scanned..]
+                    .windows(2)
+                    .position(|pair| pair == b"\r\n")
+                {
+                    break scanned + at + 2;
                 }
+                scanned = self.pending.len().saturating_sub(1);
                 self.fill(limit.saturating_sub(line.len()))?;
             };
+            if end > limit.saturating_sub(line.len()) {
+                return Err(response_too_large());
+            }
             let chunk: Vec<u8> = self.pending.drain(..end).collect();
             line.extend_from_slice(&chunk);
             let Some(size) = literal_size(&chunk[..chunk.len() - 2]) else {

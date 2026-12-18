@@ -1,3 +1,4 @@
+pub(crate) mod address;
 pub(crate) mod bulk;
 pub(crate) mod compose;
 pub(crate) mod fixture;

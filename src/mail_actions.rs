@@ -97,10 +97,8 @@ impl ActionState {
         block_list: &[String],
         conversation_id: &str,
     ) -> Option<Self> {
-        let convo = store
-            .conversations_for(selection)
-            .into_iter()
-            .find(|c| c.id == conversation_id)?;
+        let conversations = store.conversations_shared(selection);
+        let convo = conversations.iter().find(|c| c.id == conversation_id)?;
         let anchor = store.message(convo.message_ids.last()?)?;
         Some(Self {
             any_unread: convo.unread_count > 0,
@@ -132,16 +130,14 @@ impl ActionState {
         conversation_ids: &[String],
         anchor_conversation_id: &str,
     ) -> Option<Self> {
-        let convos = store.conversations_for(selection);
+        let convos = store.conversations_shared(selection);
         let anchor = convos
             .iter()
             .find(|c| c.id == anchor_conversation_id)
             .and_then(|c| c.message_ids.last())
             .and_then(|id| store.message(id))?;
-        let members: Vec<_> = convos
-            .iter()
-            .filter(|c| conversation_ids.iter().any(|id| id == &c.id))
-            .collect();
+        let selected: std::collections::HashSet<_> = conversation_ids.iter().collect();
+        let members: Vec<_> = convos.iter().filter(|c| selected.contains(&c.id)).collect();
         Some(Self {
             any_unread: members.iter().any(|c| c.unread_count > 0),
             any_flagged: members.iter().any(|c| c.flagged_any),

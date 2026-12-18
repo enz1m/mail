@@ -151,9 +151,10 @@ impl ComposeState {
         let all = format!("{}, {}, {}", self.to, self.cc, self.bcc);
         let addresses = split_addresses(&all);
         !addresses.is_empty()
-            && addresses
-                .iter()
-                .all(|address| validate_address_shape(email_token(address)).is_ok())
+            && addresses.iter().all(|address| {
+                mailbox_structure_ok(address)
+                    && validate_address_shape(email_token(address)).is_ok()
+            })
     }
 
     pub(crate) fn can_send(&self) -> bool {
@@ -223,6 +224,9 @@ pub(crate) struct PendingSend {
     // The agent review the sent compose was showing. In memory only;
     // a restored outbox entry has none.
     pub(crate) review_key: Option<String>,
+    // The generated `Message-ID`, fixed when the send is queued so a retry
+    // repeats it.
+    pub(crate) message_id: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -261,12 +265,11 @@ impl PendingSend {
         let mut recipients = Vec::new();
         let mut bounded = RecipientList::new();
         for field in [&self.to_raw, &self.cc_raw, &self.bcc_raw] {
-            for address in field
-                .split(',')
-                .map(str::trim)
-                .filter(|part| !part.is_empty())
-            {
-                let email = email_token(address).trim();
+            for address in split_addresses(field) {
+                if !mailbox_structure_ok(&address) {
+                    return Err(EnvelopeRefusal);
+                }
+                let email = email_token(&address).trim();
                 validate_address_shape(email)?;
                 if recipients
                     .iter()
@@ -432,7 +435,7 @@ impl ComposeController<'_> {
         let in_reply_to = match mode {
             ComposeMode::Reply(id) | ComposeMode::ReplyAll(id) => {
                 // A stale source id seeds no linkage.
-                self.store.message(id).map(|_| id.clone())
+                self.store.message(id).map(threading_id)
             }
             ComposeMode::EditDraft(id) => {
                 self.store.message(id).and_then(|m| m.in_reply_to.clone())
@@ -443,9 +446,12 @@ impl ComposeController<'_> {
         let references = match mode {
             ComposeMode::Reply(id) | ComposeMode::ReplyAll(id) => match self.store.message(id) {
                 Some(m) => {
+                    let parent = threading_id(m);
                     let mut chain = m.references.clone();
-                    if !chain.iter().any(|r| r == &m.id) {
-                        chain.push(m.id.clone());
+                    chain.retain(|r| r != &parent);
+                    chain.push(parent);
+                    if chain.len() > crate::model::address::MAX_REFERENCES {
+                        chain.drain(..chain.len() - crate::model::address::MAX_REFERENCES);
                     }
                     chain
                 }
@@ -529,6 +535,7 @@ impl ComposeController<'_> {
         let from_id = self.compose.from_account_id.clone();
         let from_name = self.sending_name();
         let from_email = self.sending_email();
+        let message_id = crate::attachment_store::generate_message_id(&from_email);
         let attachments = std::mem::take(&mut self.compose.attachments);
         *self.pending_send = Some(PendingSend {
             id,
@@ -549,6 +556,7 @@ impl ComposeController<'_> {
             mode: self.compose.mode.clone(),
             restored_draft_id,
             review_key: self.compose.review_key.take(),
+            message_id,
         });
         *self.compose = ComposeState::default();
         Ok(true)
@@ -572,6 +580,7 @@ impl ComposeController<'_> {
         };
         let to_list = split_addresses(&pending.to_raw);
         let preview = preview_from_body(&pending.body);
+        let header_id = crate::attachment_store::pending_message_id(&pending).ok();
         let sent = Message {
             id: pending.id,
             account_id: pending.account_id,
@@ -596,6 +605,7 @@ impl ComposeController<'_> {
             references: pending.references,
             snoozed_until: None,
             send_at: None,
+            message_id: header_id,
             cc: split_addresses(&pending.cc_raw),
             bcc: split_addresses(&pending.bcc_raw),
             unsubscribe: None,
@@ -713,6 +723,7 @@ impl ComposeController<'_> {
             references,
             snoozed_until: None,
             send_at: None,
+            message_id: None,
             cc: split_addresses(&self.compose.cc),
             bcc: split_addresses(&self.compose.bcc),
             unsubscribe: None,
@@ -824,6 +835,7 @@ impl ComposeController<'_> {
             references,
             snoozed_until: None,
             send_at: None,
+            message_id: None,
             cc: split_addresses(&self.compose.cc),
             bcc: split_addresses(&self.compose.bcc),
             unsubscribe: None,
@@ -833,6 +845,15 @@ impl ComposeController<'_> {
         self.compose.editing_draft_id = Some(id);
         Ok(true)
     }
+}
+
+// The identity a reply names as its parent: the RFC 5322 Message-ID when the
+// message has one, otherwise its local id.
+fn threading_id(message: &Message) -> String {
+    message
+        .message_id
+        .clone()
+        .unwrap_or_else(|| message.id.clone())
 }
 
 fn blank_seed() -> (

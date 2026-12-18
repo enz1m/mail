@@ -335,6 +335,21 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Message accepted; local copy pending" => Some("mail-message-accepted-local-copy-pending"),
         "Message remains in Outbox" => Some("mail-message-remains-in-outbox"),
         "Message sent" => Some("mail-message-sent"),
+        "Message sent; server copy not saved" => Some("mail-message-sent-server-copy-not-saved"),
+        "account authentication" => Some("mail-operation-account-authentication"),
+        "updated account authentication" => Some("mail-operation-updated-account-authentication"),
+        "mailbox synchronization" => Some("mail-operation-mailbox-synchronization"),
+        "server mutation reconciliation" => Some("mail-operation-server-mutation-reconciliation"),
+        "message delivery" => Some("mail-operation-message-delivery"),
+        "saving the sent copy" => Some("mail-operation-saving-the-sent-copy"),
+        "server search" => Some("mail-operation-server-search"),
+        "Cancel queued send" => Some("mail-cancel-queued-send"),
+        "The message was sent, but the server’s Sent mailbox could not save a copy. It is still in Sent on this device." => {
+            Some("mail-sent-copy-not-stored-on-server")
+        }
+        "This mail server cannot send to or from addresses with accents or non-Latin letters. Cancel the queued send, change those addresses, and send again." => {
+            Some("mail-international-address-unsupported")
+        }
         "Move" => Some("mail-move"),
         "Move down" => Some("mail-move-down"),
         "Move to Junk" => Some("mail-move-to-junk"),
@@ -502,6 +517,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
             Some("mail-settling-mail-operations-and-saving-data-before-closing")
         }
         "Shortcuts" => Some("mail-shortcuts"),
+        "Print message…" => Some("mail-print-message"),
         "Show HTML" => Some("mail-show-html"),
         "Sidebar" => Some("mail-sidebar"),
         "Sign in again" => Some("mail-sign-in-again"),
@@ -516,6 +532,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Snoozed" => Some("mail-snoozed"),
         "Still loading your saved mail" => Some("mail-still-loading-your-saved-mail"),
         "Subject" => Some("mail-subject"),
+        "Summarize thread" => Some("mail-summarize-thread"),
         "That action was not applied. Please try again once your saved mail, preferences and shortcuts have finished loading." => {
             Some(
                 "mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading",

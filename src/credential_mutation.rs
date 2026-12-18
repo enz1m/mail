@@ -2,7 +2,7 @@ use enzui_services::credential_store::CredentialKey;
 
 pub(crate) const MAX_CREDENTIAL_TRANSITIONS: usize = 32;
 pub(crate) const CREDENTIAL_KEY_COMPONENT_BYTES_MAX: usize = 1024;
-pub(crate) const MAIL_CREDENTIAL_APP_ID: &str = "io.github.enzui.Mail";
+pub(crate) const MAIL_CREDENTIAL_APP_ID: &str = "dev.enzim.Mail";
 pub(crate) const MAIL_CREDENTIAL_LABEL: &str = "password";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

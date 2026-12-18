@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.1.24 — 2026-12-16
+
+- Screen readers can now see and read the app.
+
+## 0.1.23 — 2026-12-16
+
+- The app command is now enzim-mail, and integration with the desktop uses the dev.enzim service names.
+
+## 0.1.22 — 2026-12-15
+
+- The app ID is now dev.enzim.Mail.
+
+## 0.1.21 — 2026-12-13
+
+- Drag attachments from sandboxed Mail into Files using read-only file transfer grants.
+
+## 0.1.20 — 2026-12-12
+
+- Print message prints the headers and visible text without loading remote content, and mail and sign-in connections follow the desktop proxy settings.
+
+## 0.1.19 — 2026-12-12
+
+- A notification about one new message offers Reply, and opening a message from a notification keeps the draft you were writing.
+
+## 0.1.18 — 2026-12-12
+
+- Subject search needs fewer server round trips, sync works in bounded steps and keeps only messages that match the mailbox, and long new messages download when opened. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.
+
+## 0.1.17 — 2026-12-12
+
+- Opens faster and uses less memory.
+
+## 0.1.16 — 2026-12-10
+
+- Interface and accessibility improvements.
+
+## 0.1.15 — 2026-12-09
+
+- Thread summaries use your language, desktop search results show local times, and Mail tells you when it blocks remote images. Press Ctrl+F to focus search.
+
+## 0.1.14 — 2026-12-07
+
+- Sent mail is dated, threads correctly, handles non-ASCII names and subjects, and is saved to your Sent folder. Inline images show, addresses with quoted names and commas work, and malformed addresses are refused.
+
+## 0.1.13 — 2026-12-06
+
+- Older messages you load stay loaded when you change your search, and messages deleted on the server are removed even when they are outside the sync window.
+
 ## 0.1.12 — 2026-12-03
 
 - Save attachments to folders selected in the desktop file chooser.

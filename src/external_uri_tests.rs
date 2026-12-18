@@ -7,14 +7,14 @@ use enzui_iced_core::portal::PortalOutcome;
 use enzui_iced_core::portal::open_uri::OpenUriReply;
 
 fn drive_task(task: Task<Message>) -> Vec<Message> {
-    match iced_test::runtime::task::into_stream(task) {
+    match iced_runtime::task::into_stream(task) {
         None => Vec::new(),
-        Some(stream) => iced_test::futures::futures::executor::block_on(async move {
-            use iced_test::futures::futures::StreamExt;
+        Some(stream) => iced::futures::executor::block_on(async move {
+            use iced::futures::StreamExt;
             stream
                 .filter_map(|action| async move {
                     match action {
-                        iced_test::runtime::Action::Output(message) => Some(message),
+                        iced_runtime::Action::Output(message) => Some(message),
                         _ => None,
                     }
                 })

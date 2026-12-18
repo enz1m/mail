@@ -169,14 +169,14 @@ pub(crate) const SHORTCUTS_RAW_BYTE_LIMIT: RawByteLimit =
         Err(_) => panic!("shortcut body ceiling exceeds framework authority"),
     };
 
-// The production override store: `$XDG_CONFIG_HOME/mail-app/shortcuts`.
+// The production override store: `$XDG_CONFIG_HOME/enzim-mail/shortcuts`.
 //
 // Falls back to an in-memory backend when XDG cannot be resolved (no HOME in
 // a sandbox), so a rebind still works for the session instead of panicking.
 pub(crate) fn file_store() -> Store<ShortcutOverrides> {
     match FileBackend::xdg(
         PersistenceKind::Config,
-        "mail-app",
+        "enzim-mail",
         "shortcuts",
         SHORTCUTS_RAW_BYTE_LIMIT,
     )
@@ -190,7 +190,7 @@ pub(crate) fn file_store() -> Store<ShortcutOverrides> {
 // The production overrides path, so a refused frame can be taken into custody
 // instead of being published over.
 pub(crate) fn file_store_path() -> Option<std::path::PathBuf> {
-    enzui_iced_core::persist::xdg_path(PersistenceKind::Config, "mail-app", "shortcuts")
+    enzui_iced_core::persist::xdg_path(PersistenceKind::Config, "enzim-mail", "shortcuts")
         .expect("the static shortcuts XDG descendants are valid")
 }
 

@@ -1,5 +1,5 @@
 {
-  "app-id": "io.github.enzui.Mail",
+  "app-id": "dev.enzim.Mail",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
   "runtime-version": "25.08",
@@ -7,10 +7,11 @@
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
   ],
-  "command": "mail-app",
+  "command": "enzim-mail",
   "finish-args": [
     "--socket=wayland",
-    "--talk-name=org.enzimos.AI1",
+    "--talk-name=org.a11y.Bus",
+    "--talk-name=dev.enzim.AI1",
     "--device=dri",
     "--share=network",
     "--talk-name=org.freedesktop.secrets"
@@ -23,12 +24,12 @@
       "name": "mail",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin mail-app",
-        "install -Dm755 target/release/mail-app /app/bin/mail-app",
-        "install -Dm644 assets/io.github.enzui.Mail.desktop /app/share/applications/io.github.enzui.Mail.desktop",
-        "install -Dm644 packaging/flatpak/io.github.enzui.Mail.metainfo.xml /app/share/metainfo/io.github.enzui.Mail.metainfo.xml",
-        "install -Dm644 assets/io.github.enzui.Mail.svg /app/share/icons/hicolor/scalable/apps/io.github.enzui.Mail.svg",
-        "install -Dm644 LICENSE /app/share/licenses/io.github.enzui.Mail/LICENSE"
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-mail",
+        "install -Dm755 target/release/enzim-mail /app/bin/enzim-mail",
+        "install -Dm644 assets/dev.enzim.Mail.desktop /app/share/applications/dev.enzim.Mail.desktop",
+        "install -Dm644 packaging/flatpak/dev.enzim.Mail.metainfo.xml /app/share/metainfo/dev.enzim.Mail.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Mail.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Mail.svg",
+        "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Mail/LICENSE"
       ],
       "sources": [
         {
@@ -39,8 +40,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/mail/releases/download/v0.1.12/mail-cargo-vendor-0.1.12.tar.xz",
-          "sha256": "aa9f26238b9bcee0a906999efc1058a2e64588d7c439418ae2fb73ce310db4ec",
+          "url": "https://github.com/enz1m/mail/releases/download/v0.1.23/mail-cargo-vendor-0.1.23.tar.xz",
+          "sha256": "945db359cf6442fa9a9ee59773fb1b3a59b1f6134618d5e5c8c2638b0843b2c2",
           "strip-components": 1
         },
         {

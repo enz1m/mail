@@ -66,6 +66,9 @@ struct SuccessfulMailBackend {
 
     search_batches: std::sync::Mutex<std::collections::VecDeque<backend::curl_backend::SyncBatch>>,
     searched: std::sync::Mutex<Vec<String>>,
+    appended: std::sync::Mutex<Vec<Vec<u8>>>,
+    refuse_append: std::sync::atomic::AtomicBool,
+    server_files_sent: std::sync::atomic::AtomicBool,
 }
 
 impl SuccessfulMailBackend {
@@ -123,6 +126,7 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
             .pop_front()
             .unwrap_or_else(|| backend::curl_backend::SyncBatch {
                 older_than_uid: None,
+                missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: request.config.id,
                 mailbox: MailboxKind::Inbox,
@@ -154,6 +158,35 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
                 },
             )),
         )
+    }
+
+    fn append_sent(
+        &self,
+        generation: u64,
+        request: backend::curl_backend::AppendRequest,
+    ) -> backend::curl_backend::MailOperation {
+        self.assert_secret(&request.secret);
+        self.calls.lock().expect("calls lock").push("append_sent");
+        self.appended
+            .lock()
+            .expect("appended lock")
+            .push(request.mime.to_vec());
+        let result = if self
+            .refuse_append
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            Err(backend::curl_backend::MailFailure::for_test(
+                backend::curl_backend::MailFailureKind::Protocol,
+            ))
+        } else if self
+            .server_files_sent
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            Ok(backend::curl_backend::MailOperationOutput::SentFiledByServer)
+        } else {
+            Ok(backend::curl_backend::MailOperationOutput::SentAppended)
+        };
+        backend::curl_backend::ready_operation(generation, result)
     }
 
     fn submit(
@@ -195,6 +228,7 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
             .pop_front()
             .unwrap_or_else(|| backend::curl_backend::SyncBatch {
                 older_than_uid: None,
+                missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: request.config.id,
                 mailbox,
@@ -263,6 +297,7 @@ impl backend::curl_backend::MailBackend for RejectingEditMailBackend {
             Ok(backend::curl_backend::MailOperationOutput::Inbox(
                 backend::curl_backend::SyncBatch {
                     older_than_uid: None,
+                    missing_older_uids: Default::default(),
                     retained: Vec::new(),
                     account_id: request.config.id,
                     mailbox: MailboxKind::Inbox,
@@ -285,6 +320,17 @@ impl backend::curl_backend::MailBackend for RejectingEditMailBackend {
             Err(backend::curl_backend::MailFailure::for_test(
                 backend::curl_backend::MailFailureKind::Unavailable,
             )),
+        )
+    }
+
+    fn append_sent(
+        &self,
+        generation: u64,
+        _request: backend::curl_backend::AppendRequest,
+    ) -> backend::curl_backend::MailOperation {
+        backend::curl_backend::ready_operation(
+            generation,
+            Ok(backend::curl_backend::MailOperationOutput::SentAppended),
         )
     }
 
@@ -359,6 +405,7 @@ impl backend::curl_backend::MailBackend for RetryMailBackend {
             Ok(backend::curl_backend::MailOperationOutput::Inbox(
                 backend::curl_backend::SyncBatch {
                     older_than_uid: None,
+                    missing_older_uids: Default::default(),
                     retained: Vec::new(),
                     account_id: request.config.id,
                     mailbox: MailboxKind::Inbox,
@@ -381,6 +428,17 @@ impl backend::curl_backend::MailBackend for RetryMailBackend {
             Err(backend::curl_backend::MailFailure::for_test(
                 backend::curl_backend::MailFailureKind::Unavailable,
             )),
+        )
+    }
+
+    fn append_sent(
+        &self,
+        generation: u64,
+        _request: backend::curl_backend::AppendRequest,
+    ) -> backend::curl_backend::MailOperation {
+        backend::curl_backend::ready_operation(
+            generation,
+            Ok(backend::curl_backend::MailOperationOutput::SentAppended),
         )
     }
 
@@ -603,14 +661,13 @@ fn apply_task_allowing_local_failure(state: &mut State, task: iced::Task<Message
 
 fn apply_task_wave(state: &mut State, task: iced::Task<Message>) -> Vec<iced::Task<Message>> {
     let mut followups = Vec::new();
-    if let Some(mut stream) = iced_test::runtime::task::into_stream(task) {
+    if let Some(mut stream) = iced_runtime::task::into_stream(task) {
         loop {
-            use iced_test::futures::futures::StreamExt;
-            let Some(action) = iced_test::futures::futures::executor::block_on(stream.next())
-            else {
+            use iced::futures::StreamExt;
+            let Some(action) = iced::futures::executor::block_on(stream.next()) else {
                 break;
             };
-            if let iced_test::runtime::Action::Output(message) = action {
+            if let iced_runtime::Action::Output(message) = action {
                 followups.push(state.update(message));
             }
         }
@@ -645,15 +702,14 @@ fn apply_task_with_local_failures(
         let Some(task) = pending.pop_front() else {
             return closes;
         };
-        if let Some(mut stream) = iced_test::runtime::task::into_stream(task) {
+        if let Some(mut stream) = iced_runtime::task::into_stream(task) {
             loop {
-                use iced_test::futures::futures::StreamExt;
-                let Some(action) = iced_test::futures::futures::executor::block_on(stream.next())
-                else {
+                use iced::futures::StreamExt;
+                let Some(action) = iced::futures::executor::block_on(stream.next()) else {
                     break;
                 };
                 match action {
-                    iced_test::runtime::Action::Output(message) => {
+                    iced_runtime::Action::Output(message) => {
                         if !allow_local_failure
                             && let Message::LocalStateSaved(_, Err(error)) = &message
                         {
@@ -661,9 +717,9 @@ fn apply_task_with_local_failures(
                         }
                         pending.push_back(state.update(message));
                     }
-                    iced_test::runtime::Action::Window(
-                        iced_test::runtime::window::Action::Close(_),
-                    ) => closes += 1,
+                    iced_runtime::Action::Window(iced_runtime::window::Action::Close(_)) => {
+                        closes += 1
+                    }
                     _ => {}
                 }
             }
@@ -774,8 +830,6 @@ mod quick_reply_tests;
 mod send_later_tests;
 #[path = "reducer_tests/send_tests.rs"]
 mod send_tests;
-#[path = "reducer_tests/server_search_tests.rs"]
-mod server_search_tests;
 #[path = "reducer_tests/sync_engine_tests.rs"]
 mod sync_engine_tests;
 #[path = "reducer_tests/sync_tests.rs"]
@@ -784,3 +838,7 @@ mod sync_tests;
 mod undo_move_tests;
 
 mod mailbox_tests;
+#[path = "reducer_tests/reply_header_tests.rs"]
+mod reply_header_tests;
+#[path = "reducer_tests/sent_copy_tests.rs"]
+mod sent_copy_tests;

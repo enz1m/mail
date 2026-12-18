@@ -609,11 +609,13 @@ fn smtp_submission_signs_in_with_xoauth2() {
         config: oauth_config(port),
         envelope_from: "person@example.com".into(),
         recipients: vec!["friend@example.net".into()],
-        mime: b"Subject: Hello\r\n\r\nSent with a token.\r\n".to_vec(),
+        mime: b"Subject: Hello\r\n\r\nSent with a token.\r\n"
+            .as_slice()
+            .into(),
         secret: grant,
     };
     super::super::transport::submit_message(
-        request,
+        &request,
         std::sync::Arc::new(AtomicBool::new(false)),
         std::sync::Arc::new(super::super::types::SmtpWireState::new()),
     )

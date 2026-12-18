@@ -250,6 +250,11 @@ pub(crate) enum MailIntent {
         config: backend::AccountConfig,
         pending_id: String,
     },
+    // Stores an accepted message in the server's Sent mailbox.
+    AppendSent {
+        config: backend::AccountConfig,
+        mime: std::sync::Arc<[u8]>,
+    },
     SearchServer {
         config: backend::AccountConfig,
         mailbox: MailboxKind,
@@ -266,7 +271,7 @@ impl MailIntent {
             | Self::SyncMailbox { config, .. }
             | Self::ReconcileServerMutation { config, .. }
             | Self::SearchServer { config, .. } => config,
-            Self::SubmitOutbox { config, .. } => config,
+            Self::SubmitOutbox { config, .. } | Self::AppendSent { config, .. } => config,
         }
     }
 
@@ -277,6 +282,7 @@ impl MailIntent {
             Self::SyncMailbox { .. } => "mailbox synchronization",
             Self::ReconcileServerMutation { .. } => "server mutation reconciliation",
             Self::SubmitOutbox { .. } => "message delivery",
+            Self::AppendSent { .. } => "saving the sent copy",
             Self::SearchServer { .. } => "server search",
         }
     }

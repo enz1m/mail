@@ -363,7 +363,7 @@ pub(crate) fn load_with_previews(
 pub(crate) fn file_store_with_path() -> (Store<LocalState>, Option<std::path::PathBuf>) {
     match FileBackend::xdg(
         PersistenceKind::State,
-        "mail-app",
+        "enzim-mail",
         "local-mail",
         LOCAL_STATE_RAW_BYTE_LIMIT,
     )

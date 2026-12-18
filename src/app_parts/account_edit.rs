@@ -298,6 +298,8 @@ impl State {
                 config,
                 secret,
                 known: Vec::new(),
+                bodies: Vec::new(),
+                check_older: Vec::new(),
             },
         );
         self.mail_cancel = Some((generation, operation.cancel_handle()));

@@ -12,7 +12,7 @@ fn account_edit_auth_failure_keeps_old_account_secret_and_visible_draft() {
         std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
     let old = loopback_account_config("acct-edit-failure");
     let old_key = State::credential_key(&old);
-    let outcome = iced_test::futures::futures::executor::block_on(credentials.set(
+    let outcome = iced::futures::executor::block_on(credentials.set(
         old_key.clone(),
         Secret::new(b"old-generated-password".to_vec()),
     ));
@@ -77,7 +77,7 @@ fn account_edit_auth_failure_keeps_old_account_secret_and_visible_draft() {
     ));
     let task = state.update(Message::CommitEditAccount);
     apply_task(&mut state, task);
-    let retained = iced_test::futures::futures::executor::block_on(credentials.get(old_key));
+    let retained = iced::futures::executor::block_on(credentials.get(old_key));
     assert!(matches!(retained, CredentialOutcome::Retrieved(secret)
         if secret.expose_secret() == b"old-generated-password"));
 }
@@ -90,7 +90,7 @@ fn account_edit_stale_authentication_cannot_replace_a_changed_account() {
     let old_key = State::credential_key(&old);
     let credentials =
         std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
-    let outcome = iced_test::futures::futures::executor::block_on(credentials.set(
+    let outcome = iced::futures::executor::block_on(credentials.set(
         old_key.clone(),
         Secret::new(b"old-generated-password".to_vec()),
     ));

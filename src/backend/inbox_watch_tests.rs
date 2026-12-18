@@ -34,7 +34,7 @@ fn loopback_config(port: u16) -> AccountConfig {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Script {
     PushOnce,
-
+    Disconnect,
     RefuseLogin,
 }
 
@@ -43,53 +43,59 @@ fn fixture(script: Script) -> (u16, mpsc::Receiver<String>, JoinHandle<()>) {
     let port = listener.local_addr().expect("fixture address").port();
     let (lines, seen) = mpsc::channel();
     let server = std::thread::spawn(move || {
-        let (stream, _) = listener.accept().expect("the watch connects");
-        stream
-            .set_read_timeout(Some(Duration::from_secs(10)))
-            .expect("bound reads");
-        let mut writer = stream.try_clone().expect("clone stream");
-        let mut reader = BufReader::new(stream);
-        let _ = writer.write_all(b"* OK [CAPABILITY IMAP4rev1 AUTH=PLAIN IDLE] ready\r\n");
-        let mut idles = 0;
-        loop {
-            let mut line = String::new();
-            if reader.read_line(&mut line).unwrap_or(0) == 0 {
-                return;
-            }
-            let line = line.trim_end().to_owned();
-            let _ = lines.send(line.clone());
-            let (tag, rest) = line.split_once(' ').unwrap_or(("", line.as_str()));
-            let upper = rest.to_ascii_uppercase();
-            let login = upper.starts_with("LOGIN") || upper.starts_with("AUTHENTICATE");
-            if login && script == Script::RefuseLogin {
-                let _ = write!(writer, "{tag} NO [AUTHENTICATIONFAILED] denied\r\n");
-                continue;
-            }
-            if upper.starts_with("AUTHENTICATE PLAIN") && upper.split_whitespace().count() == 2 {
-                let _ = writer.write_all(b"+ \r\n");
-                let mut response = String::new();
-                let _ = reader.read_line(&mut response);
-            }
-            let reply = match upper.as_str() {
-                "IDLE" => {
-                    let _ = writer.write_all(b"+ idling\r\n");
-                    idles += 1;
-                    if idles == 1 && script == Script::PushOnce {
-                        std::thread::sleep(Duration::from_millis(50));
-                        let _ = writer.write_all(b"* 4 EXISTS\r\n");
-                    }
-                    let mut done = String::new();
-                    if reader.read_line(&mut done).unwrap_or(0) == 0 {
-                        return;
-                    }
-                    let _ = lines.send(done.trim_end().to_owned());
-                    String::new()
+        for attempt in 0..=usize::from(script == Script::Disconnect) {
+            let (stream, _) = listener.accept().expect("the watch connects");
+            stream
+                .set_read_timeout(Some(Duration::from_secs(10)))
+                .expect("bound reads");
+            let mut writer = stream.try_clone().expect("clone stream");
+            let mut reader = BufReader::new(stream);
+            let _ = writer.write_all(b"* OK [CAPABILITY IMAP4rev1 AUTH=PLAIN IDLE] ready\r\n");
+            let mut idles = 0;
+            loop {
+                let mut line = String::new();
+                if reader.read_line(&mut line).unwrap_or(0) == 0 {
+                    return;
                 }
-                "CAPABILITY" => "* CAPABILITY IMAP4rev1 AUTH=PLAIN IDLE\r\n".to_owned(),
-                _ if upper.starts_with("EXAMINE") => "* 3 EXISTS\r\n".to_owned(),
-                _ => String::new(),
-            };
-            let _ = write!(writer, "{reply}{tag} OK done\r\n");
+                let line = line.trim_end().to_owned();
+                let _ = lines.send(line.clone());
+                let (tag, rest) = line.split_once(' ').unwrap_or(("", line.as_str()));
+                let upper = rest.to_ascii_uppercase();
+                let login = upper.starts_with("LOGIN") || upper.starts_with("AUTHENTICATE");
+                if login && script == Script::RefuseLogin {
+                    let _ = write!(writer, "{tag} NO [AUTHENTICATIONFAILED] denied\r\n");
+                    continue;
+                }
+                if upper.starts_with("AUTHENTICATE PLAIN") && upper.split_whitespace().count() == 2
+                {
+                    let _ = writer.write_all(b"+ \r\n");
+                    let mut response = String::new();
+                    let _ = reader.read_line(&mut response);
+                }
+                let reply = match upper.as_str() {
+                    "IDLE" => {
+                        let _ = writer.write_all(b"+ idling\r\n");
+                        if script == Script::Disconnect && attempt == 0 {
+                            break;
+                        }
+                        idles += 1;
+                        if idles == 1 && script == Script::PushOnce {
+                            std::thread::sleep(Duration::from_millis(50));
+                            let _ = writer.write_all(b"* 4 EXISTS\r\n");
+                        }
+                        let mut done = String::new();
+                        if reader.read_line(&mut done).unwrap_or(0) == 0 {
+                            return;
+                        }
+                        let _ = lines.send(done.trim_end().to_owned());
+                        String::new()
+                    }
+                    "CAPABILITY" => "* CAPABILITY IMAP4rev1 AUTH=PLAIN IDLE\r\n".to_owned(),
+                    _ if upper.starts_with("EXAMINE") => "* 3 EXISTS\r\n".to_owned(),
+                    _ => String::new(),
+                };
+                let _ = write!(writer, "{reply}{tag} OK done\r\n");
+            }
         }
     });
     (port, seen, server)
@@ -153,4 +159,18 @@ fn inbox_watch_reports_changes_or_auth_refusal_and_releases_its_idle() {
         }
         server.join().expect("fixture exits");
     }
+}
+
+#[test]
+fn reconnect_refreshes_mail_even_without_a_second_push() {
+    let (port, seen, server) = fixture(Script::Disconnect);
+    let watch = InboxWatch::spawn(loopback_config(port), secret()).unwrap();
+    assert!(wait_for_line(&seen, "IDLE"));
+    assert!(matches!(
+        next_event(&watch, Duration::from_secs(12)),
+        Some(InboxWatchEvent::Changed)
+    ));
+    assert!(wait_for_line(&seen, "IDLE"));
+    drop(watch);
+    server.join().unwrap();
 }

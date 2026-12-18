@@ -128,6 +128,14 @@ fn local_timestamp_failure_retains_draft_and_pending_send_until_retry() {
 
 #[test]
 fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
+    fn wait_for_workers(state: &State, expected: usize) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while state.blocking_pool_live() > expected && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        assert_eq!(state.blocking_pool_live(), expected);
+    }
+
     let backend = CloseRefusingBackend::default();
     let saves = std::sync::Arc::clone(&backend.saves);
     let pause = std::sync::Arc::clone(&backend.pause);
@@ -183,7 +191,8 @@ fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
     let _ = state.update(Message::CloseSettlementTick(generation, deadline));
     assert!(state.close_notice().is_some_and(|(_, failed)| !failed));
     drop(retry);
-    assert_eq!(state.blocking_pool_live(), 1);
+    // A previous save can publish its result before its worker leaves the pool.
+    wait_for_workers(&state, 1);
 
     let discard = state.update(Message::DiscardCloseSettlement);
     assert_eq!(apply_task(&mut state, discard), 0);
@@ -194,11 +203,7 @@ fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
     release_tx
         .send(())
         .expect("release the held persistence call");
-    let drain_deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-    while state.blocking_pool_live() != 0 && std::time::Instant::now() < drain_deadline {
-        std::thread::sleep(std::time::Duration::from_millis(2));
-    }
-    assert_eq!(state.blocking_pool_live(), 0);
+    wait_for_workers(&state, 0);
     let discard = state.update(Message::DiscardCloseSettlement);
     assert_eq!(apply_task(&mut state, discard), 1);
     assert!(state.close_settlement.is_none());

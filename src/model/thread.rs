@@ -118,11 +118,19 @@ pub(crate) fn thread_messages(messages: &[&Message]) -> Vec<Conversation> {
         }
     }
 
-    let id_to_index: HashMap<(&str, &str), usize> = messages
+    let mut id_to_index: HashMap<(&str, &str), usize> = messages
         .iter()
         .enumerate()
         .map(|(i, m)| ((m.account_id.as_str(), m.id.as_str()), i))
         .collect();
+    // Replies name their parent by RFC 5322 Message-ID; a local id wins a clash.
+    for (i, m) in messages.iter().enumerate() {
+        if let Some(header_id) = m.message_id.as_deref() {
+            id_to_index
+                .entry((m.account_id.as_str(), header_id))
+                .or_insert(i);
+        }
+    }
     let mut linked = vec![false; n];
     let mut absent_anchor: HashMap<(&str, &str), usize> = HashMap::new();
     for (i, m) in messages.iter().enumerate() {
