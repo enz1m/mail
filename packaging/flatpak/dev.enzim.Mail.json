@@ -10,6 +10,8 @@
   "command": "enzim-mail",
   "finish-args": [
     "--socket=wayland",
+    "--filesystem=xdg-run/enzui:ro",
+    "--filesystem=~/.local/state/enzui/apps/dev.enzim.Mail.credential.json:ro",
     "--talk-name=org.a11y.Bus",
     "--talk-name=dev.enzim.AI1",
     "--device=dri",
@@ -24,8 +26,10 @@
       "name": "mail",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-mail",
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --features center --bin enzim-mail",
         "install -Dm755 target/release/enzim-mail /app/bin/enzim-mail",
+        "mkdir -p /app/share/enzui/agent-apps",
+        "/app/bin/enzim-mail --export-agent-manifest > /app/share/enzui/agent-apps/dev.enzim.Mail.json",
         "install -Dm644 assets/dev.enzim.Mail.desktop /app/share/applications/dev.enzim.Mail.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Mail.metainfo.xml /app/share/metainfo/dev.enzim.Mail.metainfo.xml",
         "install -Dm644 assets/dev.enzim.Mail.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Mail.svg",
