@@ -266,7 +266,7 @@ mail-rich-text = リッチテキスト
 mail-rule-name = ルール名
 mail-rules = ルール
 mail-rules-count = { $count ->
-    [one]
+    [one]{ $count } ルール
    *[other]{ $count } ルール
     }
 mail-rules-not-applied = ルールは適用されません
@@ -300,7 +300,7 @@ mail-server-change-already-pending = サーバーの変更はすでに保留中�
 mail-server-change-not-confirmed = サーバーの変更は確認されていません
 mail-server-mutation-reconciliation-pending = サーバーの変更の調整が保留中です
 mail-server-search-count = { $count ->
-    [0]
+    [0]サーバーからの追加メッセージはありません。
     [one]{ $count } サーバーからの追加メッセージ。
    *[other]サーバーからのメッセージが { $count } 件増えました。
     }
@@ -592,7 +592,7 @@ mail-empty-trash-body = { $count ->
     }
 
 mail-empty-junk-body = { $count ->
-    [one]
+    [one]{ $count } メッセージをゴミ箱に移動します。
    *[other]{ $count } メッセージをゴミ箱に移動します。
     }
 
