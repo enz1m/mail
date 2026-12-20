@@ -189,7 +189,11 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
             &["mailboxes"],
         ),
         FunctionRisk::SensitiveRead,
-        vec![ConsentScope::Once, ConsentScope::Session],
+        vec![
+            ConsentScope::Once,
+            ConsentScope::Session,
+            ConsentScope::Always,
+        ],
     );
     let messages = FunctionSpec::new(
         "list_messages",
@@ -220,7 +224,11 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
             &["messages", "total", "next_offset"],
         ),
         FunctionRisk::SensitiveRead,
-        vec![ConsentScope::Once],
+        vec![
+            ConsentScope::Once,
+            ConsentScope::Session,
+            ConsentScope::Always,
+        ],
     );
     let select = FunctionSpec::new(
         "select_mailbox",
@@ -229,7 +237,11 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
         object_schema(json!({"mailbox": mailbox_schema()}), &["mailbox"]),
         object_schema(json!({"mailbox": mailbox_schema()}), &["mailbox"]),
         FunctionRisk::Mutating,
-        vec![ConsentScope::Once, ConsentScope::Session],
+        vec![
+            ConsentScope::Once,
+            ConsentScope::Session,
+            ConsentScope::Always,
+        ],
     );
     let address = json!({"type": "string", "minLength": 3, "maxLength": 254});
     let prepare = FunctionSpec::new(
@@ -290,7 +302,11 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
             &["review_id", "state", "sent_as_prepared"],
         ),
         FunctionRisk::SensitiveRead,
-        vec![ConsentScope::Once, ConsentScope::Session],
+        vec![
+            ConsentScope::Once,
+            ConsentScope::Session,
+            ConsentScope::Always,
+        ],
     );
     AppFunctionRegistry::from_functions(vec![
         AppFunction::new(mailboxes, |_| CenterCall::ListMailboxes).expect("list_mailboxes spec"),
