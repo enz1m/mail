@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.27 — 2026-12-20
+
+- Let Assistant inspect mailboxes and prepare drafts with your permission.
+
 ## 0.1.26 — 2026-12-20
 
 - Open About in Settings to see the app version, licence, website and source code.
