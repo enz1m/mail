@@ -30,6 +30,9 @@
   <icon type="stock">dev.enzim.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.29" date="2026-12-20">
+      <description><p>Add Assistant tools to search, mark read, move, and delete emails.</p></description>
+    </release>
     <release version="0.1.24" date="2026-12-16"><description><p>Screen readers can now see and read the app.</p></description></release>
     <release version="0.1.23" date="2026-12-16"><description><p>The app command is now enzim-mail, and integration with the desktop uses the dev.enzim service names.</p></description></release>
     <release version="0.1.22" date="2026-12-15"><description><p>The app ID is now dev.enzim.Mail.</p></description></release>

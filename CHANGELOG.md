@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.29 — 2026-12-20
+
+- Add Assistant tools to search, mark read, move, and delete emails.
+
 ## 0.1.28 — 2026-12-20
 
 - Correct Japanese plural forms in Mail.

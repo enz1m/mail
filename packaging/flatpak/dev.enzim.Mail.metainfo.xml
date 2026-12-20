@@ -35,6 +35,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.29" date="2026-12-20">
+      <description><p>Add Assistant tools to search, mark read, move, and delete emails.</p></description>
+    </release>
     <release version="0.1.28" date="2026-12-20">
       <description><p>Correct Japanese plural forms in Mail.</p></description>
     </release>

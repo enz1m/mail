@@ -3045,7 +3045,7 @@ dependencies = [
 
 [[package]]
 name = "enzim-mail"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "ammonia",
  "anyrender",
