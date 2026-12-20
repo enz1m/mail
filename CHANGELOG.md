@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.25 — 2026-12-20
+
+- This update includes enzUI support for clearing search fields and more even borders around full-width content.
+
 ## 0.1.24 — 2026-12-16
 
 - Screen readers can now see and read the app.
