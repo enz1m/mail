@@ -154,6 +154,7 @@ fn copy(reader: &mut MailHtml, view: ViewId) -> Vec<String> {
         InputEvent::KeyPressed {
             view,
             key: enzui_webkit::KeyCode::Character("c".into()),
+            scancode: None,
             modifiers: Modifiers::CTRL,
         },
     );

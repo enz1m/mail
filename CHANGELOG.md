@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.28 — 2026-12-20
+
+- Correct Japanese plural forms in Mail.
+
 ## 0.1.27 — 2026-12-20
 
 - Let Assistant inspect mailboxes and prepare drafts with your permission.

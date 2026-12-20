@@ -1252,7 +1252,7 @@ dependencies = [
 [[package]]
 name = "enzui-agent"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "enzui-center-protocol",
  "enzui-security",
@@ -1268,7 +1268,7 @@ dependencies = [
 [[package]]
 name = "enzui-agent-app"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "enzui-agent",
  "enzui-core",
@@ -1281,7 +1281,7 @@ dependencies = [
 [[package]]
 name = "enzui-ai"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "futures-util",
  "rustix",
@@ -1293,7 +1293,7 @@ dependencies = [
 [[package]]
 name = "enzui-center-protocol"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "enzui-security",
  "hex",
@@ -1304,7 +1304,7 @@ dependencies = [
 [[package]]
 name = "enzui-clipboard"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "enzui-core",
  "enzui-security",
@@ -1318,7 +1318,7 @@ dependencies = [
 [[package]]
 name = "enzui-clipboard-runtime"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "enzui-clipboard",
  "enzui-core",
@@ -1334,7 +1334,7 @@ dependencies = [
 [[package]]
 name = "enzui-core"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "accesskit",
  "ashpd",
@@ -1382,7 +1382,7 @@ dependencies = [
 [[package]]
 name = "enzui-external-image"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "ash",
  "bytemuck",
@@ -1395,17 +1395,17 @@ dependencies = [
 [[package]]
 name = "enzui-icons"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 
 [[package]]
 name = "enzui-parent-lease"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 
 [[package]]
 name = "enzui-resources"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "curl",
  "enzui-core",
@@ -1420,7 +1420,7 @@ dependencies = [
 [[package]]
 name = "enzui-security"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "rustix",
 ]
@@ -1428,7 +1428,7 @@ dependencies = [
 [[package]]
 name = "enzui-services"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "cc",
  "curl",
@@ -1449,7 +1449,7 @@ dependencies = [
 [[package]]
 name = "enzui-theme"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "iced_core",
  "iced_futures",
@@ -1459,7 +1459,7 @@ dependencies = [
 [[package]]
 name = "enzui-wayland"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "enzui-core",
  "enzui-parent-lease",
@@ -1472,7 +1472,7 @@ dependencies = [
 [[package]]
 name = "enzui-webkit"
 version = "0.2.0"
-source = "git+https://github.com/enz1m/enzim-webkit-rs.git?rev=5385b4479cf3c5b0be4209f0de73fe99126d9289#5385b4479cf3c5b0be4209f0de73fe99126d9289"
+source = "git+https://github.com/enz1m/enzim-webkit-rs.git?rev=5d294bc8fdca9fccb17b0162ec9ed1dd6ab9a180#5d294bc8fdca9fccb17b0162ec9ed1dd6ab9a180"
 dependencies = [
  "enzui-security",
  "memchr",
@@ -1483,7 +1483,7 @@ dependencies = [
 [[package]]
 name = "enzui-webview"
 version = "0.2.0"
-source = "git+https://github.com/enz1m/enzim-webkit-rs.git?rev=5385b4479cf3c5b0be4209f0de73fe99126d9289#5385b4479cf3c5b0be4209f0de73fe99126d9289"
+source = "git+https://github.com/enz1m/enzim-webkit-rs.git?rev=5d294bc8fdca9fccb17b0162ec9ed1dd6ab9a180#5d294bc8fdca9fccb17b0162ec9ed1dd6ab9a180"
 dependencies = [
  "enzui-core",
  "enzui-external-image",
@@ -1496,7 +1496,7 @@ dependencies = [
 [[package]]
 name = "enzui-widgets"
 version = "0.3.0-alpha.1"
-source = "git+https://github.com/enz1m/enzui.git?rev=0dc9c8bee8d59e7e3ebd653546480039b78d7ec9#0dc9c8bee8d59e7e3ebd653546480039b78d7ec9"
+source = "git+https://github.com/enz1m/enzui.git?rev=104ac90372cb9613db43e5eed362095d21d7cf70#104ac90372cb9613db43e5eed362095d21d7cf70"
 dependencies = [
  "bytemuck",
  "enzui-clipboard",
@@ -3045,7 +3045,7 @@ dependencies = [
 
 [[package]]
 name = "enzim-mail"
-version = "0.1.27"
+version = "0.1.28"
 dependencies = [
  "ammonia",
  "anyrender",
