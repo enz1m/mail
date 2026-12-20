@@ -20,15 +20,17 @@ pub(crate) enum SettingsTab {
     // The Shortcuts page ID must match the framework settings page’s stable ID.
     Shortcuts,
     Notifications,
+    About,
 }
 
 impl SettingsTab {
-    pub(crate) const ALL: [SettingsTab; 5] = [
+    pub(crate) const ALL: [SettingsTab; 6] = [
         SettingsTab::General,
         SettingsTab::Advanced,
         SettingsTab::Accounts,
         SettingsTab::Shortcuts,
         SettingsTab::Notifications,
+        SettingsTab::About,
     ];
 
     pub(crate) fn id(self) -> &'static str {
@@ -39,6 +41,7 @@ impl SettingsTab {
             // Must equal `shortcuts_settings_page().id()`.
             SettingsTab::Shortcuts => "shortcuts",
             SettingsTab::Notifications => "notifications",
+            SettingsTab::About => "about",
         }
     }
 
@@ -49,6 +52,7 @@ impl SettingsTab {
             SettingsTab::Accounts => "Accounts",
             SettingsTab::Shortcuts => "Shortcuts",
             SettingsTab::Notifications => "Notifications",
+            SettingsTab::About => "About",
         }
     }
 
@@ -59,6 +63,7 @@ impl SettingsTab {
             SettingsTab::Accounts => "user",
             SettingsTab::Shortcuts => "keyboard",
             SettingsTab::Notifications => "bell",
+            SettingsTab::About => "info",
         }
     }
 
@@ -69,6 +74,7 @@ impl SettingsTab {
             SettingsTab::Accounts => 2,
             SettingsTab::Shortcuts => 3,
             SettingsTab::Notifications => 4,
+            SettingsTab::About => 5,
         }
     }
 

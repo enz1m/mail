@@ -139,6 +139,10 @@ pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element
         );
 
     let mut builder = builder
+        .page_lazy(
+            enzui_iced_widgets::about_dialog::about_page().icon("info"),
+            || crate::about::INFO.page(Msg::AboutLink),
+        )
         .selected(selected_id)
         .on_select(|id: String| Msg::SelectSettingsTab(SettingsTab::from_id(&id).index()))
         // The Reset-all footer belongs to the dialog so it does not scroll away with

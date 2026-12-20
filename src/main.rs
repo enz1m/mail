@@ -2,6 +2,7 @@
 
 #![deny(unconditional_recursion)]
 
+mod about;
 #[path = "app_parts/account_edit.rs"]
 mod account_edit;
 #[path = "app_parts/actions.rs"]

@@ -1049,6 +1049,7 @@ impl State {
             | Message::WelcomeAddAccount
             | Message::CloseSettings
             | Message::SettingsExitSettled(..)
+            | Message::AboutLink(_)
             | Message::SelectSettingsTab(..)
             | Message::SettingsStackedBack
             | Message::SettingsFocusEvent(..)

@@ -713,6 +713,9 @@ impl State {
                     self.end_oauth_sign_in();
                 }
             }
+            Message::AboutLink(link) => {
+                link.open();
+            }
             Message::SelectSettingsTab(index) => {
                 if let Some(tab) = SettingsTab::from_index(index) {
                     self.settings.select_tab(tab);

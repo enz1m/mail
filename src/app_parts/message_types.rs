@@ -76,6 +76,7 @@ impl std::fmt::Debug for OAuthHandoff {
 )]
 #[derive(Clone)]
 pub(crate) enum Message {
+    AboutLink(enzui_iced_widgets::about_dialog::AboutLink),
     Theme(Box<ThemeEvent>),
     WindowResized(Size),
     SelectSidebar(SidebarSelection),
@@ -631,6 +632,7 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::OpenSettings => "OpenSettings",
             Self::WelcomeAddAccount => "WelcomeAddAccount",
             Self::CloseSettings => "CloseSettings",
+            Self::AboutLink(_) => "AboutLink",
             Self::SelectSettingsTab(..) => "SelectSettingsTab",
             Self::SettingsStackedBack => "SettingsStackedBack",
             Self::SettingsFocusEvent(..) => "SettingsFocusEvent",
