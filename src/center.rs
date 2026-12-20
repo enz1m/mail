@@ -30,13 +30,22 @@ pub(crate) const PREPARE_BODY_MAX: usize = 64 * 1024;
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum CenterCall {
     ListMailboxes,
-    ListMessages {
-        mailbox: FavoriteKind,
+    SearchMessages {
+        query: Option<String>,
+        mailbox: Option<FavoriteKind>,
         limit: usize,
         offset: usize,
     },
-    SelectMailbox {
-        mailbox: FavoriteKind,
+    MarkRead {
+        message_id: String,
+        read: bool,
+    },
+    MoveMessage {
+        message_id: String,
+        destination: MailboxKind,
+    },
+    DeleteMessage {
+        message_id: String,
     },
     PrepareSend(PreparedMessage),
     ReviewStatus {
@@ -156,8 +165,11 @@ impl MailboxName {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ListArgs {
-    mailbox: MailboxName,
+struct SearchArgs {
+    #[serde(default)]
+    query: Option<String>,
+    #[serde(default)]
+    mailbox: Option<MailboxName>,
     #[serde(default)]
     limit: Option<usize>,
     #[serde(default)]
@@ -166,12 +178,50 @@ struct ListArgs {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct MailboxArgs {
-    mailbox: MailboxName,
+struct MarkReadArgs {
+    message_id: String,
+    read: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum MoveDestination {
+    Inbox,
+    Archive,
+    Junk,
+    Drafts,
+}
+
+impl MoveDestination {
+    fn kind(&self) -> MailboxKind {
+        match self {
+            Self::Inbox => MailboxKind::Inbox,
+            Self::Archive => MailboxKind::Archive,
+            Self::Junk => MailboxKind::Junk,
+            Self::Drafts => MailboxKind::Drafts,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MoveArgs {
+    message_id: String,
+    destination: MoveDestination,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MessageIdArgs {
+    message_id: String,
 }
 
 fn mailbox_schema() -> Value {
     json!({"type": "string", "enum": ["inbox", "flagged", "drafts", "sent"]})
+}
+
+fn destination_schema() -> Value {
+    json!({"type": "string", "enum": ["inbox", "archive", "junk", "drafts"]})
 }
 
 pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
@@ -189,54 +239,6 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
             &["mailboxes"],
         ),
         FunctionRisk::SensitiveRead,
-        vec![
-            ConsentScope::Once,
-            ConsentScope::Session,
-            ConsentScope::Always,
-        ],
-    );
-    let messages = FunctionSpec::new(
-        "list_messages",
-        "List message headers",
-        "Lists the newest message headers in a mailbox: sender, subject, date and unread. \
-         Bodies are not included. Optional offset and limit page through the mailbox \
-         newest first; next_offset is null at the end.",
-        object_schema(
-            json!({
-                "mailbox": mailbox_schema(),
-                "limit": {"type": "integer", "minimum": 1, "maximum": LIST_LIMIT_MAX},
-                "offset": {"type": "integer", "minimum": 0, "maximum": 4294967295_u64}
-            }),
-            &["mailbox"],
-        ),
-        object_schema(
-            json!({
-                "messages": {"type": "array", "items": object_schema(json!({
-                    "message_id": {"type": "string"},
-                    "sender": {"type": "string"},
-                    "subject": {"type": "string"},
-                    "date": {"type": "string"},
-                    "unread": {"type": "boolean"}
-                }), &["message_id", "sender", "subject", "date", "unread"])},
-                "total": {"type": "integer"},
-                "next_offset": {"type": ["integer", "null"]}
-            }),
-            &["messages", "total", "next_offset"],
-        ),
-        FunctionRisk::SensitiveRead,
-        vec![
-            ConsentScope::Once,
-            ConsentScope::Session,
-            ConsentScope::Always,
-        ],
-    );
-    let select = FunctionSpec::new(
-        "select_mailbox",
-        "Show a mailbox",
-        "Shows this favourite mailbox in the window.",
-        object_schema(json!({"mailbox": mailbox_schema()}), &["mailbox"]),
-        object_schema(json!({"mailbox": mailbox_schema()}), &["mailbox"]),
-        FunctionRisk::Mutating,
         vec![
             ConsentScope::Once,
             ConsentScope::Session,
@@ -308,24 +310,137 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
             ConsentScope::Always,
         ],
     );
+    let search = FunctionSpec::new(
+        "search_messages",
+        "Search or list emails",
+        "Search emails by sender or subject in Mail (optional mailbox filter), returning message_ids.",
+        object_schema(
+            json!({
+                "query": {"type": "string", "maxLength": 200},
+                "mailbox": mailbox_schema(),
+                "limit": {"type": "integer", "minimum": 1, "maximum": LIST_LIMIT_MAX},
+                "offset": {"type": "integer", "minimum": 0, "maximum": 4294967295_u64}
+            }),
+            &[],
+        ),
+        object_schema(
+            json!({
+                "messages": {"type": "array", "items": object_schema(json!({
+                    "message_id": {"type": "string"},
+                    "sender": {"type": "string"},
+                    "subject": {"type": "string"},
+                    "date": {"type": "string"},
+                    "unread": {"type": "boolean"}
+                }), &["message_id", "sender", "subject", "date", "unread"])},
+                "total": {"type": "integer"},
+                "next_offset": {"type": ["integer", "null"]}
+            }),
+            &["messages", "total", "next_offset"],
+        ),
+        FunctionRisk::SensitiveRead,
+        vec![
+            ConsentScope::Once,
+            ConsentScope::Session,
+            ConsentScope::Always,
+        ],
+    );
+    let mark_read = FunctionSpec::new(
+        "mark_read",
+        "Mark message read or unread",
+        "Marks a message (by message_id from search_messages) as read (true) or unread (false).",
+        object_schema(
+            json!({
+                "message_id": {"type": "string", "minLength": 1, "maxLength": 256},
+                "read": {"type": "boolean"}
+            }),
+            &["message_id", "read"],
+        ),
+        object_schema(
+            json!({
+                "message_id": {"type": "string"},
+                "read": {"type": "boolean"}
+            }),
+            &["message_id", "read"],
+        ),
+        FunctionRisk::Mutating,
+        vec![
+            ConsentScope::Once,
+            ConsentScope::Session,
+            ConsentScope::Always,
+        ],
+    );
+    let move_msg = FunctionSpec::new(
+        "move_message",
+        "Move a message",
+        "Moves a message (by message_id from search_messages) to inbox, archive, junk, or drafts. Use delete_message for Trash.",
+        object_schema(
+            json!({
+                "message_id": {"type": "string", "minLength": 1, "maxLength": 256},
+                "destination": destination_schema()
+            }),
+            &["message_id", "destination"],
+        ),
+        object_schema(
+            json!({
+                "message_id": {"type": "string"},
+                "destination": destination_schema()
+            }),
+            &["message_id", "destination"],
+        ),
+        FunctionRisk::Mutating,
+        vec![ConsentScope::Once],
+    );
+    let delete_msg = FunctionSpec::new(
+        "delete_message",
+        "Delete a message",
+        "Moves a message (by message_id from search_messages) to Trash.",
+        object_schema(
+            json!({
+                "message_id": {"type": "string", "minLength": 1, "maxLength": 256}
+            }),
+            &["message_id"],
+        ),
+        object_schema(
+            json!({
+                "deleted_message_id": {"type": "string"},
+                "destination": {"type": "string"}
+            }),
+            &["deleted_message_id", "destination"],
+        ),
+        FunctionRisk::Destructive,
+        vec![ConsentScope::Once],
+    );
     AppFunctionRegistry::from_functions(vec![
         AppFunction::new(mailboxes, |_| CenterCall::ListMailboxes).expect("list_mailboxes spec"),
-        AppFunction::typed(messages, |args: ListArgs| CenterCall::ListMessages {
-            mailbox: args.mailbox.kind(),
+        AppFunction::typed(search, |args: SearchArgs| CenterCall::SearchMessages {
+            query: args.query.filter(|q| !q.trim().is_empty()),
+            mailbox: args.mailbox.map(|m| m.kind()),
             limit: args.limit.unwrap_or(20).clamp(1, LIST_LIMIT_MAX),
             offset: args.offset,
         })
-        .expect("list_messages spec"),
+        .expect("search_messages spec"),
+        AppFunction::typed(mark_read, |args: MarkReadArgs| CenterCall::MarkRead {
+            message_id: args.message_id,
+            read: args.read,
+        })
+        .expect("mark_read spec"),
+        AppFunction::typed(move_msg, |args: MoveArgs| CenterCall::MoveMessage {
+            message_id: args.message_id,
+            destination: args.destination.kind(),
+        })
+        .expect("move_message spec"),
+        AppFunction::typed(delete_msg, |args: MessageIdArgs| {
+            CenterCall::DeleteMessage {
+                message_id: args.message_id,
+            }
+        })
+        .expect("delete_message spec"),
         AppFunction::typed(prepare, CenterCall::PrepareSend).expect("prepare_send spec"),
         AppFunction::typed(status, |args: StatusArgs| CenterCall::ReviewStatus {
             review_id: args.review_id,
             account: args.account,
         })
         .expect("review_status spec"),
-        AppFunction::typed(select, |args: MailboxArgs| CenterCall::SelectMailbox {
-            mailbox: args.mailbox.kind(),
-        })
-        .expect("select_mailbox spec"),
     ])
     .expect("the mail registry is valid")
 }
@@ -337,13 +452,6 @@ pub(crate) fn metadata() -> AppMetadata {
         description: "IMAP mail reader".into(),
         version: env!("CARGO_PKG_VERSION").into(),
     }
-}
-
-fn mailbox_name(kind: FavoriteKind) -> &'static str {
-    MAILBOXES
-        .iter()
-        .find(|(_, candidate)| *candidate == kind)
-        .map_or("inbox", |(name, _)| name)
 }
 
 impl State {
@@ -438,7 +546,8 @@ impl State {
                     .collect();
                 (Task::none(), Ok(json!({ "mailboxes": mailboxes })))
             }
-            CenterCall::ListMessages {
+            CenterCall::SearchMessages {
+                query,
                 mailbox,
                 limit,
                 offset,
@@ -452,31 +561,49 @@ impl State {
                         )),
                     );
                 }
-                let selection = SidebarSelection::Favorite(mailbox);
-                let sorted = self.store.sorted_messages(&selection);
-                let messages: Vec<Value> = sorted
-                    .iter()
-                    .skip(offset)
-                    .take(limit)
-                    .map(|message| {
-                        json!({
-                            "message_id": message.id,
-                            "sender": if message.sender_name.is_empty() {
-                                message.sender_email.clone()
-                            } else {
-                                message.sender_name.clone()
-                            },
-                            "subject": message.subject,
-                            "date": format!(
-                                "{:04}-{:02}-{:02}",
-                                message.date.year, message.date.month, message.date.day
-                            ),
-                            "unread": message.unread,
-                        })
-                    })
-                    .collect();
-                let next = offset.saturating_add(messages.len());
-                let next_offset = if next < sorted.len() {
+                let needle = query
+                    .as_deref()
+                    .map(|q| q.trim().to_lowercase())
+                    .filter(|q| !q.is_empty());
+                let kinds: Vec<FavoriteKind> = match mailbox {
+                    Some(kind) => vec![kind],
+                    None => MAILBOXES.iter().map(|(_, kind)| *kind).collect(),
+                };
+                let mut seen = std::collections::HashSet::new();
+                let mut matched = Vec::new();
+                for kind in kinds {
+                    let selection = SidebarSelection::Favorite(kind);
+                    for message in self.store.sorted_messages(&selection) {
+                        if !seen.insert(message.id.clone()) {
+                            continue;
+                        }
+                        let matches_query = needle.as_deref().is_none_or(|q| {
+                            message.subject.to_lowercase().contains(q)
+                                || message.sender_name.to_lowercase().contains(q)
+                                || message.sender_email.to_lowercase().contains(q)
+                        });
+                        if matches_query {
+                            matched.push(json!({
+                                "message_id": message.id,
+                                "sender": if message.sender_name.is_empty() {
+                                    message.sender_email.clone()
+                                } else {
+                                    message.sender_name.clone()
+                                },
+                                "subject": message.subject,
+                                "date": format!(
+                                    "{:04}-{:02}-{:02}",
+                                    message.date.year, message.date.month, message.date.day
+                                ),
+                                "unread": message.unread,
+                            }));
+                        }
+                    }
+                }
+                let total = matched.len();
+                let page: Vec<Value> = matched.into_iter().skip(offset).take(limit).collect();
+                let next = offset.saturating_add(page.len());
+                let next_offset = if next < total {
                     json!(next)
                 } else {
                     Value::Null
@@ -484,28 +611,121 @@ impl State {
                 (
                     Task::none(),
                     Ok(json!({
-                        "messages": messages,
-                        "total": sorted.len(),
+                        "messages": page,
+                        "total": total,
                         "next_offset": next_offset,
+                    })),
+                )
+            }
+            CenterCall::MarkRead { message_id, read } => {
+                let Some(already) = self.store.message(&message_id).map(|m| m.unread == !read)
+                else {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new("not_found", "no message has that id")),
+                    );
+                };
+                self.perform_set_unread(std::slice::from_ref(&message_id), !read);
+                let applied = already
+                    || self
+                        .store
+                        .message(&message_id)
+                        .is_some_and(|m| m.unread == !read);
+                if !applied {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new(
+                            "unavailable",
+                            "could not queue read-status change for this message",
+                        )),
+                    );
+                }
+                let task = self.start_next_mail_operation();
+                (task, Ok(json!({ "message_id": message_id, "read": read })))
+            }
+            CenterCall::MoveMessage {
+                message_id,
+                destination,
+            } => {
+                let target_loc = MessageLocation::Mailbox(destination);
+                let Some(already) = self
+                    .store
+                    .message(&message_id)
+                    .map(|m| m.location == target_loc)
+                else {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new("not_found", "no message has that id")),
+                    );
+                };
+                self.perform_move(std::slice::from_ref(&message_id), destination);
+                let applied = already
+                    || self
+                        .store
+                        .message(&message_id)
+                        .is_some_and(|m| m.location == target_loc);
+                if !applied {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new(
+                            "unavailable",
+                            "could not queue message move",
+                        )),
+                    );
+                }
+                let task = self.start_next_mail_operation();
+                let dest_name = match destination {
+                    MailboxKind::Inbox => "inbox",
+                    MailboxKind::Archive => "archive",
+                    MailboxKind::Junk => "junk",
+                    MailboxKind::Trash => "trash",
+                    MailboxKind::Drafts => "drafts",
+                    MailboxKind::Sent => "sent",
+                };
+                (
+                    task,
+                    Ok(json!({ "message_id": message_id, "destination": dest_name })),
+                )
+            }
+            CenterCall::DeleteMessage { message_id } => {
+                let target_loc = MessageLocation::Mailbox(MailboxKind::Trash);
+                let Some(already) = self
+                    .store
+                    .message(&message_id)
+                    .map(|m| m.location == target_loc)
+                else {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new("not_found", "no message has that id")),
+                    );
+                };
+                self.perform_move(std::slice::from_ref(&message_id), MailboxKind::Trash);
+                let applied = already
+                    || self
+                        .store
+                        .message(&message_id)
+                        .is_some_and(|m| m.location == target_loc);
+                if !applied {
+                    return (
+                        Task::none(),
+                        Err(CenterFailure::new(
+                            "unavailable",
+                            "could not queue message deletion",
+                        )),
+                    );
+                }
+                let task = self.start_next_mail_operation();
+                (
+                    task,
+                    Ok(json!({
+                        "deleted_message_id": message_id,
+                        "destination": "trash"
                     })),
                 )
             }
             CenterCall::PrepareSend(message) => self.prepare_send(message),
             CenterCall::ReviewStatus { review_id, account } => {
                 (Task::none(), self.review_status(&review_id, &account))
-            }
-            CenterCall::SelectMailbox { mailbox } => {
-                let selection = SidebarSelection::Favorite(mailbox);
-                let task = self.update(Message::SelectSidebar(selection.clone()));
-                let outcome = if self.selection == selection {
-                    Ok(json!({ "mailbox": mailbox_name(mailbox) }))
-                } else {
-                    Err(CenterFailure::new(
-                        "unavailable",
-                        "the mailbox could not be shown",
-                    ))
-                };
-                (task, outcome)
             }
         }
     }
@@ -713,5 +933,37 @@ impl State {
         } else {
             self.reviews.discard(&review.account, &review.key);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mail_crud_specs_are_flat_and_delete_is_destructive_once() {
+        let reg = registry();
+        for id in [
+            "list_mailboxes",
+            "search_messages",
+            "mark_read",
+            "move_message",
+            "delete_message",
+            "prepare_send",
+            "review_status",
+        ] {
+            let desc = reg.descriptor(id).expect("registered");
+            assert!(desc.input_schema.get("oneOf").is_none());
+        }
+        assert!(reg.descriptor("select_mailbox").is_none());
+        assert!(reg.descriptor("list_messages").is_none());
+        let move_desc = reg.descriptor("move_message").expect("move_message");
+        assert_eq!(
+            move_desc.input_schema["properties"]["destination"]["enum"],
+            json!(["inbox", "archive", "junk", "drafts"])
+        );
+        let del = reg.descriptor("delete_message").expect("delete_message");
+        assert_eq!(del.risk, FunctionRisk::Destructive);
+        assert_eq!(del.allowed_consent, vec![ConsentScope::Once]);
     }
 }

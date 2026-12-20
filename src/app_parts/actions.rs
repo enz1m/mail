@@ -304,7 +304,7 @@ impl State {
         }
     }
 
-    fn perform_set_unread(&mut self, ids: &[String], unread: bool) {
+    pub(crate) fn perform_set_unread(&mut self, ids: &[String], unread: bool) {
         let changed = ids
             .iter()
             .filter(|id| {
