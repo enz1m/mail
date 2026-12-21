@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.30 — 2026-12-22
+
+- The Back button is now inside the server setup form when you add an account.
+
 ## 0.1.29 — 2026-12-20
 
 - Add Assistant tools to search, mark read, move, and delete emails.

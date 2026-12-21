@@ -1,7 +1,7 @@
 [package]
 name = "enzim-mail"
 repository = "https://github.com/enz1m/mail"
-version = "0.1.29"
+version = "0.1.30"
 authors = ["enzUI contributors"]
 edition = "2024"
 publish = false

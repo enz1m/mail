@@ -35,6 +35,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.30" date="2026-12-22">
+      <description><p>The Back button is now inside the server setup form when you add an account.</p></description>
+    </release>
     <release version="0.1.29" date="2026-12-20">
       <description><p>Add Assistant tools to search, mark read, move, and delete emails.</p></description>
     </release>
