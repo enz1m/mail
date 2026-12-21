@@ -102,6 +102,7 @@ pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element
         .title(crate::l10n::tr(DIALOG_TITLE))
         .presentation(EnzSettingsPresentation::Adaptive)
         .size(DialogSize::Small);
+    let stacked = builder.resolved_nav() == SettingsNav::Stacked;
 
     let builder = builder
         .page_lazy(
@@ -126,7 +127,7 @@ pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element
                 crate::l10n::tr(SettingsTab::Accounts.title()),
             )
             .icon(SettingsTab::Accounts.icon()),
-            move || accounts_pane(s),
+            move || accounts_pane(s, !stacked),
         )
         .page_lazy(shortcuts_settings_page(), move || shortcuts_pane(s))
         .page_lazy(
@@ -158,23 +159,13 @@ pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element
         }));
     }
 
-    // Use the preset’s resolved navigation mode so pane mounting and its focus lifecycle agree.
-    let stacked = builder.resolved_nav() == SettingsNav::Stacked;
-    let stacked_drilled = stacked && s.settings.stacked_tab_open;
-    let form_start = matches!(
-        page,
-        SettingsPage::AddAccount {
-            step: AddAccountStep::Email
-        }
-    ) && !stacked;
-    let subpage_drilled = subpage_drilled && !form_start;
-    let subpage_back = subpage_back.filter(|_| !form_start);
-    let drilled = subpage_drilled || stacked_drilled;
-
-    // A subpage Back wins as the deeper level, going one level up, not to the nav
-    // list. Both Stacked steps declare the route; only the drilled-in one paints it.
-    let back_msg: Option<Msg> =
-        subpage_back.or_else(|| stacked.then_some(Msg::SettingsStackedBack));
+    let (drilled, back_msg) = outer_settings_back(
+        &page,
+        subpage_drilled,
+        subpage_back,
+        stacked,
+        s.settings.stacked_tab_open,
+    );
 
     builder = builder.drilled_in(drilled);
     if let Some(msg) = back_msg {
@@ -276,5 +267,43 @@ pub(crate) fn settings_back_message(page: &SettingsPage) -> Option<Msg> {
         SettingsPage::AccountDetail { account_id } => {
             Some(Msg::ToggleAccountExpanded(account_id.clone()))
         }
+    }
+}
+
+// In split-pane mode, Add Account steps own their Back control inside the account setup pane
+// rather than placing a Back button in the Settings sidebar header.
+fn outer_settings_back(
+    page: &SettingsPage,
+    subpage_drilled: bool,
+    subpage_back: Option<Msg>,
+    stacked: bool,
+    stacked_tab_open: bool,
+) -> (bool, Option<Msg>) {
+    let stacked_drilled = stacked && stacked_tab_open;
+    let add_account_inline = matches!(page, SettingsPage::AddAccount { .. }) && !stacked;
+    let subpage_drilled = subpage_drilled && !add_account_inline;
+    let subpage_back = subpage_back.filter(|_| !add_account_inline);
+    let drilled = subpage_drilled || stacked_drilled;
+    let back_msg = subpage_back.or_else(|| stacked.then_some(Msg::SettingsStackedBack));
+    (drilled, back_msg)
+}
+
+#[cfg(test)]
+mod configure_back_tests {
+    use super::*;
+
+    #[test]
+    fn configure_server_back_stays_out_of_sidebar_header_in_split_mode() {
+        let page = SettingsPage::AddAccount {
+            step: AddAccountStep::Configure,
+        };
+        let (drilled, back) = outer_settings_back(&page, true, settings_back_message(&page), false, false);
+        assert!(!drilled);
+        assert!(back.is_none());
+
+        let (stacked_drilled, stacked_back) =
+            outer_settings_back(&page, true, settings_back_message(&page), true, true);
+        assert!(stacked_drilled);
+        assert!(matches!(stacked_back, Some(Msg::AddAccountBack)));
     }
 }

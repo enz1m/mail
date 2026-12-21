@@ -3,9 +3,9 @@ use crate::backend::SignInRoute;
 use crate::model::settings::{MICROSOFT_UNSUPPORTED, OAuthSignInStatus, ProviderHelp};
 use iced::widget::column;
 
-pub(crate) fn accounts_pane(s: &State) -> Element<'_, Msg> {
+pub(crate) fn accounts_pane(s: &State, pane_back: bool) -> Element<'_, Msg> {
     if s.settings.add_account.open {
-        return add_account_form(s);
+        return add_account_form(s, pane_back);
     }
     if let Some(id) = s.settings.expanded_account.as_deref()
         && let Some(acct) = s.store.account(id)
@@ -454,10 +454,10 @@ fn edit_account_form<'a>(s: &'a State, acct: &'a crate::model::types::Account) -
     .into()
 }
 
-fn add_account_form(s: &State) -> Element<'_, Msg> {
+fn add_account_form(s: &State, pane_back: bool) -> Element<'_, Msg> {
     match s.settings.add_account.step {
         AddAccountStep::Email => add_account_email_step(s),
-        AddAccountStep::Configure => add_account_configure_step(s),
+        AddAccountStep::Configure => add_account_configure_step(s, pane_back),
     }
 }
 
@@ -668,7 +668,7 @@ fn server_lookup_status(s: &State) -> Element<'_, Msg> {
     }
 }
 
-pub(crate) fn add_account_configure_step(s: &State) -> Element<'_, Msg> {
+pub(crate) fn add_account_configure_step(s: &State, show_back: bool) -> Element<'_, Msg> {
     let enz = s.theme_ref();
     let sp = &enz.spacing;
     let add = &s.settings.add_account;
@@ -828,8 +828,23 @@ pub(crate) fn add_account_configure_step(s: &State) -> Element<'_, Msg> {
         add_account_transport_banner(s, "mail-add-account-connection-configure");
     let sign_in = configure_step_sign_in(s);
 
+    let header: Element<Msg> = if show_back {
+        row![
+            enz_button(crate::l10n::tr("Back"), Msg::AddAccountBack)
+                .kind(ButtonKind::Quiet)
+                .size(ButtonSize::Sm),
+            heading("Configure Server", enz),
+        ]
+        .mirrored(crate::l10n::rtl())
+        .spacing(sp.sm())
+        .align_y(Alignment::Center)
+        .into()
+    } else {
+        heading("Configure Server", enz)
+    };
+
     column![
-        heading("Configure Server", enz),
+        header,
         connection_banner,
         enz_text(crate::l10n::message(
             "mail-settings-for",
