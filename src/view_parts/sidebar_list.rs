@@ -357,32 +357,33 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
             conversations: convos,
             selected: selection_breadth(s).into_iter().collect(),
         });
-        let list = enzui_iced_widgets::virtual_list::enz_virtual_list(
-            provider,
-            conversation_row_height(),
-            move |_, item| {
-                conversation_row(
-                    &item.conversations[item.index],
-                    item.selected,
-                    item.has_next,
-                    s.themes.theme(),
-                )
-            },
-        )
-        .viewport_height(
-            (s.window_size.height - 120.0 - if has_older { 36.0 } else { 0.0 })
-                .max(conversation_row_height()),
-        )
-        // Each offscreen row also lays out its text and hover controls.
-        // Keep one neighbor on each side for partial rows and focus.
-        .overscan(1)
-        .keyboard_scroll(false)
-        .self_scrolling(s.conversation_scroll.clone())
-        .id(iced::advanced::widget::Id::from(format!(
-            "mail-conversations-{:?}-{}",
-            s.selection, s.search_query
-        )))
-        .into_element();
+        let theme = s.themes.theme();
+        let list: Element<Msg> = iced::widget::responsive(move |size| {
+            enzui_iced_widgets::virtual_list::enz_virtual_list(
+                provider.clone(),
+                conversation_row_height(),
+                move |_, item| {
+                    conversation_row(
+                        &item.conversations[item.index],
+                        item.selected,
+                        item.has_next,
+                        theme,
+                    )
+                },
+            )
+            .viewport_height(size.height.max(conversation_row_height()))
+            // Each offscreen row also lays out its text and hover controls.
+            // Keep one neighbor on each side for partial rows and focus.
+            .overscan(1)
+            .keyboard_scroll(false)
+            .self_scrolling(s.conversation_scroll.clone())
+            .id(iced::advanced::widget::Id::from(format!(
+                "mail-conversations-{:?}-{}",
+                s.selection, s.search_query
+            )))
+            .into_element()
+        })
+        .into();
         enzui_iced_widgets::keyboard_capture::keyboard_capture(list, |key, modifiers| {
             if !modifiers.is_empty() {
                 return None;
