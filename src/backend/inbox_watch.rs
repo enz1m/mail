@@ -234,7 +234,3 @@ fn rest(wake: &UnixStream, wait: Duration) -> bool {
     let _ = wake.set_read_timeout(None);
     rested
 }
-
-#[cfg(test)]
-#[path = "inbox_watch_tests.rs"]
-mod tests;

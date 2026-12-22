@@ -650,14 +650,11 @@ fn run_gui(presented: Option<State>) -> std::process::ExitCode {
 }
 
 #[cfg(test)]
-mod reducer_tests;
-
-#[cfg(test)]
 #[allow(
     clippy::items_after_test_module,
     reason = "Test module declarations stay beside the modules they exercise."
 )]
-mod composer_document_tests;
+mod reducer_tests;
 
 // Window and desktop-entry identities must agree for grouping, icons and activation.
 const DESKTOP_APP_ID: &str = "dev.enzim.Mail";

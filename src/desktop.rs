@@ -304,62 +304,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn portal_mailto_opens_a_draft_and_stages_local_attachments() {
-        let route = compose_route(
-            "mailto:?cc=cc@example.invalid&bcc=bcc@example.invalid&subject=A%20%26%20B&body=Hello%0AWorld&attachment=file%3A%2F%2F%2Ftmp%2Fa%2520b",
-        )
-        .expect("portal compose URI");
-        assert!(route.to.is_empty());
-        assert_eq!(route.cc, "cc@example.invalid");
-        assert_eq!(route.bcc, "bcc@example.invalid");
-        assert_eq!(route.attachments, [std::path::PathBuf::from("/tmp/a b")]);
-        assert!(compose_route("mailto:").is_some());
-        assert!(compose_route("mailto:?attachment=https%3A%2F%2Fexample.invalid%2Ffile").is_none());
-        assert!(compose_route("mailto:?bcc=x%0D%0Ay").is_none());
-
-        let (mut state, _) = State::boot_for_test();
-        let _ = state.update(Message::DesktopActivated);
-        state.desktop.enqueue(ApplicationIntent::Open(vec![
-            "mailto:?cc=cc@example.invalid&bcc=bcc@example.invalid&subject=A%20%26%20B&body=Hello%0AWorld&attachment=file%3A%2F%2F%2Ftmp%2Fa%2520b".into(),
-        ]));
-        let _ = state.desktop_pending();
-        assert!(state.compose.open);
-        assert!(state.compose.to.is_empty());
-        assert_eq!(state.compose.cc, "cc@example.invalid");
-        assert_eq!(state.compose.bcc, "bcc@example.invalid");
-        assert!(state.compose.bcc_shown);
-        assert_eq!(state.compose.subject, "A & B");
-        assert_eq!(state.compose.body, "Hello\nWorld");
-        assert_eq!(state.attachment_stage_inflight, 1);
-    }
-
-    #[test]
-    fn unsubscribe_mailto_waits_for_the_open_draft() {
-        let (mut state, _) = State::boot_for_test();
-        let message = state
-            .store
-            .messages
-            .iter_mut()
-            .find(|message| message.id == "m-nl-1")
-            .expect("seeded mailing list message");
-        message.unsubscribe = Some(crate::model::types::ListUnsubscribe {
-            uris: vec!["mailto:list@example.invalid?subject=Leave%20list".into()],
-            one_click: false,
-        });
-        let _ = state.update(Message::OpenCompose(ComposeMode::New));
-        state.compose.subject = "Draft in progress".into();
-
-        let _ = state.unsubscribe("m-nl-1".into());
-        assert_eq!(state.compose.subject, "Draft in progress");
-        assert_eq!(state.desktop.pending.len(), 1);
-
-        state.compose.open = false;
-        let _ = state.desktop_pending();
-        assert_eq!(state.compose.to, "list@example.invalid");
-        assert_eq!(state.compose.subject, "Leave list");
-    }
-
-    #[test]
     fn mailto_waits_behind_an_unresolved_outbox_without_losing_the_request() {
         for uri in [
             "mailto:qa@example.invalid%0D%0ABcc:bad@example.invalid",

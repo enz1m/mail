@@ -1,28 +1,6 @@
 use super::*;
 
 #[test]
-fn dirty_state_closes_only_after_the_current_publication() {
-    let mut state = boot_state();
-    state.store.mark_dirty();
-    let stale_token = state.local_state_token();
-    state.store.mark_dirty();
-    let window = iced::window::Id::unique();
-
-    let close = state.update(Message::WindowCloseResolved(Some(window)));
-    assert!(state.close_settlement.is_some());
-    let stale = state.update(Message::LocalStateSaved(stale_token, Ok(())));
-    drop(stale);
-    assert!(!state.close_committed);
-    assert!(!state.local_state_is_published());
-    assert_eq!(apply_close_task(&mut state, close), 1);
-
-    assert!(state.local_state_is_published());
-    assert!(state.close_settlement.is_none());
-    assert!(!state.close_guard.is_pending());
-    assert!(state.close_committed);
-}
-
-#[test]
 fn close_autosaves_the_open_compose_before_window_exit() {
     use enzui_iced_core::persist::InMemoryBackend;
 

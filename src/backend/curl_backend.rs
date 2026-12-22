@@ -62,7 +62,6 @@ pub(crate) use types::{
 #[cfg(test)]
 pub(crate) use types::{
     AttachmentCompletion, FetchedMessage, MailOperation, MailResult, MutationResult,
-    RetainedMessage,
 };
 
 #[cfg(test)]

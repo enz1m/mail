@@ -56,8 +56,6 @@ pub(crate) enum AttachmentFailure {
     InvalidDestination,
     DestinationExists,
     MissingPayload,
-    #[cfg(test)]
-    NoPendingSend,
     Read(IoFailureCategory),
     Write(IoFailureCategory),
     SaveUncertain(IoFailureCategory),
@@ -99,8 +97,6 @@ impl AttachmentFailure {
                 "A file already exists at that location. Choose a new destination."
             }
             Self::MissingPayload => "The attachment payload is no longer available locally.",
-            #[cfg(test)]
-            Self::NoPendingSend => "There is no pending message to prepare.",
             Self::Read(IoFailureCategory::Permission) => {
                 "The attachment could not be read because access was denied."
             }

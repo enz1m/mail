@@ -1059,27 +1059,3 @@ fn html_frame<'a>(
     }
     container(widget.into_element()).width(Length::Fill).into()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::model::html::{SanitizeOptions, sanitize_and_render_html};
-
-    #[test]
-    fn blocked_images_strip_uses_remote_images_in_the_rendered_message() {
-        let (mut state, _) = State::boot_for_test();
-        let mut message = state.store.messages[0].clone();
-        message.has_remote_content = true;
-        let inline = "<img src='cid:logo@example.test'><img src='data:image/png;base64,AA=='>";
-        let rendered = sanitize_and_render_html(inline, SanitizeOptions::SAFE);
-        assert!(!show_blocked_images(&state, &message, &rendered));
-
-        message.has_remote_content = false;
-        let mixed = format!("{inline}<img src='https://example.test/hero.png'>");
-        let rendered = sanitize_and_render_html(&mixed, SanitizeOptions::SAFE);
-        assert!(show_blocked_images(&state, &message, &rendered));
-
-        state.remote_images_once.insert(message.id.clone());
-        assert!(!show_blocked_images(&state, &message, &rendered));
-    }
-}

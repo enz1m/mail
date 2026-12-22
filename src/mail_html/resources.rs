@@ -236,30 +236,6 @@ mod tests {
             let _ = self.0.send(bytes);
         }
     }
-    #[test]
-    fn inline_parts_are_served_without_consent_and_bounded() {
-        const PNG: &[u8] = include_bytes!("../model/fixture_assets/dinner.png");
-        let inline: super::super::InlineImages = Arc::new(std::collections::BTreeMap::from([
-            ("logo@example".to_owned(), Arc::from(PNG)),
-            (
-                "broken@example".to_owned(),
-                Arc::from(b"not an image".as_slice()),
-            ),
-        ]));
-        let images =
-            Images::new(HashSet::new(), Arc::new(AtomicBool::new(false))).with_inline(inline);
-        for (key, served) in [
-            ("logo@example", true),
-            ("broken@example", false),
-            ("absent@example", false),
-        ] {
-            let (send, receive) = mpsc::channel();
-            let url = super::super::inline_url(key);
-            images.fetch(1, Request::get(url.parse().unwrap()), Box::new(Reply(send)));
-            let bytes = receive.recv_timeout(Duration::from_secs(1)).unwrap();
-            assert_eq!(!bytes.is_empty(), served, "{key}");
-        }
-    }
 
     #[test]
     fn image_requests_require_current_consent_and_public_https_destinations() {

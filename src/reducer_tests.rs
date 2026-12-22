@@ -501,26 +501,6 @@ fn loopback_account_config(id: &str) -> backend::AccountConfig {
     }
 }
 
-fn prepare_generated_account_add(state: &mut State) {
-    let config = loopback_account_config("unused");
-    let _ = state.update(Message::BeginAddAccount);
-    state.settings.add_account.draft = crate::backend::config::AccountConfigDraft {
-        display_name: config.display_name,
-        email: config.email,
-        protocol: config.protocol,
-        imap_server: config.incoming.server,
-        imap_port: config.incoming.port.to_string(),
-        imap_username: config.incoming.username,
-        imap_encryption: config.incoming.encryption,
-        smtp_server: config.smtp.server,
-        smtp_port: config.smtp.port.to_string(),
-        smtp_username: config.smtp.username,
-        smtp_encryption: config.smtp.encryption,
-        auth: config.auth,
-    };
-    state.settings.add_account.password = "generated-password".to_owned();
-}
-
 #[derive(Debug)]
 struct SmtpCapture {
     commands: Vec<String>,

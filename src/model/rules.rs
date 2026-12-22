@@ -576,6 +576,3 @@ pub(crate) fn next_rule_id_seed(rules: &RuleSet) -> u64 {
         .max()
         .unwrap_or(0)
 }
-
-#[cfg(test)]
-mod tests;

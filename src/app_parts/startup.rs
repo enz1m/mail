@@ -377,17 +377,6 @@ impl State {
             .collect()
     }
 
-    #[cfg(test)]
-    pub(crate) fn pending_send_attachment_handoff(
-        &self,
-    ) -> Result<Vec<u8>, attachment_store::AttachmentFailure> {
-        let pending = self
-            .pending_send
-            .as_ref()
-            .ok_or(attachment_store::AttachmentFailure::NoPendingSend)?;
-        self.attachment_store.outgoing_mime_bytes(pending)
-    }
-
     pub(crate) fn pending_send_targets(&self) -> Option<Vec<String>> {
         self.pending_send.as_ref().map(|pending| {
             let mut targets = vec![pending.id.clone()];

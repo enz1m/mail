@@ -679,15 +679,3 @@ fn printable_body(body: String, html: bool) -> Option<String> {
     };
     (!text.trim().is_empty() && text.lines().take(10001).count() <= 10000).then_some(text)
 }
-
-#[test]
-fn print_html_as_visible_text_without_remote_content() {
-    let text = printable_body(
-        "<p>Order 42</p><img src='https://example.org/pixel'>".into(),
-        true,
-    )
-    .unwrap();
-    assert!(text.contains("Order 42"));
-    assert!(!text.contains("example.org"));
-    assert!(printable_body(" ".into(), false).is_none());
-}

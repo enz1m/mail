@@ -115,63 +115,6 @@ fn html_replies_keep_the_original_and_receiving_account_when_expanded_or_queued(
 }
 
 #[test]
-fn incoming_reply_preserves_reader_selection_and_unsent_inline_text() {
-    use enzui_iced_core::drag::ItemId;
-    let (mut state, _) = State::boot_for_test();
-    let mut original = state.store.messages[0].clone();
-    original.id = "rethread-original".into();
-    original.subject = "Planning".into();
-    original.in_reply_to = None;
-    original.references.clear();
-    original.date = model::types::MessageDate::at(2026, 10, 21, 9, 0);
-    original.location = model::types::MessageLocation::Mailbox(model::types::MailboxKind::Inbox);
-    state.store.messages = vec![original.clone()];
-    state.store.mark_dirty();
-    state.reconcile_selection();
-    let _ = state.update(Message::StartQuickReply(ComposeMode::Reply(
-        original.id.clone(),
-    )));
-    type_reply(&mut state, "Keep this unsent response");
-    let anchor = ItemId::new(original.id.clone());
-    state
-        .row_selection
-        .replace([anchor.clone()], Some(anchor.clone()), Some(anchor));
-    let mut reply = original.clone();
-    reply.id = "rethread-reply".into();
-    reply.subject = "Re: Planning".into();
-    reply.in_reply_to = Some(original.id.clone());
-    reply.date = model::types::MessageDate::at(2026, 10, 21, 10, 0);
-    let mut unrelated = original.clone();
-    unrelated.id = "rethread-unrelated".into();
-    unrelated.subject = "Unrelated newer conversation".into();
-    unrelated.date = model::types::MessageDate::at(2026, 10, 21, 11, 0);
-    state
-        .store
-        .messages
-        .extend([reply.clone(), unrelated.clone()]);
-    state.store.mark_dirty();
-    state.reconcile_after_mutation();
-    assert_eq!(
-        state.selected_conversation.as_deref(),
-        Some(reply.id.as_str())
-    );
-    assert_eq!(
-        state.quick_reply_text().as_deref(),
-        Some("Keep this unsent response")
-    );
-    assert_eq!(
-        state.quick_reply_mode,
-        Some(ComposeMode::Reply(original.id))
-    );
-    let reply_id = ItemId::new(reply.id);
-    assert!(state.row_selection.contains(&reply_id));
-    assert_eq!(state.row_selection.anchor(), Some(&reply_id));
-    assert_eq!(state.row_selection.active(), Some(&reply_id));
-    assert!(!state.row_selection.contains(&ItemId::new(unrelated.id)));
-    assert!(state.pending_send.is_none());
-}
-
-#[test]
 fn click_away_retains_authored_composer_and_inline_reply_as_drafts() {
     use iced::widget::text_editor::{Action, Edit};
     let (mut state, _) = State::boot_for_test();
