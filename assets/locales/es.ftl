@@ -209,7 +209,6 @@ mail-new-password = Contraseña nueva
 mail-new-rule = Regla nueva
 mail-next-week = La semana que viene
 mail-no-account-selected = No hay ninguna cuenta seleccionada.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Aún no hay cuentas. Añade una arriba para empezar a recibir correo.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = No se añadió ningún adjunto porque un archivo supera los 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = No se añadió ningún adjunto porque se superaría el límite de 10 archivos.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = No se añadió ningún adjunto porque se superaría el límite de 50 MiB por mensaje.

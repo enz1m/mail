@@ -209,7 +209,6 @@ mail-new-password = 新密码
 mail-new-rule = 新规则
 mail-next-week = 下周
 mail-no-account-selected = 未选择账户。
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = 还没有账户。在上面添加一项即可开始接收邮件。
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = 由于一个文件超过 25 MiB，因此未添加附件。
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = 未添加附件，因为将超出 10 个文件的限制。
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = 未添加附件，因为将超出 50 MiB 邮件限制。

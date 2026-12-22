@@ -209,7 +209,6 @@ mail-new-password = Kata sandi baru
 mail-new-rule = Aturan baru
 mail-next-week = Minggu depan
 mail-no-account-selected = Tidak ada akun yang dipilih.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Belum ada akun. Tambahkan satu di atas untuk mulai menerima email.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = Tidak ada lampiran yang ditambahkan karena satu file melebihi 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = Tidak ada lampiran yang ditambahkan karena batas 10 file akan terlampaui.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = Tidak ada lampiran yang ditambahkan karena batas 50 MiB pesan akan terlampaui.

@@ -22,10 +22,11 @@ use enzui_iced_widgets::preferences_group::enz_preferences_group;
 use enzui_iced_widgets::preferences_row::enz_preferences_row;
 use enzui_iced_widgets::radio_group::{RadioGroupSize, enz_radio_group_keyed};
 use enzui_iced_widgets::reorder_list::enz_reorder_list;
+use enzui_iced_widgets::row_card::{enz_row_card, enz_row_page, enz_row_section};
 use enzui_iced_widgets::secure_field::enz_secure_field;
 use enzui_iced_widgets::settings_dialog::{
-    DialogSize, EnzSettingsPresentation, SettingsDialogEvent, SettingsNav,
-    SettingsPage as PresetSettingsPage, enz_settings_dialog, enz_settings_presentation_for,
+    EnzSettingsPresentation, SettingsDialogEvent, SettingsPage as PresetSettingsPage,
+    enz_settings_dialog, enz_settings_presentation_for,
 };
 use enzui_iced_widgets::surface_stack::SpaceToken;
 use enzui_iced_widgets::text_area::{FieldSize, enz_text_area};
@@ -116,13 +117,10 @@ fn settings_host<'a>(s: &'a State, base: Element<'a, Msg>) -> Element<'a, Msg> {
     let selected_id = s.settings.tab.id();
 
     // Lazy page factories build only mounted Settings content; descriptors remain eager for stable navigation.
-    let builder = enz_settings_dialog::<Msg>(true, s.window_size)
+    let mut builder = enz_settings_dialog::<Msg>(true, s.window_size)
         .title(crate::l10n::tr(DIALOG_TITLE))
         .presentation(EnzSettingsPresentation::Adaptive)
-        .size(DialogSize::Small);
-    let stacked = builder.resolved_nav() == SettingsNav::Stacked;
-
-    let builder = builder
+        .page_sidebar()
         .page_lazy(
             PresetSettingsPage::new(
                 SettingsTab::General.id(),
@@ -133,21 +131,12 @@ fn settings_host<'a>(s: &'a State, base: Element<'a, Msg>) -> Element<'a, Msg> {
         )
         .page_lazy(
             PresetSettingsPage::new(
-                SettingsTab::Advanced.id(),
-                crate::l10n::tr(SettingsTab::Advanced.title()),
-            )
-            .icon(SettingsTab::Advanced.icon()),
-            move || advanced_pane(s),
-        )
-        .page_lazy(
-            PresetSettingsPage::new(
                 SettingsTab::Accounts.id(),
                 crate::l10n::tr(SettingsTab::Accounts.title()),
             )
             .icon(SettingsTab::Accounts.icon()),
             move || accounts_pane(s),
         )
-        .page_lazy(shortcuts_settings_page(), move || shortcuts_pane(s))
         .page_lazy(
             PresetSettingsPage::new(
                 "notifications",
@@ -155,33 +144,32 @@ fn settings_host<'a>(s: &'a State, base: Element<'a, Msg>) -> Element<'a, Msg> {
             )
             .icon("bell"),
             move || notifications::pane(s),
-        );
-
-    let mut builder = builder
-        .page_lazy(
-            enzui_iced_widgets::about_dialog::about_page().icon("info"),
-            || crate::about::INFO.page(Msg::AboutLink),
         )
+        .page_lazy(
+            PresetSettingsPage::new(
+                SettingsTab::Advanced.id(),
+                crate::l10n::tr(SettingsTab::Advanced.title()),
+            )
+            .icon(SettingsTab::Advanced.icon()),
+            move || advanced_pane(s),
+        )
+        .page_lazy(shortcuts_settings_page(), move || shortcuts_pane(s))
+        .page_lazy(enzui_iced_widgets::about_dialog::about_page(), || {
+            crate::about::INFO.page(Msg::AboutLink)
+        })
         .selected(selected_id)
         .on_select(|id: String| Msg::SelectSettingsTab(SettingsTab::from_id(&id).index()))
         // The Reset-all footer belongs to the dialog so it does not scroll away with
         // the rows it resets, and shows only on the Shortcuts page.
         .page_id_prefix(SETTINGS_ID_PREFIX);
-    // Only while the shortcuts page is on screen: not under the narrow
-    // window's page list.
-    if s.settings.tab == SettingsTab::Shortcuts
-        && (builder.resolved_nav() != SettingsNav::Stacked || s.settings.stacked_tab_open)
-    {
+    if s.settings.tab == SettingsTab::Shortcuts {
         builder = builder.action(editable_shortcuts_reset_all_action(|| {
             Msg::Shortcuts(EditableShortcutsEvent::ResetAll)
         }));
     }
 
-    let drilled = subpage_drilled || (stacked && s.settings.stacked_tab_open);
-    let back_msg = subpage_back.or_else(|| stacked.then_some(Msg::SettingsStackedBack));
-
-    builder = builder.drilled_in(drilled);
-    if let Some(msg) = back_msg {
+    builder = builder.drilled_in(subpage_drilled);
+    if let Some(msg) = subpage_back {
         builder = builder.on_back(msg);
     }
 
@@ -218,6 +206,38 @@ fn settings_host<'a>(s: &'a State, base: Element<'a, Msg>) -> Element<'a, Msg> {
         );
     }
     host.into()
+}
+
+// A titled group of setting rows in one card.
+fn section<'a>(title: &str, card: Element<'a, Msg>) -> Element<'a, Msg> {
+    enz_row_section(card).title(title).into_element()
+}
+
+fn card(rows: Vec<Element<'_, Msg>>) -> Element<'_, Msg> {
+    enz_row_card(rows.into_iter().enumerate())
+}
+
+// A row that picks one of a few values.
+fn choice_row<'a>(
+    title: String,
+    icon: &'a str,
+    id: iced::advanced::widget::Id,
+    options: Vec<String>,
+    selected: usize,
+    on_select: impl Fn(usize) -> Msg + 'a,
+) -> Element<'a, Msg> {
+    enz_preferences_row(title.clone())
+        .icon(icon)
+        .control(
+            enz_combo_box("", options, None, |_| Msg::DesktopActivated)
+                .aria_label(title)
+                .id(id)
+                .size(enzui_iced_widgets::text_field::TextFieldSize::Sm)
+                .selected_index(Some(selected))
+                .on_select_index(on_select),
+        )
+        .label_min_width(110.0)
+        .into_element()
 }
 
 pub(crate) const PASSWORD_STORAGE_NOTICE: &str =

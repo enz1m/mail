@@ -209,7 +209,6 @@ mail-new-password = Nieuw wachtwoord
 mail-new-rule = Nieuwe regel
 mail-next-week = Volgende week
 mail-no-account-selected = Geen account geselecteerd.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Nog geen accounts. Voeg hierboven een account toe om e-mail te ontvangen.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = Er is geen bijlage toegevoegd omdat één bestand groter is dan 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = Er is geen bijlage toegevoegd. Het maximum van 10 bestanden zou worden overschreden.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = Er is geen bijlage toegevoegd. De berichtlimiet van 50 MiB zou worden overschreden.

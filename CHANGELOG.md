@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Settings has its pages in a sidebar, and every setting is in a titled group.
+
 ## 0.1.30 — 2026-12-22
 
 - The Back button is now inside the server setup form when you add an account.

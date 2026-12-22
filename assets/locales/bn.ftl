@@ -209,7 +209,6 @@ mail-new-password = নতুন পাসওয়ার্ড
 mail-new-rule = নতুন নিয়ম
 mail-next-week = পরের সপ্তাহে
 mail-no-account-selected = কোনো অ্যাকাউন্ট নির্বাচন করা হয়নি।
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = এখনও কোনো অ্যাকাউন্ট নেই. মেল গ্রহণ শুরু করতে উপরে একটি যোগ করুন.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = কোনো সংযুক্তি যোগ করা হয়নি কারণ একটি ফাইল 25 MiB অতিক্রম করেছে৷
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = কোনো সংযুক্তি যোগ করা হয়নি কারণ 10-ফাইলের সীমা অতিক্রম করবে৷
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = কোনো সংযুক্তি যোগ করা হয়নি কারণ 50 MiB বার্তা সীমা অতিক্রম করবে৷

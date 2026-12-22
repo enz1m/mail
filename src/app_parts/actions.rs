@@ -934,7 +934,6 @@ impl State {
             | Message::OpenAttachment(..)
             | Message::AttachmentPathResolved(..) => self.reduce_batch4(msg),
             Message::SetAutoDeclineReadReceipts(..)
-            | Message::TogglePrivacyAdvanced(..)
             | Message::ToggleAllowListExpanded(..)
             | Message::ToggleBlockListExpanded(..)
             | Message::AllowInputEdited(..)
@@ -1052,7 +1051,6 @@ impl State {
             | Message::SettingsExitSettled(..)
             | Message::AboutLink(_)
             | Message::SelectSettingsTab(..)
-            | Message::SettingsStackedBack
             | Message::SettingsFocusEvent(..)
             | Message::SetRemoteContentPolicy(..)
             | Message::SetProxyRemoteContent(..) => self.reduce_batch2(msg),

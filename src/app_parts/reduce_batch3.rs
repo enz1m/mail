@@ -6,7 +6,6 @@ impl State {
             Message::SetAutoDeclineReadReceipts(on) => {
                 self.privacy.get_mut().auto_decline_read_receipts = on;
             }
-            Message::TogglePrivacyAdvanced(on) => self.settings.privacy_advanced_expanded = on,
             Message::ToggleAllowListExpanded(on) => self.settings.allow_list_expanded = on,
             Message::ToggleBlockListExpanded(on) => self.settings.block_list_expanded = on,
             Message::AllowInputEdited(v) => self.settings.allow_input = v,

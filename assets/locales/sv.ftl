@@ -209,7 +209,6 @@ mail-new-password = Nytt lösenord
 mail-new-rule = Ny regel
 mail-next-week = Nästa vecka
 mail-no-account-selected = Inget konto har valts.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Det finns inga konton ännu. Lägg till ett ovan för att börja ta emot e-post.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = Ingen bilaga lades till eftersom en fil är större än 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = Ingen bilaga lades till eftersom det skulle bli fler än 10 filer.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = Ingen bilaga lades till eftersom meddelandet skulle bli större än 50 MiB.

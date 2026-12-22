@@ -209,7 +209,6 @@ mail-new-password = Új jelszó
 mail-new-rule = Új szabály
 mail-next-week = Jövő hét
 mail-no-account-selected = Nincs kiválasztott fiók.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Még nincs fiók. Levélfogadáshoz adjon hozzá egyet a fenti gombbal.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = Egy fájl nagyobb 25 MiB-nál, ezért nem lett hozzáadva melléklet.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = A mellékletek száma meghaladná a 10 fájlos korlátot, ezért nem lett hozzáadva melléklet.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = Az üzenet meghaladná az 50 MiB-os korlátot, ezért nem lett hozzáadva melléklet.

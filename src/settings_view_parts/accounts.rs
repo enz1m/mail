@@ -21,11 +21,18 @@ pub(crate) fn accounts_pane(s: &State) -> Element<'_, Msg> {
     let enz = s.theme_ref();
     let sp = &enz.spacing;
 
+    let summary = if s.store.accounts.is_empty() {
+        crate::l10n::tr("Add your email account to read and send mail here. Most accounts need only your name, address and password.").to_string()
+    } else {
+        account_count_label(s.store.accounts.len())
+    };
     let header = row![
-        enz_text(account_count_label(s.store.accounts.len()))
-            .size(TextSize::Footnote)
-            .color(t::text_secondary(enz)),
-        Space::new().width(Length::Fill),
+        iced::widget::container(
+            enz_text(summary)
+                .size(TextSize::Footnote)
+                .color(t::text_secondary(enz)),
+        )
+        .width(Length::Fill),
         // The only entry point to `backend/config.rs`. The `…` marks that it opens a
         // further surface.
         enz_button(crate::l10n::tr("Add Account…"), Msg::BeginAddAccount)
@@ -39,20 +46,15 @@ pub(crate) fn accounts_pane(s: &State) -> Element<'_, Msg> {
     .spacing(sp.sm());
 
     let mut items: Vec<Element<Msg>> = vec![header.into()];
-    for acct in &s.store.accounts {
-        items.push(account_row(s, acct));
+    if !s.store.accounts.is_empty() {
+        items.push(card(
+            s.store
+                .accounts
+                .iter()
+                .map(|acct| account_row(s, acct))
+                .collect(),
+        ));
     }
-    if s.store.accounts.is_empty() {
-        items.push(
-            enz_text(crate::l10n::tr(
-                "No accounts yet. Add one above to start receiving mail.",
-            ))
-            .size(TextSize::Footnote)
-            .color(t::text_secondary(enz))
-            .into(),
-        );
-    }
-
     column(items).spacing(sp.md()).into()
 }
 
@@ -169,7 +171,6 @@ pub(crate) fn account_detail<'a>(
         enz_preferences_group(column(rows).spacing(sp.xs()))
             .spacing_scale(*sp)
             .into_element(),
-        enz_divider().into_element(),
         enz_checkbox(
             acct.append_signature,
             crate::l10n::tr("Append signature to new messages"),

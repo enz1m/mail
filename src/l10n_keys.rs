@@ -368,9 +368,6 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Next conversation" => Some("mail-next-conversation"),
         "Next week" => Some("mail-next-week"),
         "No account selected." => Some("mail-no-account-selected"),
-        "No accounts yet. Add one above to start receiving mail." => {
-            Some("mail-no-accounts-yet-add-one-above-to-start-receiving-mail")
-        }
         "No attachment was added because one file exceeds 25 MiB." => {
             Some("mail-no-attachment-was-added-because-one-file-exceeds-25-mib")
         }

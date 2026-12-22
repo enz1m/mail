@@ -721,9 +721,6 @@ impl State {
                     self.settings.select_tab(tab);
                 }
             }
-            Message::SettingsStackedBack => {
-                self.settings.stacked_back_to_list();
-            }
             Message::SettingsFocusEvent(event) => {
                 return self.reduce_settings_dialog_event(event);
             }

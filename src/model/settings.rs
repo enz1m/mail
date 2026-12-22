@@ -666,18 +666,11 @@ pub(crate) struct SettingsState {
     // the outgoing sheet; they are torn down only by [`Self::finish_exit`].
     presentation: ModalPresentation<()>,
     pub(crate) tab: SettingsTab,
-    // Stacked-rung drill state: `false` is the page list, `true` shows the picked
-    // page's pane with Back.
-    //
-    // Meaningful only when the dialog resolves to `SettingsNav::Stacked`;
-    // `with_settings` folds it into `drilled_in` only then.
-    pub(crate) stacked_tab_open: bool,
     pub(crate) add_account: AddAccountState,
     pub(crate) edit_account: EditAccountState,
     // The open per-account expander on the Accounts pane. Single-open because the
     // one signature editor buffer follows it.
     pub(crate) expanded_account: Option<String>,
-    pub(crate) privacy_advanced_expanded: bool,
     pub(crate) allow_list_expanded: bool,
     pub(crate) block_list_expanded: bool,
     pub(crate) allow_input: String,
@@ -718,8 +711,6 @@ impl SettingsState {
     pub(crate) fn open(&mut self) {
         self.presentation.present(());
         self.open = true;
-        // A Stacked presentation lands on its page list, not a stale pane.
-        self.stacked_tab_open = false;
     }
 
     // Begin dismissal without destroying the model needed to paint the exit.
@@ -746,17 +737,11 @@ impl SettingsState {
             return false;
         }
         self.add_account.reset();
-        self.stacked_tab_open = false;
         true
     }
 
     pub(crate) fn select_tab(&mut self, tab: SettingsTab) {
         self.tab = tab;
-        self.stacked_tab_open = true;
-    }
-
-    pub(crate) fn stacked_back_to_list(&mut self) {
-        self.stacked_tab_open = false;
     }
 
     pub(crate) fn toggle_account(&mut self, account_id: &str) -> Option<String> {

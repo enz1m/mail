@@ -244,7 +244,6 @@ mail-new-rule = Neue Regel
 mail-next-conversation = Nächste Konversation
 mail-next-week = Nächste Woche
 mail-no-account-selected = Kein Account ausgewählt.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Noch keine Accounts. Fügen Sie oben einen hinzu, um Nachrichten zu empfangen.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = Kein Anhang hinzugefügt: Eine Datei ist größer als 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = Kein Anhang hinzugefügt: Die Grenze von 10 Dateien würde überschritten.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = Kein Anhang hinzugefügt: Die Nachricht würde 50 MiB überschreiten.

@@ -209,7 +209,6 @@ mail-new-password = Новый пароль
 mail-new-rule = Новое правило
 mail-next-week = На следующей неделе
 mail-no-account-selected = Аккаунт не выбран.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Аккаунтов пока нет. Добавьте один из вышеперечисленных, чтобы начать получать почту.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = Вложение не добавлено, поскольку размер одного файла превышает 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = Вложение не было добавлено, поскольку будет превышен лимит в 10 файлов.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = Вложение не было добавлено, поскольку будет превышен лимит в 50 сообщений MiB.
