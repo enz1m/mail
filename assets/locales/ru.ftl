@@ -123,10 +123,10 @@ mail-drafts = Черновики
 mail-edit-account = Редактировать аккаунт
 mail-edit-draft = Редактировать черновик
 mail-edit-rule = Изменить правило
+mail-email = Эл. почта
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Ссылки по электронной почте могут скрыть их истинное предназначение. Открыть этот адрес в приложении по умолчанию?
 mail-ends-with = заканчивается
 mail-enter-an-account-password = Введите пароль учетной записи.
-mail-enter-your-email-address = Введите свой адрес электронной почты
 mail-exchange = Обмен
 mail-family-pictures = Семейные Фотографии
 mail-favorites = Избранное
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one]{ $count } еще сообщение с сервера.
    *[other]{ $count } еще сообщений с сервера.
     }
+mail-server-settings = Настройки сервера
 mail-settings = Настройки…
 mail-settling-mail-operations-and-saving-data-before-closing = Настройка почтовых операций и сохранение данных перед закрытием…
 mail-shortcuts = Ярлыки
@@ -404,6 +405,7 @@ mail-triage = сортировка
 mail-archive-selected = Архив выбран
 mail-delete-selected-move-to-trash = Удалить выбранное (переместить в корзину)
 mail-mark-read-unread = Отметить прочитанным/непрочитанным
+mail-match = Совпадение
 mail-flag-unflag = Пометить/снять пометку
 mail-compose = Compose
 mail-new-message-label = Новое сообщение
@@ -461,8 +463,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Удалить { $name } ({ $email })? Его локальные сообщения, черновики, сообщения в очереди «Исходящие», настройки учетной записи и учетные данные связки ключей будут удалены. Это невозможно отменить.
 mail-block-sender-body = Заблокировать { $address }? Их сообщения никогда не будут загружать удаленный контент. Вы можете разблокировать их в дополнительных настройках.
-
-mail-settings-for = Настройки для { $value }
 
 mail-settings-not-found = Настройки для { $value } не найдены. Введите серверы, которые предоставляет ваш провайдер.
 

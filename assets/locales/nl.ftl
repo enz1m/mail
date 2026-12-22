@@ -123,10 +123,10 @@ mail-drafts = Concepten
 mail-edit-account = Account bewerken
 mail-edit-draft = Concept bewerken
 mail-edit-rule = Regel bewerken
+mail-email = E-mail
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = E-maillinks kunnen hun werkelijke bestemming verbergen. Wilt u dit adres in uw standaardapp openen?
 mail-ends-with = eindigt op
 mail-enter-an-account-password = Voer het wachtwoord voor het account in.
-mail-enter-your-email-address = Voer uw e-mailadres in
 mail-exchange = Exchange
 mail-family-pictures = Familiefoto’s
 mail-favorites = Favorieten
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one] Nog { $count } bericht van de server.
    *[other] Nog { $count } berichten van de server.
     }
+mail-server-settings = Serverinstellingen
 mail-settings = Instellingen…
 mail-settling-mail-operations-and-saving-data-before-closing = E-mailbewerkingen afronden en gegevens opslaan voordat het venster sluit…
 mail-shortcuts = Sneltoetsen
@@ -404,6 +405,7 @@ mail-triage = Berichten verwerken
 mail-archive-selected = Selectie archiveren
 mail-delete-selected-move-to-trash = Selectie naar prullenbak verplaatsen
 mail-mark-read-unread = Markeren als gelezen of ongelezen
+mail-match = Overeenkomst
 mail-flag-unflag = Markering instellen of wissen
 mail-compose = Opstellen
 mail-new-message-label = Nieuw bericht
@@ -460,7 +462,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = { $name } ({ $email }) verwijderen? De lokale berichten, concepten, wachtende berichten in Postvak UIT, accountinstellingen en aanmeldgegevens in de sleutelbos worden verwijderd. Dit kan niet ongedaan worden gemaakt.
 mail-block-sender-body = { $address } blokkeren? De berichten van deze afzender laden nooit externe inhoud. U kunt de blokkering opheffen in de geavanceerde instellingen.
-mail-settings-for = Instellingen voor { $value }
 mail-settings-not-found = Geen instellingen gevonden voor { $value }. Voer de servergegevens van uw provider in.
 mail-provider-sign-in-info = Bij { $value } meldt u zich aan in uw browser. Mail ziet uw wachtwoord niet.
 mail-sign-in-with = Aanmelden met { $value }

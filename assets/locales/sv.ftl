@@ -123,10 +123,10 @@ mail-drafts = Utkast
 mail-edit-account = Redigera konto
 mail-edit-draft = Redigera utkast
 mail-edit-rule = Redigera regel
+mail-email = E-post
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Länkar i e-post kan dölja vart de leder. Vill du öppna adressen i standardappen?
 mail-ends-with = slutar med
 mail-enter-an-account-password = Ange kontots lösenord.
-mail-enter-your-email-address = Ange din e-postadress
 mail-exchange = Exchange
 mail-family-pictures = Familjebilder
 mail-favorites = Favoriter
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one] { $count } till meddelande från servern.
    *[other] { $count } till meddelanden från servern.
     }
+mail-server-settings = Serverinställningar
 mail-settings = Inställningar …
 mail-settling-mail-operations-and-saving-data-before-closing = Slutför e-poståtgärder och sparar data innan fönstret stängs …
 mail-shortcuts = Kortkommandon
@@ -404,6 +405,7 @@ mail-triage = Hantera meddelanden
 mail-archive-selected = Arkivera markerade
 mail-delete-selected-move-to-trash = Ta bort markerade (flytta till papperskorgen)
 mail-mark-read-unread = Markera som lästa eller olästa
+mail-match = Matchning
 mail-flag-unflag = Flagga eller ta bort flagga
 mail-compose = Skriv
 mail-new-message-label = Nytt meddelande
@@ -460,7 +462,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Vill du ta bort { $name } ({ $email })? Lokala meddelanden och utkast, väntande meddelande i utkorgen, kontoinställningar och inloggningsuppgifterna i nyckelringen tas bort. Det går inte att ångra.
 mail-block-sender-body = Vill du blockera { $address }? Meddelanden från adressen läser aldrig in externt innehåll. Du kan avblockera adressen i de avancerade inställningarna.
-mail-settings-for = Inställningar för { $value }
 mail-settings-not-found = Inga inställningar hittades för { $value }. Ange serveradresserna från din leverantör.
 mail-provider-sign-in-info = { $value } loggar in dig i webbläsaren. E-post får aldrig se ditt lösenord.
 mail-sign-in-with = Logga in med { $value }

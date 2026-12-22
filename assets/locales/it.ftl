@@ -123,10 +123,10 @@ mail-drafts = Bozze
 mail-edit-account = Modifica account
 mail-edit-draft = Modifica bozza
 mail-edit-rule = Modifica regola
+mail-email = Email
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = I link nelle email possono nascondere la destinazione effettiva. Aprire questo indirizzo nell’app predefinita?
 mail-ends-with = termina con
 mail-enter-an-account-password = Inserisci la password di un account.
-mail-enter-your-email-address = Inserisci il tuo indirizzo email
 mail-exchange = Exchange
 mail-family-pictures = Foto di famiglia
 mail-favorites = Preferiti
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one] { $count } altro messaggio dal server.
    *[other] { $count } altri messaggi dal server.
     }
+mail-server-settings = Impostazioni del server
 mail-settings = Impostazioni…
 mail-settling-mail-operations-and-saving-data-before-closing = Completamento delle operazioni di posta e salvataggio dei dati prima della chiusura…
 mail-shortcuts = Scorciatoie
@@ -404,6 +405,7 @@ mail-triage = Organizza
 mail-archive-selected = Archivia selezione
 mail-delete-selected-move-to-trash = Elimina selezione (sposta nel Cestino)
 mail-mark-read-unread = Segna come letto o non letto
+mail-match = Corrispondenza
 mail-flag-unflag = Contrassegna o rimuovi contrassegno
 mail-compose = Componi
 mail-new-message-label = Nuovo messaggio
@@ -460,7 +462,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Rimuovere { $name } ({ $email })? I messaggi locali, le bozze, il messaggio in coda in Posta in uscita, le preferenze dell’account e la credenziale nel portachiavi saranno eliminati. L’operazione non può essere annullata.
 mail-block-sender-body = Bloccare { $address }? I suoi messaggi non caricheranno mai contenuti remoti. Puoi sbloccarlo nelle impostazioni avanzate.
-mail-settings-for = Impostazioni per { $value }
 mail-settings-not-found = Nessuna impostazione trovata per { $value }. Inserisci i server indicati dal tuo fornitore.
 mail-provider-sign-in-info = { $value } ti consente di accedere dal browser. Posta non vede la tua password.
 mail-sign-in-with = Accedi con { $value }

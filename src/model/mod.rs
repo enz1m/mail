@@ -69,7 +69,7 @@ pub(crate) use recipients::{
 pub(crate) use rules::{
     ACTION_MAILBOXES, Action, Condition, ConditionCombinator, ConditionField, ConditionMatch, Rule,
     RuleDraft, RuleSet, RulesUiState, action_for_kind_index, action_kind_index,
-    applied_rules_label, apply_rules, mailbox_for_index, mailbox_index,
+    applied_rules_label, apply_rules, mailbox_for_index,
 };
 #[allow(
     unused_imports,

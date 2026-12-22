@@ -123,10 +123,10 @@ mail-drafts = 草稿
 mail-edit-account = 编辑账户
 mail-edit-draft = 编辑草稿
 mail-edit-rule = 编辑规则
+mail-email = 电子邮件
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = 电子邮件链接可以隐藏其真实目的地。在你的默认应用中打开此地址？
 mail-ends-with = 结束于
 mail-enter-an-account-password = 输入账户密码。
-mail-enter-your-email-address = 输入你的电子邮件地址
 mail-exchange = 交换
 mail-family-pictures = 家庭照片
 mail-favorites = 收藏夹
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one]{ $count } 来自服务器的更多消息。
    *[other]{ $count } 来自服务器的更多消息。
     }
+mail-server-settings = 服务器设置
 mail-settings = 设置…
 mail-settling-mail-operations-and-saving-data-before-closing = 关闭前解决邮件操作并保存数据…
 mail-shortcuts = 快捷方式
@@ -404,6 +405,7 @@ mail-triage = 分诊
 mail-archive-selected = 已选择存档
 mail-delete-selected-move-to-trash = 删除所选内容（移至回收站）
 mail-mark-read-unread = 标记已读/未读
+mail-match = 匹配
 mail-flag-unflag = 标记/取消标记
 mail-compose = 撰写
 mail-new-message-label = 新消息
@@ -461,8 +463,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = 删除 { $name } ({ $email })？其本地消息、草稿、排队的发件箱消息、账户首选项和密钥环凭据将被删除。此操作无法撤销。
 mail-block-sender-body = 阻止 { $address }？他们的消息永远不会加载远程内容。您可以在高级设置中取消阻止它们。
-
-mail-settings-for = { $value } 的设置
 
 mail-settings-not-found = 未找到 { $value } 的设置。输入你的提供商提供的服务器。
 

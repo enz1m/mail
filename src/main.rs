@@ -447,6 +447,8 @@ pub(crate) struct State {
     // Move confirmation retains exactly the message IDs armed by its originating surface.
     pub(crate) pending_move_targets: Vec<String>,
     pub(crate) message_move_destination: MailboxKind,
+    pub(crate) account_dialogs:
+        enzui_iced_widgets::modal_host::DialogStack<modal_focus::AccountDialog>,
     pub(crate) message_dialogs:
         enzui_iced_widgets::modal_host::DialogStack<modal_focus::MessageDialog>,
     pub(crate) pending_snooze_targets: Vec<String>,

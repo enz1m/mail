@@ -17,8 +17,8 @@ mail-accounts-count = { $count ->
 mail-actions = Actions
 mail-adapt-html-emails-to-dark-mode = Adapt HTML emails to dark mode
 mail-add-a-smart-mailbox = Add a smart mailbox
-mail-add-account = Add Account
-mail-add-account-prompt = Add Account…
+mail-add-account = Add account
+mail-add-account-prompt = Add account…
 mail-add-action = Add action
 mail-add-cc-or-bcc = Add CC or BCC
 mail-add-condition = Add condition
@@ -28,14 +28,14 @@ mail-all = All
 mail-all-drafts = All Drafts
 mail-all-flagged = All Flagged
 mail-all-inbox = All Inbox
-mail-all-label = all
+mail-all-label = All conditions
 mail-all-sent = All Sent
 mail-allow-by-default = Allow by default
 mail-allow-once = Allow once
 mail-always-allow = Always allow
 mail-always-block = Always block
 mail-always-block-strip-images = Always block (strip images)
-mail-any = any
+mail-any = Any condition
 mail-append-signature-to-new-messages = Append signature to new messages
 mail-apply-rules = Apply rules
 mail-archive = Archive
@@ -120,13 +120,13 @@ mail-dismiss-attachment-reminder = Dismiss attachment reminder
 mail-draft-not-saved = Draft not saved
 mail-draft-saved-locally = Draft saved locally
 mail-drafts = Drafts
-mail-edit-account = Edit Account
+mail-edit-account = Edit account
 mail-edit-draft = Edit Draft
 mail-edit-rule = Edit rule
+mail-email = Email
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Email links can hide their real destination. Open this address in your default application?
 mail-ends-with = ends with
 mail-enter-an-account-password = Enter an account password.
-mail-enter-your-email-address = Enter your email address
 mail-exchange = Exchange
 mail-family-pictures = Family Pictures
 mail-favorites = Favorites
@@ -220,7 +220,7 @@ mail-no-message-selected = No message selected
 mail-no-messages = No messages
 mail-no-more-accounts-can-be-added-edit-an-existing-account-instead = No more accounts can be added. Edit an existing account instead.
 mail-no-rules-yet = No rules yet
-mail-no-server-details-attached-use-add-account-to-configure-a-new-one = No server details attached. Use Add Account to configure a new one.
+mail-no-server-details-attached-use-add-account-to-configure-a-new-one = No server details attached. Use Add account to configure a new one.
 mail-none = None
 mail-nothing-in-this-search-can-be-asked-of-the-server = Nothing in this search can be asked of the server.
 mail-notification-from = { $count ->
@@ -250,7 +250,7 @@ mail-refresh = Refresh
 mail-remote-content = Remote content
 mail-remote-images-stay-blocked-until-a-privacy-proxy-is-available = Remote images stay blocked until a privacy proxy is available.
 mail-remove = Remove
-mail-remove-account = Remove Account
+mail-remove-account = Remove account
 mail-remove-action = Remove action
 mail-remove-condition = Remove condition
 mail-remove-snooze = Remove Snooze
@@ -274,7 +274,7 @@ mail-rules-run-top-to-bottom-over-your-mailbox = Rules run top-to-bottom over yo
 mail-safe-defaults-are-in-use-saved-rules-and-sender-decisions-are-protected-and-will-not-be-overwritten = Safe defaults are in use. Saved rules and sender decisions are protected and will not be overwritten.
 mail-save = Save
 mail-save-attachment = Save attachment
-mail-save-changes = Save Changes
+mail-save-changes = Save changes
 mail-save-changes-label = Save changes
 mail-save-draft = Save Draft
 mail-save-rule = Save rule
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one] { $count } more message from the server.
    *[other] { $count } more messages from the server.
     }
+mail-server-settings = Server settings
 mail-settings = Settings…
 mail-settling-mail-operations-and-saving-data-before-closing = Settling mail operations and saving data before closing…
 mail-shortcuts = Shortcuts
@@ -326,7 +327,7 @@ mail-summarize-thread = Summarize thread
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = That action was not applied. Please try again once your saved mail, preferences and shortcuts have finished loading.
 mail-that-location-is-not-a-local-file-nothing-to-attach = That location is not a local file — nothing to attach.
 mail-the-account-changed-after-removal-was-requested = The account changed after removal was requested.
-mail-the-account-changed-reopen-edit-account = The account changed; reopen Edit Account.
+mail-the-account-changed-reopen-edit-account = The account changed; reopen Edit account.
 mail-the-account-changed-while-authentication-was-settling = The account changed while authentication was settling.
 mail-the-account-changed-while-publication-was-settling = The account changed while publication was settling.
 mail-the-account-password-exceeds-the-supported-size = The account password exceeds the supported size.
@@ -404,6 +405,7 @@ mail-triage = Triage
 mail-archive-selected = Archive selected
 mail-delete-selected-move-to-trash = Delete selected (move to Trash)
 mail-mark-read-unread = Mark read / unread
+mail-match = Match
 mail-flag-unflag = Flag / unflag
 mail-compose = Compose
 mail-new-message-label = New message
@@ -461,8 +463,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Remove { $name } ({ $email })? Its local messages, drafts, queued Outbox message, account preferences, and keyring credential will be deleted. This cannot be undone.
 mail-block-sender-body = Block { $address }? Their messages will never load remote content. You can unblock them in Advanced settings.
-
-mail-settings-for = Settings for { $value }
 
 mail-settings-not-found = No settings were found for { $value }. Enter the servers your provider gives.
 
@@ -749,13 +749,13 @@ mail-microsoft-sign-in-unavailable = Microsoft sign-in is not available
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com, Hotmail and Microsoft 365 accounts only allow signing in with Microsoft in your browser. This build of Mail has no Microsoft sign-in, so these accounts cannot be added.
 
-mail-password-storage-notice = Stored in the system keyring; never written into Mail's local state.
+mail-password-storage-notice = Saved in your system keyring.
 
 mail-provider-sign-in-next = On the next step, { $value } signs you in in your browser. Mail never sees your password.
 
 mail-oauth-wrong-account = You signed in as { $signed_in }, but this account is { $expected }. Sign in with { $expected }, or go back and change the address.
 
-mail-transport-error-18 = Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit Account and sign in again.
+mail-transport-error-18 = Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit account and sign in again.
 mail-message-sent-server-copy-not-saved = Message sent; server copy not saved
 mail-sent-copy-not-stored-on-server = The message was sent, but the server’s Sent mailbox could not save a copy. It is still in Sent on this device.
 mail-international-address-unsupported = This mail server cannot send to or from addresses with accents or non-Latin letters. Cancel the queued send, change those addresses, and send again.

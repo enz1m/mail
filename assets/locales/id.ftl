@@ -123,10 +123,10 @@ mail-drafts = Draf
 mail-edit-account = Sunting Akun
 mail-edit-draft = Sunting Draf
 mail-edit-rule = Sunting aturan
+mail-email = Email
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Tautan email dapat menyembunyikan tujuan sebenarnya. Buka alamat ini di aplikasi default Anda?
 mail-ends-with = berakhir dengan
 mail-enter-an-account-password = Masukkan kata sandi akun.
-mail-enter-your-email-address = Masukkan alamat email Anda
 mail-exchange = Menukarkan
 mail-family-pictures = Gambar Keluarga
 mail-favorites = Favorit
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one]{ $count } pesan lainnya dari server.
    *[other]{ $count } lebih banyak pesan dari server.
     }
+mail-server-settings = Pengaturan server
 mail-settings = Pengaturan…
 mail-settling-mail-operations-and-saving-data-before-closing = Menyelesaikan operasi email dan menyimpan data sebelum menutup…
 mail-shortcuts = Jalan pintas
@@ -404,6 +405,7 @@ mail-triage = Triase
 mail-archive-selected = Arsipkan yang dipilih
 mail-delete-selected-move-to-trash = Hapus yang dipilih (pindahkan ke Sampah)
 mail-mark-read-unread = Tandai sudah/belum dibaca
+mail-match = Cocokkan
 mail-flag-unflag = Tandai/batal tandai
 mail-compose = Compose
 mail-new-message-label = Pesan baru
@@ -461,8 +463,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Hapus { $name } ({ $email })? Pesan lokal, draf, pesan Kotak Keluar yang diantri, preferensi akun, dan kredensial gantungan kunci akan dihapus. Hal ini tidak dapat dibatalkan.
 mail-block-sender-body = Blokir { $address }? Pesan mereka tidak akan pernah memuat konten jarak jauh. Anda dapat membuka blokirnya di pengaturan Lanjutan.
-
-mail-settings-for = Pengaturan untuk { $value }
 
 mail-settings-not-found = Tidak ada pengaturan yang ditemukan untuk { $value }. Masukkan server yang diberikan penyedia Anda.
 

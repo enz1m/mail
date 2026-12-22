@@ -123,10 +123,10 @@ mail-drafts = Rascunhos
 mail-edit-account = Editar conta
 mail-edit-draft = Editar rascunho
 mail-edit-rule = Editar regra
+mail-email = E-mail
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Links de e-mail podem ocultar o destino real. Abrir este endereço no aplicativo padrão?
 mail-ends-with = termina com
 mail-enter-an-account-password = Digite a senha da conta.
-mail-enter-your-email-address = Digite seu endereço de e-mail
 mail-exchange = Exchange
 mail-family-pictures = Fotos de família
 mail-favorites = Favoritos
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one] Mais { $count } mensagem do servidor.
    *[other] Mais { $count } mensagens do servidor.
     }
+mail-server-settings = Configurações do servidor
 mail-settings = Configurações…
 mail-settling-mail-operations-and-saving-data-before-closing = Concluindo operações de e-mail e salvando dados antes de fechar…
 mail-shortcuts = Atalhos
@@ -404,6 +405,7 @@ mail-triage = Triagem
 mail-archive-selected = Arquivar seleção
 mail-delete-selected-move-to-trash = Excluir seleção (mover para a lixeira)
 mail-mark-read-unread = Marcar como lida ou não lida
+mail-match = Correspondência
 mail-flag-unflag = Adicionar ou remover sinalização
 mail-compose = Escrever
 mail-new-message-label = Nova mensagem
@@ -460,7 +462,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Remover { $name } ({ $email })? As mensagens locais, rascunhos, mensagem na fila da caixa de saída, preferências da conta e credencial do chaveiro serão excluídos. Essa ação não pode ser desfeita.
 mail-block-sender-body = Bloquear { $address }? As mensagens desse remetente nunca carregarão conteúdo remoto. Você pode desbloqueá-lo nas configurações avançadas.
-mail-settings-for = Configurações de { $value }
 mail-settings-not-found = Nenhuma configuração encontrada para { $value }. Informe os servidores fornecidos pelo seu provedor.
 mail-provider-sign-in-info = O login de { $value } é feito no navegador. O E-mail não tem acesso à sua senha.
 mail-sign-in-with = Entrar com { $value }

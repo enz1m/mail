@@ -123,10 +123,10 @@ mail-drafts = 下書き
 mail-edit-account = アカウントの編集
 mail-edit-draft = ドラフトの編集
 mail-edit-rule = ルールの編集
+mail-email = メール
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = 電子メールのリンクは、実際の宛先を隠す可能性があります。このアドレスをデフォルトのアプリケーションで開きますか?
 mail-ends-with = で終わる
 mail-enter-an-account-password = アカウントのパスワードを入力します。
-mail-enter-your-email-address = メールアドレスを入力してください
 mail-exchange = 交換
 mail-family-pictures = 家族の写真
 mail-favorites = お気に入り
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one]{ $count } サーバーからの追加メッセージ。
    *[other]サーバーからのメッセージが { $count } 件増えました。
     }
+mail-server-settings = サーバー設定
 mail-settings = 設定…
 mail-settling-mail-operations-and-saving-data-before-closing = 閉じる前にメールの操作とデータの保存を終了します…
 mail-shortcuts = ショートカット
@@ -404,6 +405,7 @@ mail-triage = トリアージ
 mail-archive-selected = アーカイブが選択されました
 mail-delete-selected-move-to-trash = 選択を削除 (ゴミ箱に移動)
 mail-mark-read-unread = 既読/未読のマークを付ける
+mail-match = 一致
 mail-flag-unflag = フラグを立てる / フラグを外す
 mail-compose = Compose
 mail-new-message-label = 新しいメッセージ
@@ -461,8 +463,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = { $name } ({ $email }) を削除しますか?ローカル メッセージ、下書き、キューに入れられた送信トレイ メッセージ、アカウント設定、およびキーリング資格情報が削除されます。これを元に戻すことはできません。
 mail-block-sender-body = { $address } をブロックしますか?彼らのメッセージはリモート コンテンツをロードしません。詳細設定でブロックを解除できます。
-
-mail-settings-for = { $value } の設定
 
 mail-settings-not-found = { $value } の設定が見つかりませんでした。プロバイダーが提供するサーバーを入力します。
 

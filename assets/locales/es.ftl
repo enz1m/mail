@@ -123,10 +123,10 @@ mail-drafts = Borradores
 mail-edit-account = Editar cuenta
 mail-edit-draft = Editar borrador
 mail-edit-rule = Editar regla
+mail-email = Correo
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Los enlaces de los correos pueden ocultar su destino real. ¿Abrir esta dirección en tu aplicación predeterminada?
 mail-ends-with = termina en
 mail-enter-an-account-password = Introduce una contraseña de la cuenta.
-mail-enter-your-email-address = Introduce tu dirección de correo
 mail-exchange = Exchange
 mail-family-pictures = Fotos familiares
 mail-favorites = Favoritos
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one] { $count } mensaje más del servidor.
    *[other] { $count } mensajes más del servidor.
     }
+mail-server-settings = Ajustes del servidor
 mail-settings = Ajustes…
 mail-settling-mail-operations-and-saving-data-before-closing = Terminando las operaciones de correo y guardando los datos antes de cerrar…
 mail-shortcuts = Atajos
@@ -404,6 +405,7 @@ mail-triage = Clasificación
 mail-archive-selected = Archivar selección
 mail-delete-selected-move-to-trash = Eliminar selección (mover a la papelera)
 mail-mark-read-unread = Marcar como leído o no leído
+mail-match = Coincidencia
 mail-flag-unflag = Marcar o quitar marca
 mail-compose = Redactar
 mail-new-message-label = Mensaje nuevo
@@ -460,7 +462,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = ¿Eliminar { $name } ({ $email })? Se eliminarán sus mensajes locales, borradores, el mensaje en cola de la bandeja de salida, las preferencias de la cuenta y la credencial del llavero. Esta acción no se puede deshacer.
 mail-block-sender-body = ¿Bloquear a { $address }? Sus mensajes nunca cargarán contenido remoto. Puedes desbloquearlo en los ajustes avanzados.
-mail-settings-for = Configuración para { $value }
 mail-settings-not-found = No se encontró configuración para { $value }. Introduce los servidores que te da tu proveedor.
 mail-provider-sign-in-info = { $value } te pide iniciar sesión en tu navegador. Correo nunca ve tu contraseña.
 mail-sign-in-with = Iniciar sesión con { $value }

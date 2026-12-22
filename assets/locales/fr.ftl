@@ -123,10 +123,10 @@ mail-drafts = Brouillons
 mail-edit-account = Modifier le compte
 mail-edit-draft = Modifier le brouillon
 mail-edit-rule = Modifier la règle
+mail-email = E-mail
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Un lien peut masquer sa destination réelle. Ouvrir cette adresse dans votre application par défaut ?
 mail-ends-with = se termine par
 mail-enter-an-account-password = Saisissez le mot de passe du compte.
-mail-enter-your-email-address = Saisissez votre adresse e-mail
 mail-exchange = Exchange
 mail-family-pictures = Photos de famille
 mail-favorites = Favoris
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one] { $count } autre message sur le serveur.
    *[other] { $count } autres messages sur le serveur.
     }
+mail-server-settings = Réglages du serveur
 mail-settings = Paramètres…
 mail-settling-mail-operations-and-saving-data-before-closing = Fin des opérations de messagerie et enregistrement des données avant la fermeture…
 mail-shortcuts = Raccourcis
@@ -404,6 +405,7 @@ mail-triage = Tri des messages
 mail-archive-selected = Archiver la sélection
 mail-delete-selected-move-to-trash = Supprimer la sélection (mettre à la corbeille)
 mail-mark-read-unread = Marquer comme lu ou non lu
+mail-match = Correspondance
 mail-flag-unflag = Suivre ou arrêter le suivi
 mail-compose = Rédiger
 mail-new-message-label = Nouveau message
@@ -460,7 +462,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Retirer { $name } ({ $email }) ? Ses messages locaux, ses brouillons, le message en attente dans la boîte d’envoi, ses préférences et ses identifiants du trousseau seront supprimés. Cette action est irréversible.
 mail-block-sender-body = Bloquer { $address } ? Ses messages ne chargeront jamais de contenu distant. Vous pourrez débloquer l’expéditeur dans les paramètres avancés.
-mail-settings-for = Paramètres de { $value }
 mail-settings-not-found = Aucun paramètre trouvé pour { $value }. Saisissez les serveurs indiqués par votre fournisseur.
 mail-provider-sign-in-info = { $value } vous connecte dans votre navigateur. Courrier n’a jamais accès à votre mot de passe.
 mail-sign-in-with = Se connecter avec { $value }

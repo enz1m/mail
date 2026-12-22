@@ -841,6 +841,7 @@ impl State {
             inbox_announce_ready: HashSet::new(),
             new_mail: new_mail_notify::NewMailNotifier::default(),
             snooze_choice: model::snooze::SnoozePreset::Tomorrow,
+            account_dialogs: enzui_iced_widgets::modal_host::DialogStack::new(),
             message_dialogs: enzui_iced_widgets::modal_host::DialogStack::new(),
             compose_focus,
             settings_focus,

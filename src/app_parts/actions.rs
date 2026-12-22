@@ -686,7 +686,7 @@ impl State {
             .remove_deleted(|id| store.message(id).is_some());
         let previews = self.request_attachment_previews();
         let task = Task::batch([task, released, previews]);
-        let task = match self.close_missing_modal_hosts() {
+        let task = match self.sync_modal_hosts() {
             Some(close) => Task::batch([task, close]),
             None => task,
         };
@@ -946,6 +946,7 @@ impl State {
             | Message::ToggleAccountExpanded(..)
             | Message::AccountSignatureAction(..)
             | Message::SetAccountAppendSignature(..)
+            | Message::AccountDialog(..)
             | Message::BeginAddAccount
             | Message::CancelAddAccount
             | Message::AddAccountEmailEdited(..)

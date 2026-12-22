@@ -123,10 +123,10 @@ mail-drafts = খসড়া
 mail-edit-account = অ্যাকাউন্ট সম্পাদনা করুন
 mail-edit-draft = খসড়া সম্পাদনা করুন
 mail-edit-rule = নিয়ম সম্পাদনা করুন
+mail-email = ইমেল
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = ইমেল লিঙ্ক তাদের আসল গন্তব্য লুকিয়ে রাখতে পারে। আপনার ডিফল্ট অ্যাপ্লিকেশন এই ঠিকানা খুলুন?
 mail-ends-with = দিয়ে শেষ হয়
 mail-enter-an-account-password = একটি অ্যাকাউন্ট পাসওয়ার্ড লিখুন.
-mail-enter-your-email-address = আপনার ইমেইল ঠিকানা লিখুন
 mail-exchange = বিনিময়
 mail-family-pictures = পারিবারিক ছবি
 mail-favorites = প্রিয়
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one]সার্ভার থেকে { $count } আরো বার্তা।
    *[other]সার্ভার থেকে { $count } আরো বার্তা।
     }
+mail-server-settings = সার্ভার সেটিংস
 mail-settings = সেটিংস...
 mail-settling-mail-operations-and-saving-data-before-closing = বন্ধ করার আগে মেল অপারেশন নিষ্পত্তি করা এবং ডেটা সংরক্ষণ করা হচ্ছে...
 mail-shortcuts = শর্টকাট
@@ -404,6 +405,7 @@ mail-triage = ট্রায়াজ
 mail-archive-selected = সংরক্ষণাগার নির্বাচন করা হয়েছে
 mail-delete-selected-move-to-trash = নির্বাচিত মুছুন (ট্র্যাশে সরান)
 mail-mark-read-unread = পঠিত/অপঠিত চিহ্নিত করুন
+mail-match = মিল
 mail-flag-unflag = পতাকা/পতাকা মুক্ত করা
 mail-compose = Compose
 mail-new-message-label = নতুন বার্তা
@@ -461,8 +463,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = { $name } ({ $email }) সরান? এর স্থানীয় বার্তা, খসড়া, সারিবদ্ধ আউটবক্স বার্তা, অ্যাকাউন্ট পছন্দ এবং কীরিং শংসাপত্র মুছে ফেলা হবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।
 mail-block-sender-body = ব্লক { $address }? তাদের বার্তাগুলি কখনই দূরবর্তী সামগ্রী লোড করবে না। আপনি উন্নত সেটিংসে তাদের অবরোধ মুক্ত করতে পারেন।
-
-mail-settings-for = { $value } এর জন্য সেটিংস
 
 mail-settings-not-found = { $value } এর জন্য কোনো সেটিংস পাওয়া যায়নি। আপনার প্রদানকারীর দেওয়া সার্ভারগুলি লিখুন।
 

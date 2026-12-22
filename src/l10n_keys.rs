@@ -250,7 +250,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
             )
         }
         "Enter an account password." => Some("mail-enter-an-account-password"),
-        "Enter your email address" => Some("mail-enter-your-email-address"),
+        "Email" => Some("mail-email"),
         "Exchange" => Some("mail-exchange"),
         "Family Pictures" => Some("mail-family-pictures"),
         "Favorites" => Some("mail-favorites"),
@@ -331,6 +331,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Mark as read" => Some("mail-mark-as-read-label"),
         "Mark as unread" => Some("mail-mark-as-unread-label"),
         "Mark read / unread" => Some("mail-mark-read-unread"),
+        "Match" => Some("mail-match"),
         "Message" => Some("mail-message"),
         "Message accepted; local copy pending" => Some("mail-message-accepted-local-copy-pending"),
         "Message remains in Outbox" => Some("mail-message-remains-in-outbox"),
@@ -467,6 +468,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         }
         "Save" => Some("mail-save"),
         "Save Changes" => Some("mail-save-changes"),
+        "Server settings" => Some("mail-server-settings"),
         "Save Draft" => Some("mail-save-draft"),
         "Save attachment" => Some("mail-save-attachment"),
         "Save changes" => Some("mail-save-changes-label"),

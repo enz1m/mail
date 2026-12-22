@@ -24,10 +24,6 @@ pub(crate) fn reader_background(theme: &EnzTheme) -> Color {
     theme.palette.background
 }
 
-pub(crate) fn divider_color(theme: &EnzTheme) -> Color {
-    theme.palette.border
-}
-
 pub(crate) fn text_primary(theme: &EnzTheme) -> Color {
     theme.palette.text
 }

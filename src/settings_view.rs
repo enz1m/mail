@@ -32,11 +32,8 @@ use enzui_iced_widgets::text_area::{FieldSize, enz_text_area};
 use enzui_iced_widgets::text_field::enz_text_field;
 
 use crate::backend::config::{AuthMethod, Encryption};
-use crate::model::layout::LayoutMode;
 
-use crate::model::settings::{
-    AddAccountStep, DraftField, SettingsPage, SettingsTab, account_count_label,
-};
+use crate::model::settings::{DraftField, SettingsPage, SettingsTab, account_count_label};
 use crate::theme as t;
 use crate::{Message as Msg, State};
 
@@ -62,9 +59,33 @@ pub(crate) use panes::{
 #[path = "settings_view_parts/accounts.rs"]
 mod accounts;
 use accounts::accounts_pane;
+pub(crate) use accounts::{add_account_invoker_id, edit_account_invoker_id};
+#[path = "settings_view_parts/account_dialogs.rs"]
+mod account_dialogs;
+pub(crate) use account_dialogs::{
+    NAME_ID as ADD_ACCOUNT_NAME_ID, SERVER_ID as ADD_ACCOUNT_SERVER_ID,
+};
 use panes::{advanced_pane, general_pane, shortcuts_pane};
 
 pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element<'a, Msg> {
+    use crate::modal_focus::AccountDialog;
+    s.account_dialogs.view_with(
+        settings_host(s, base),
+        |key| match key {
+            AccountDialog::Add => account_dialogs::add_account_dialog(s),
+            AccountDialog::Edit => account_dialogs::edit_account_dialog(s),
+        },
+        Msg::AccountDialog,
+        |key, host| {
+            host.label(crate::l10n::tr(match key {
+                AccountDialog::Add => "Add Account",
+                AccountDialog::Edit => "Edit Account",
+            }))
+        },
+    )
+}
+
+fn settings_host<'a>(s: &'a State, base: Element<'a, Msg>) -> Element<'a, Msg> {
     // The empty host stays mounted at rest so the next open animates from hidden.
     // No page body is built while settings are neither open nor retained.
     if !s.settings.is_retained() {
@@ -88,10 +109,7 @@ pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element
         .expect("a retained settings surface has a generation");
 
     let page = s.settings.page(&s.store);
-    let subpage_drilled = matches!(
-        page,
-        SettingsPage::AccountDetail { .. } | SettingsPage::AddAccount { .. }
-    );
+    let subpage_drilled = matches!(page, SettingsPage::AccountDetail { .. });
     let subpage_back: Option<Msg> = settings_back_message(&page);
 
     // `.selected(..)` must match a `.page(..)` id; both are `SettingsTab::id()`.
@@ -127,7 +145,7 @@ pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element
                 crate::l10n::tr(SettingsTab::Accounts.title()),
             )
             .icon(SettingsTab::Accounts.icon()),
-            move || accounts_pane(s, !stacked),
+            move || accounts_pane(s),
         )
         .page_lazy(shortcuts_settings_page(), move || shortcuts_pane(s))
         .page_lazy(
@@ -159,13 +177,8 @@ pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element
         }));
     }
 
-    let (drilled, back_msg) = outer_settings_back(
-        &page,
-        subpage_drilled,
-        subpage_back,
-        stacked,
-        s.settings.stacked_tab_open,
-    );
+    let drilled = subpage_drilled || (stacked && s.settings.stacked_tab_open);
+    let back_msg = subpage_back.or_else(|| stacked.then_some(Msg::SettingsStackedBack));
 
     builder = builder.drilled_in(drilled);
     if let Some(msg) = back_msg {
@@ -207,19 +220,6 @@ pub(crate) fn with_settings<'a>(s: &'a State, base: Element<'a, Msg>) -> Element
     host.into()
 }
 
-pub(crate) fn dialog_geometry(mode: LayoutMode, window: iced::Size) -> (f32, f32, f32) {
-    let (gutter, cap_w, cap_h): (f32, f32, f32) = match mode {
-        LayoutMode::Narrow => (8.0, 360.0, 780.0),
-        LayoutMode::Medium => (24.0, 560.0, 620.0),
-        LayoutMode::Wide => (32.0, 620.0, 560.0),
-    };
-    let avail_w = (window.width - 2.0 * gutter).max(240.0);
-    let avail_h = (window.height - 2.0 * gutter).max(280.0);
-    (gutter, cap_w.min(avail_w), cap_h.min(avail_h))
-}
-
-pub(crate) const ADD_ACCOUNT_CONNECTION_TITLE: &str = "Connect a mail account";
-pub(crate) const ADD_ACCOUNT_CONNECTION_BODY: &str = "Connect using IMAP SSL/TLS. Passwords stay in the system keyring and the account is added after sign-in succeeds. Outgoing mail uses the configured SMTP TLS mode and appears in Sent only after server acceptance.";
 pub(crate) const PASSWORD_STORAGE_NOTICE: &str =
     "Stored in the system keyring; never written into Mail's local state.";
 pub(crate) const PASSWORD_FIXTURE_NOTICE: &str =
@@ -232,78 +232,11 @@ pub(crate) const ACCOUNT_CONNECTED_BODY: &str = "IMAP synchronization and SMTP s
 pub(crate) const REMOVE_ACCOUNT_LABEL: &str = "Remove Account";
 pub(crate) const REMOVE_ACCOUNT_CONFIRM_TITLE: &str = "Remove account?";
 
-fn add_account_transport_banner<'a>(s: &State, id_prefix: &'a str) -> Element<'a, Msg> {
-    let (title, body, tone) = if s.is_fixture_mode() {
-        (
-            ACCOUNT_LOCAL_ONLY_TITLE,
-            ACCOUNT_LOCAL_ONLY_BODY,
-            BannerTone::Warning,
-        )
-    } else {
-        (
-            ADD_ACCOUNT_CONNECTION_TITLE,
-            ADD_ACCOUNT_CONNECTION_BODY,
-            BannerTone::Info,
-        )
-    };
-    enz_banner(crate::l10n::tr(title))
-        .body(crate::l10n::tr(body))
-        .tone(tone)
-        .dismissible(false)
-        .id_prefix(id_prefix)
-        .into_element()
-}
-
-// Leaving Add Account clears the password; backing from Configure preserves typed server fields.
 pub(crate) fn settings_back_message(page: &SettingsPage) -> Option<Msg> {
     match page {
         SettingsPage::Root => None,
-        SettingsPage::AddAccount {
-            step: AddAccountStep::Configure,
-        } => Some(Msg::AddAccountBack),
-        SettingsPage::AddAccount {
-            step: AddAccountStep::Email,
-        } => Some(Msg::CancelAddAccount),
         SettingsPage::AccountDetail { account_id } => {
             Some(Msg::ToggleAccountExpanded(account_id.clone()))
         }
-    }
-}
-
-// In split-pane mode, Add Account steps own their Back control inside the account setup pane
-// rather than placing a Back button in the Settings sidebar header.
-fn outer_settings_back(
-    page: &SettingsPage,
-    subpage_drilled: bool,
-    subpage_back: Option<Msg>,
-    stacked: bool,
-    stacked_tab_open: bool,
-) -> (bool, Option<Msg>) {
-    let stacked_drilled = stacked && stacked_tab_open;
-    let add_account_inline = matches!(page, SettingsPage::AddAccount { .. }) && !stacked;
-    let subpage_drilled = subpage_drilled && !add_account_inline;
-    let subpage_back = subpage_back.filter(|_| !add_account_inline);
-    let drilled = subpage_drilled || stacked_drilled;
-    let back_msg = subpage_back.or_else(|| stacked.then_some(Msg::SettingsStackedBack));
-    (drilled, back_msg)
-}
-
-#[cfg(test)]
-mod configure_back_tests {
-    use super::*;
-
-    #[test]
-    fn configure_server_back_stays_out_of_sidebar_header_in_split_mode() {
-        let page = SettingsPage::AddAccount {
-            step: AddAccountStep::Configure,
-        };
-        let (drilled, back) = outer_settings_back(&page, true, settings_back_message(&page), false, false);
-        assert!(!drilled);
-        assert!(back.is_none());
-
-        let (stacked_drilled, stacked_back) =
-            outer_settings_back(&page, true, settings_back_message(&page), true, true);
-        assert!(stacked_drilled);
-        assert!(matches!(stacked_back, Some(Msg::AddAccountBack)));
     }
 }

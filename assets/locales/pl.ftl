@@ -127,10 +127,10 @@ mail-drafts = Wersje robocze
 mail-edit-account = Edytuj konto
 mail-edit-draft = Edytuj wersję roboczą
 mail-edit-rule = Edytuj regułę
+mail-email = E-mail
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Łącza w wiadomościach mogą ukrywać prawdziwy adres. Otworzyć ten adres w domyślnej aplikacji?
 mail-ends-with = kończy się na
 mail-enter-an-account-password = Wpisz hasło do konta.
-mail-enter-your-email-address = Wpisz swój adres e-mail
 mail-exchange = Exchange
 mail-family-pictures = Zdjęcia rodzinne
 mail-favorites = Ulubione
@@ -318,6 +318,7 @@ mail-server-search-count = { $count ->
     [many] { $count } kolejnych wiadomości z serwera.
    *[other] { $count } kolejnej wiadomości z serwera.
     }
+mail-server-settings = Ustawienia serwera
 mail-settings = Ustawienia…
 mail-settling-mail-operations-and-saving-data-before-closing = Kończenie operacji pocztowych i zapisywanie danych przed zamknięciem…
 mail-shortcuts = Skróty
@@ -418,6 +419,7 @@ mail-triage = Porządkowanie poczty
 mail-archive-selected = Archiwizuj zaznaczone
 mail-delete-selected-move-to-trash = Usuń zaznaczone (przenieś do kosza)
 mail-mark-read-unread = Oznacz jako przeczytane lub nieprzeczytane
+mail-match = Dopasowanie
 mail-flag-unflag = Dodaj lub usuń flagę
 mail-compose = Tworzenie wiadomości
 mail-new-message-label = Nowa wiadomość
@@ -480,7 +482,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Usunąć konto { $name } ({ $email })? Lokalna poczta, wersje robocze, oczekująca wiadomość w skrzynce nadawczej, ustawienia konta i dane uwierzytelniające z pęku kluczy zostaną usunięte. Tej czynności nie można cofnąć.
 mail-block-sender-body = Zablokować { $address }? Wiadomości od tego nadawcy nie będą wczytywać treści zdalnych. Możesz go odblokować w ustawieniach zaawansowanych.
-mail-settings-for = Ustawienia dla { $value }
 mail-settings-not-found = Nie znaleziono ustawień dla { $value }. Wpisz serwery podane przez dostawcę.
 mail-provider-sign-in-info = Zalogujesz się do { $value } w przeglądarce. Poczta nie otrzyma hasła.
 mail-sign-in-with = Zaloguj się przez { $value }

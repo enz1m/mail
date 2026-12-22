@@ -141,10 +141,10 @@ mail-drafts = Entwürfe
 mail-edit-account = Account bearbeiten
 mail-edit-draft = Entwurf bearbeiten
 mail-edit-rule = Regel bearbeiten
+mail-email = E-Mail
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = E-Mail-Links können ihr tatsächliches Ziel verbergen. Diese Adresse in Ihrer Standardanwendung öffnen?
 mail-ends-with = endet mit
 mail-enter-an-account-password = Geben Sie ein Account-Passwort ein.
-mail-enter-your-email-address = Geben Sie Ihre E-Mail-Adresse ein
 mail-exchange = Exchange
 mail-family-pictures = Familienbilder
 mail-favorites = Favoriten
@@ -215,6 +215,7 @@ mail-mark-as-read-label = Als gelesen markieren
 mail-mark-as-unread = Als ungelesen markieren
 mail-mark-as-unread-label = Als ungelesen markieren
 mail-mark-read-unread = Als gelesen / ungelesen markieren
+mail-match = Übereinstimmung
 mail-message = Nachricht
 mail-message-accepted-local-copy-pending = Nachricht angenommen; lokale Kopie ausstehend
 mail-message-format = Nachrichtenformat: { $format }
@@ -355,6 +356,7 @@ mail-server-search-count = { $count ->
     [one] { $count } weitere Nachricht vom Server.
    *[other] { $count } weitere Nachrichten vom Server.
     }
+mail-server-settings = Servereinstellungen
 mail-settings = Einstellungen
 mail-settling-mail-operations-and-saving-data-before-closing = Mail-Vorgänge werden abgeschlossen und Daten vor dem Schließen gespeichert…
 mail-shortcuts = Tastenkombinationen
@@ -461,8 +463,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = { $name } ({ $email }) entfernen? Lokale Nachrichten, Entwürfe, wartende Ausgangsnachrichten, Kontoeinstellungen und Zugangsdaten im Schlüsselbund werden unwiderruflich gelöscht.
 mail-block-sender-body = { $address } blockieren? Nachrichten dieses Absenders laden niemals externe Inhalte. Sie können dies in den erweiterten Einstellungen aufheben.
-
-mail-settings-for = Einstellungen für { $value }
 
 mail-settings-not-found = Keine Einstellungen für { $value } gefunden. Geben Sie die Server Ihres Anbieters ein.
 

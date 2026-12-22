@@ -123,10 +123,10 @@ mail-drafts = ड्राफ्ट
 mail-edit-account = खाता संपादित करें
 mail-edit-draft = ड्राफ्ट संपादित करें
 mail-edit-rule = नियम संपादित करें
+mail-email = ईमेल
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = ईमेल लिंक अपना वास्तविक गंतव्य छिपा सकते हैं। इस पते को अपने डिफ़ॉल्ट एप्लिकेशन में खोलें?
 mail-ends-with = इसी के साथ समाप्त होता है
 mail-enter-an-account-password = खाता पासवर्ड दर्ज करें.
-mail-enter-your-email-address = अपना ईमेल पता दर्ज करें
 mail-exchange = अदला-बदली
 mail-family-pictures = पारिवारिक चित्र
 mail-favorites = पसंदीदा
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one]सर्वर से { $count } अधिक संदेश।
    *[other]सर्वर से { $count } अधिक संदेश।
     }
+mail-server-settings = सर्वर सेटिंग्स
 mail-settings = सेटिंग्स…
 mail-settling-mail-operations-and-saving-data-before-closing = मेल परिचालन को व्यवस्थित करना और बंद करने से पहले डेटा को सहेजना…
 mail-shortcuts = शॉर्टकट
@@ -404,6 +405,7 @@ mail-triage = ट्राइएज
 mail-archive-selected = पुरालेख चयनित
 mail-delete-selected-move-to-trash = चयनित हटाएँ (ट्रैश में ले जाएँ)
 mail-mark-read-unread = पढ़ा हुआ/अपठित अंकित करें
+mail-match = मिलान
 mail-flag-unflag = झंडा फहराना/उतारना
 mail-compose = Compose
 mail-new-message-label = नया सन्देश
@@ -461,8 +463,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = { $name } ({ $email }) हटाएँ? इसके स्थानीय संदेश, ड्राफ्ट, कतारबद्ध आउटबॉक्स संदेश, खाता प्राथमिकताएं और कीरिंग क्रेडेंशियल हटा दिए जाएंगे। इसे असंपादित नहीं किया जा सकता है।
 mail-block-sender-body = ब्लॉक { $address }? उनके संदेश कभी भी दूरस्थ सामग्री लोड नहीं करेंगे. आप उन्नत सेटिंग में उन्हें अनब्लॉक कर सकते हैं.
-
-mail-settings-for = { $value } के लिए सेटिंग्स
 
 mail-settings-not-found = { $value } के लिए कोई सेटिंग नहीं मिली. आपके प्रदाता द्वारा दिए गए सर्वर दर्ज करें।
 

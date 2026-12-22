@@ -123,10 +123,10 @@ mail-drafts = Piszkozatok
 mail-edit-account = Fiók szerkesztése
 mail-edit-draft = Piszkozat szerkesztése
 mail-edit-rule = Szabály szerkesztése
+mail-email = E-mail
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Az e-mailben lévő hivatkozások elrejthetik valódi céljukat. Megnyitja ezt a címet az alapértelmezett alkalmazásban?
 mail-ends-with = ezzel végződik
 mail-enter-an-account-password = Adja meg a fiók jelszavát.
-mail-enter-your-email-address = Adja meg az e-mail-címét
 mail-exchange = Exchange
 mail-family-pictures = Családi fényképek
 mail-favorites = Kedvencek
@@ -304,6 +304,7 @@ mail-server-search-count = { $count ->
     [one] { $count } további üzenet a kiszolgálóról.
    *[other] { $count } további üzenet a kiszolgálóról.
     }
+mail-server-settings = Kiszolgálóbeállítások
 mail-settings = Beállítások…
 mail-settling-mail-operations-and-saving-data-before-closing = Levelezési műveletek befejezése és adatok mentése bezárás előtt…
 mail-shortcuts = Gyorsbillentyűk
@@ -404,6 +405,7 @@ mail-triage = Üzenetek rendezése
 mail-archive-selected = Kijelöltek archiválása
 mail-delete-selected-move-to-trash = Kijelöltek törlése (áthelyezés a Kukába)
 mail-mark-read-unread = Megjelölés olvasottként vagy olvasatlanként
+mail-match = Egyezés
 mail-flag-unflag = Jelölés hozzáadása vagy eltávolítása
 mail-compose = Üzenetírás
 mail-new-message-label = Új üzenet
@@ -460,7 +462,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Eltávolítja ezt a fiókot: { $name } ({ $email })? A helyi üzenetek, piszkozatok, a küldésre váró üzenet, a fiókbeállítások és a kulcstartó hitelesítő adatai törlődnek. A művelet nem vonható vissza.
 mail-block-sender-body = Letiltja ezt a feladót? { $address } Az üzeneteihez nem töltődik be távoli tartalom. A tiltást a speciális beállításokban oldhatja fel.
-mail-settings-for = Beállítások ehhez: { $value }
 mail-settings-not-found = Nem találhatók beállítások ehhez: { $value }. Adja meg a szolgáltatótól kapott kiszolgálóadatokat.
 mail-provider-sign-in-info = A bejelentkezést a(z) { $value } kezeli a böngészőben. A Levelezés nem kapja meg a jelszavát.
 mail-sign-in-with = Bejelentkezés ezzel: { $value }
