@@ -269,7 +269,10 @@ fn attachment_icon<'a>(attachment: &Attachment, tertiary: iced::Color) -> Elemen
     };
     match themed_file_icon(&query, ATTACHMENT_ART) {
         Some(art) => art.into_element(ATTACHMENT_ART),
-        None => enz_icon(attachment.icon()).size(13.0).tint(tertiary).into(),
+        None => enz_icon(attachment.icon())
+            .size(enzui_iced_theme::text_scale::ui_px(13.0))
+            .tint(tertiary)
+            .into(),
     }
 }
 
@@ -921,7 +924,7 @@ fn block_info_strip<'a>(
         && !crate::mail_actions::sender_is_blocked(&s.privacy.block_list, &m.sender_email);
     let label = row![
         enz_icon("image-off")
-            .size(13.0)
+            .size(enzui_iced_theme::text_scale::ui_px(13.0))
             .tint(t::text_secondary(enz)),
         enz_text(crate::l10n::tr("Images blocked"))
             .size(TextSize::Footnote)

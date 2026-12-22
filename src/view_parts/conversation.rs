@@ -62,7 +62,7 @@ pub(crate) fn conversation_row(
     // `text_muted` while the date resolves to body `text`.
     let attach: Element<Msg> = if c.has_attachment_any {
         enz_icon("paperclip")
-            .size(11.0)
+            .size(enzui_iced_theme::text_scale::ui_px(11.0))
             .tint(conversation_paperclip_ink(enz, row_backdrop))
             .into()
     } else {
