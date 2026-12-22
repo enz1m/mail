@@ -32,6 +32,8 @@
         "/app/bin/enzim-mail --export-agent-manifest > /app/share/enzui/agent-apps/dev.enzim.Mail.json",
         "install -Dm644 assets/dev.enzim.Mail.desktop /app/share/applications/dev.enzim.Mail.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Mail.metainfo.xml /app/share/metainfo/dev.enzim.Mail.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Mail.search-provider.ini /app/share/enzui/search-providers/dev.enzim.Mail.ini",
+        "install -Dm644 assets/dev.enzim.Mail.service /app/share/dbus-1/services/dev.enzim.Mail.service",
         "install -Dm644 assets/dev.enzim.Mail.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Mail.svg",
         "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Mail/LICENSE"
       ],

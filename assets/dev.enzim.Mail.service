@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=dev.enzim.Mail
+Exec=/app/bin/enzim-mail --agent-background
