@@ -261,23 +261,22 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
     };
     let contacts = recipients::recent_contacts(&s.store);
 
-    let add_line: Option<Element<Msg>> =
-        offers_more_lines(&s.compose).then(|| {
-            enz_menu_button(
-                "",
-                &s.compose_recipient_model,
-                &s.compose_recipient_menu,
-                Msg::ComposeRecipientMenuEvent,
-            )
-            .menu_id(iced::advanced::widget::Id::new(
-                "mail-compose-recipient-menu",
-            ))
-            .kind(MenuButtonKind::Toolbar)
-            .trigger_icon("plus")
-            .alignment(enzui_iced_core::placement::Alignment::End)
-            .aria_label(crate::l10n::tr("Add CC or BCC"))
-            .into()
-        });
+    let add_line: Option<Element<Msg>> = offers_more_lines(&s.compose).then(|| {
+        enz_menu_button(
+            "",
+            &s.compose_recipient_model,
+            &s.compose_recipient_menu,
+            Msg::ComposeRecipientMenuEvent,
+        )
+        .menu_id(iced::advanced::widget::Id::new(
+            "mail-compose-recipient-menu",
+        ))
+        .kind(MenuButtonKind::Toolbar)
+        .trigger_icon("plus")
+        .alignment(enzui_iced_core::placement::Alignment::End)
+        .aria_label(crate::l10n::tr("Add CC or BCC"))
+        .into()
+    });
     let to_row = recipient_autocomplete_field(
         "To",
         "email@example.com, other@example.com",
