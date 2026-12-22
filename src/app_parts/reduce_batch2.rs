@@ -593,7 +593,22 @@ impl State {
                 self.checkpoint_compose_draft();
             }
             Message::FocusNext => {
-                return operate(traverse::<Message>(Traversal::Next));
+                let next = || operate(traverse::<Message>(Traversal::Next));
+                if !self.compose.open || !crate::compose_view::offers_more_lines(&self.compose) {
+                    return next();
+                }
+                // Tab from To goes on to the next line, past the button inside the
+                // field; Shift+Tab still reaches it.
+                let to = crate::compose_view::recipient_field_id(RecipientField::To);
+                return operate(iced::advanced::widget::operation::focusable::is_focused(to))
+                    .collect()
+                    .then(move |on_to| {
+                        if on_to == [true] {
+                            next().chain(next())
+                        } else {
+                            next()
+                        }
+                    });
             }
             Message::FocusPrevious => {
                 return operate(traverse::<Message>(Traversal::Previous));

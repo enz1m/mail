@@ -40,7 +40,7 @@ fn recipient_autocomplete_field<'a>(
     on_input: fn(String) -> Msg,
     trailing: Option<Element<'a, Msg>>,
 ) -> Element<'a, Msg> {
-    let options: Vec<AutocompleteOption<String>> = recipients::suggest(contacts, value)
+    let options: Vec<AutocompleteOption<String>> = recipients::offered(contacts, value)
         .into_iter()
         .map(|c| {
             let line = c.address_line();
@@ -99,6 +99,11 @@ pub(crate) fn recipient_menu_model(compose: &crate::model::compose::ComposeState
         );
     }
     MenuModel::new(entries)
+}
+
+// Whether the To field carries the button that adds a CC or BCC line.
+pub(crate) fn offers_more_lines(compose: &crate::model::compose::ComposeState) -> bool {
+    !cc_visible(compose) || !compose.bcc_shown
 }
 
 fn cc_visible(compose: &crate::model::compose::ComposeState) -> bool {
@@ -257,7 +262,7 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
     let contacts = recipients::recent_contacts(&s.store);
 
     let add_line: Option<Element<Msg>> =
-        (!cc_visible(&s.compose) || !s.compose.bcc_shown).then(|| {
+        offers_more_lines(&s.compose).then(|| {
             enz_menu_button(
                 "",
                 &s.compose_recipient_model,
