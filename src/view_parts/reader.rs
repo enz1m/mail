@@ -576,7 +576,8 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
     let recipients_date: Element<Msg> = if stacked {
         column![recipient_line, date].spacing(sp.xs()).into()
     } else {
-        row![recipient_line, Space::new().width(Length::Fill), date]
+        // A long address is cut before the date is.
+        row![container(recipient_line).width(Length::Fill), date]
             .align_y(Alignment::Center)
             .spacing(sp.sm())
             .into()
