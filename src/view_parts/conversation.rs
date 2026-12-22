@@ -1,7 +1,11 @@
 use super::*;
 use iced::widget::column;
 
-pub(crate) const CONVERSATION_ROW_HEIGHT: f32 = 72.0;
+/// A row's height: its spacing, and the sender, subject and preview lines.
+pub(crate) fn conversation_row_height() -> f32 {
+    const LINES: f32 = 48.0;
+    24.0 + enzui_iced_theme::text_scale::ui_px(LINES)
+}
 const DIVIDER_THICKNESS: f32 = 1.0;
 
 // The attachment glyph uses the 3:1 non-text contrast floor against its actual row backdrop.
@@ -175,7 +179,7 @@ pub(crate) fn conversation_row(
         row_semantics = row_semantics.description(crate::l10n::tr("Unread conversation"));
     }
     let divider_gap = sp.space1;
-    let surface_height = CONVERSATION_ROW_HEIGHT - 2.0 * divider_gap - DIVIDER_THICKNESS;
+    let surface_height = conversation_row_height() - 2.0 * divider_gap - DIVIDER_THICKNESS;
     // The surface holds only the sender line; subject and preview are one
     // overlay block (below), so they span the full row under the hover
     // actions and keep a fixed gap between them.
@@ -306,7 +310,7 @@ pub(crate) fn conversation_row(
         divider,
     ]
     .width(Length::Fill)
-    .height(CONVERSATION_ROW_HEIGHT)
+    .height(conversation_row_height())
     .into()
 }
 

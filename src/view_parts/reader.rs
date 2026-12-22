@@ -561,6 +561,9 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
         .color(reader_tertiary)
         .single_line_elided()
         .into();
+    // Large text needs one item per line in wider windows too.
+    let stacked =
+        s.mode() == LayoutMode::Narrow || enzui_iced_theme::text_scale::effective().factor() > 1.25;
     let recipient_line = row![
         enz_text(crate::l10n::message(
             "mail-to-recipients",
@@ -570,7 +573,7 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
     ]
     .align_y(Alignment::Center)
     .spacing(sp.xs());
-    let recipients_date: Element<Msg> = if s.mode() == LayoutMode::Narrow {
+    let recipients_date: Element<Msg> = if stacked {
         column![recipient_line, date].spacing(sp.xs()).into()
     } else {
         row![recipient_line, Space::new().width(Length::Fill), date]
@@ -593,9 +596,8 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
     .color(t::text_secondary(enz))
     .single_line_elided()
     .into();
-    let sender_line: Element<Msg> = if s.mode() == LayoutMode::Narrow {
-        // At the narrow rung the address gets its own line so a long display name
-        // cannot push it past the 375 px clip.
+    let sender_line: Element<Msg> = if stacked {
+        // A long display name cannot push the address out of view.
         column![sender_name, sender_address].spacing(sp.xs()).into()
     } else {
         row![sender_name, sender_address]

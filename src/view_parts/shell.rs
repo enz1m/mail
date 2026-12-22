@@ -6,7 +6,11 @@ pub(crate) fn shell_tokens() -> ShellTokens {
         sidebar_header: SidebarHeader::SplitBand,
         ..ShellTokens::flat_page()
     }
-    .sidebar_width(220.0)
+    .sidebar_width(
+        enzui_iced_theme::text_scale::effective()
+            .apply_px(220.0)
+            .clamp(220.0, 256.0),
+    )
     .pane_gutter(0.0)
     .edge_inset(0.0);
     tokens.pane_radius = 0.0;

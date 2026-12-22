@@ -359,7 +359,7 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
         });
         let list = enzui_iced_widgets::virtual_list::enz_virtual_list(
             provider,
-            CONVERSATION_ROW_HEIGHT,
+            conversation_row_height(),
             move |_, item| {
                 conversation_row(
                     &item.conversations[item.index],
@@ -371,7 +371,7 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
         )
         .viewport_height(
             (s.window_size.height - 120.0 - if has_older { 36.0 } else { 0.0 })
-                .max(CONVERSATION_ROW_HEIGHT),
+                .max(conversation_row_height()),
         )
         // Each offscreen row also lays out its text and hover controls.
         // Keep one neighbor on each side for partial rows and focus.

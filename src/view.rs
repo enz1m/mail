@@ -67,7 +67,7 @@ mod dialogs;
 mod reader;
 pub(crate) use conversation::address_action_menu_model;
 pub(crate) use conversation::multi_selection_label;
-pub(crate) use conversation::{CONVERSATION_ROW_HEIGHT, conversation_row, participants_summary};
+pub(crate) use conversation::{conversation_row, conversation_row_height, participants_summary};
 pub(crate) use dialogs::SHORTCUTS_SCOPE_KEY;
 use dialogs::{
     message_move_picker, snooze_picker, with_account_remove_confirm, with_block_sender_confirm,
