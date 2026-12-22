@@ -252,7 +252,7 @@ pub(crate) fn conversation_row(
             })
             .into(),
     ];
-    // Subject and preview, indented under the sender, anchored to the row's
+    // Subject and preview, lined up with the sender, anchored to the row's
     // bottom edge as one block.
     let row_inset = sp.space5 + enzui_iced_widgets::list_row_surface::DEFAULT_OUTER_GUTTER;
     layers.push(
@@ -261,8 +261,8 @@ pub(crate) fn conversation_row(
             .height(Length::Fill)
             .align_y(Alignment::End)
             .padding(Padding {
-                left: row_inset + if rtl { 0.0 } else { sp.space3 },
-                right: row_inset + if rtl { sp.space3 } else { 0.0 },
+                left: row_inset,
+                right: row_inset,
                 top: 0.0,
                 bottom: sp.space3 + divider_gap,
             })
