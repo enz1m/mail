@@ -177,7 +177,7 @@ fn rule_row<'a>(r: &'a Rule, index: usize, total: usize) -> Element<'a, Msg> {
     let verb = |icon: &'static str, label: &str, key: &str, message: fn(String) -> Msg| {
         enz_toolbar_icon(icon, message(r.id.clone()))
             .aria_label(crate::l10n::tr(label))
-            .tooltip(crate::l10n::tr(label))
+            .tooltip("")
             .id(Id::from(format!("mail-rule-{key}-{}", r.id)))
     };
     let verbs = row![
@@ -288,7 +288,7 @@ fn add_button<'a>(label: &str, id: &'static str, message: Msg) -> Element<'a, Ms
 fn remove_button<'a>(label: &str, id: String, message: Msg) -> Element<'a, Msg> {
     enz_toolbar_icon("trash-2", message)
         .aria_label(crate::l10n::tr(label))
-        .tooltip(crate::l10n::tr(label))
+        .tooltip("")
         .id(Id::from(id))
         .into()
 }

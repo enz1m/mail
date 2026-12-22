@@ -213,7 +213,8 @@ pub(crate) fn back_button(s: &State) -> Element<'_, Msg> {
             Msg::CloseCompose
         },
     )
-    .label(crate::l10n::tr("Close composer"))
+    .aria_label(crate::l10n::tr("Close composer"))
+    .tooltip("")
     .id(iced::advanced::widget::Id::new("mail-compose-close"))
     .into_element()
 }
@@ -581,6 +582,7 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
                     ),
                     enz_toolbar_icon("x", Msg::DismissAttachmentReminder)
                         .aria_label(crate::l10n::tr("Dismiss attachment reminder"))
+                        .tooltip("")
                         .into_element()
                 ]
                 .mirrored(crate::l10n::rtl())

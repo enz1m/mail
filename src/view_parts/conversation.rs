@@ -142,11 +142,7 @@ pub(crate) fn conversation_row(
     .active(c.flagged_any)
     .tokens(flag_tokens)
     .size(24.0, 13.0)
-    .tooltip(crate::l10n::tr(if c.flagged_any {
-        "Unflag"
-    } else {
-        "Flag"
-    }))
+    .tooltip("")
     .into();
     let (inline_flag, persistent_flag) = if c.flagged_any {
         (Space::new().width(24).into(), Some(flag))
@@ -166,7 +162,7 @@ pub(crate) fn conversation_row(
         .variant(ToolbarIconVariant::InkOnly)
         .aria_label(crate::l10n::tr("Delete"))
         .size(24.0, 13.0)
-        .tooltip(crate::l10n::tr("Delete")),
+        .tooltip(""),
     ]
     .spacing(sp.space1);
     let a11y_label = conversation_row_label(c);

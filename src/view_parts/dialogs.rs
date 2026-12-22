@@ -208,7 +208,7 @@ pub(crate) fn with_open_url_confirm<'a>(s: &'a State, base: Element<'a, Msg>) ->
         enz_text(crate::l10n::tr("Email links can hide their real destination. Open this address in your default application?")).width(Length::Fill),
         url,
         row![
-            enz_toolbar_icon("copy", Msg::CopyMessageSelection(href.to_owned())).aria_label(crate::l10n::tr("Copy link address")).into_element(),
+            enz_toolbar_icon("copy", Msg::CopyMessageSelection(href.to_owned())).aria_label(crate::l10n::tr("Copy link address")).tooltip("").into_element(),
             Space::new().width(Length::Fill),
             enz_button(crate::l10n::tr("Cancel"), Msg::ConfirmOpenUrl(ConfirmDialogEvent::Resolved(DismissCause::CancelAction))).id(iced::advanced::widget::Id::new("mail-open-link-cancel")),
             enz_button(crate::l10n::tr("Open Link"), Msg::ConfirmOpenUrl(ConfirmDialogEvent::Resolved(DismissCause::DefaultAction))).kind(ButtonKind::Primary),

@@ -312,11 +312,11 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
         enzui_iced_widgets::toolbar_icon::enz_toolbar_icon("refresh-cw", Msg::RefreshMailbox)
             .id(iced::advanced::widget::Id::new("mail-mailbox-refresh"))
             .aria_label(crate::l10n::tr("Refresh"))
-            .tooltip(crate::l10n::tr(if syncing {
-                "Refreshing: fetching the newest messages from the server"
+            .tooltip(if syncing {
+                crate::l10n::tr("Refreshing: fetching the newest messages from the server")
             } else {
-                "Refresh"
-            }))
+                Default::default()
+            })
             .busy(syncing)
             .into_element(),
         crate::bulk_view::mailbox_actions(s),

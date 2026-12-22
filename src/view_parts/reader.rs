@@ -166,6 +166,7 @@ fn quick_reply_bar(s: &State) -> Element<'_, Msg> {
                 enz_toolbar_icon("x", Msg::CancelQuickReply)
                     .id(iced::advanced::widget::Id::new("mail-inline-reply-discard"))
                     .aria_label(crate::l10n::tr("Discard inline reply"))
+                    .tooltip("")
                     .into_element()
             ]
             .mirrored(crate::l10n::rtl()),

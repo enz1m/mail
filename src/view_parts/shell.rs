@@ -27,7 +27,8 @@ fn sidebar_titlebar(_s: &State) -> Element<'_, Msg> {
         .title(crate::l10n::tr(SIDEBAR_HEADER_TITLE))
         .push(
             enz_toolbar_icon("settings", Msg::OpenSettings)
-                .label(crate::l10n::tr("Settings…"))
+                .aria_label(crate::l10n::tr("Settings…"))
+                .tooltip("")
                 .id(settings_button_id()),
         )
         .into_element()
@@ -280,7 +281,8 @@ pub(crate) fn titlebar_overflow_id() -> iced::advanced::widget::Id {
 fn compact_nav_control() -> Element<'static, Msg> {
     enz_toolbar_icon("navigation.back", Msg::NarrowBack)
         .variant(ToolbarIconVariant::Standard)
-        .label(crate::l10n::tr("Back to message list"))
+        .aria_label(crate::l10n::tr("Back to message list"))
+        .tooltip("")
         .id(iced::advanced::widget::Id::new("mail-titlebar-back"))
         .into_element()
 }
