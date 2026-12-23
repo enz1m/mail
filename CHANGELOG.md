@@ -4,6 +4,7 @@
 
 - The desktop’s Search shows your mail, also when Mail is closed and you choose to search inside it.
 - Settings has its pages in a sidebar, and every setting is in a titled group.
+- The sender and the recipients of a message start at the same edge, with the same labels.
 
 ## 0.1.30 — 2026-12-22
 

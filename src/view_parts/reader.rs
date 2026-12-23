@@ -568,15 +568,32 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
     // Large text needs one item per line in wider windows too.
     let stacked =
         s.mode() == LayoutMode::Narrow || enzui_iced_theme::text_scale::effective().factor() > 1.25;
-    let recipient_line = row![
-        enz_text(crate::l10n::message(
-            "mail-to-recipients",
-            &[("recipients", String::new())]
-        )),
-        recipients,
-    ]
-    .align_y(Alignment::Center)
-    .spacing(sp.xs());
+    // Both names start on one line, whatever the length of the words before them.
+    let (from, to) = (crate::l10n::tr("From"), crate::l10n::tr("To"));
+    let body_size = TextSize::Body.resolve_size(Some(ty));
+    let label_width = [&from, &to]
+        .into_iter()
+        .map(|label| {
+            enzui_iced_widgets::chart_geometry::label_width(
+                label,
+                body_size,
+                enzui_iced_theme::text_defaults::font(
+                    FontRole::Ui,
+                    enzui_iced_theme::WeightRung::Regular,
+                ),
+            )
+        })
+        .fold(0.0_f32, f32::max)
+        .ceil()
+        + 1.0;
+    let label = |label: &str| {
+        reader_header_text(label, false, enz)
+            .color(t::text_secondary(enz))
+            .width(Length::Fixed(label_width))
+    };
+    let recipient_line = row![label(&to), recipients]
+        .mirrored(crate::l10n::rtl())
+        .align_y(Alignment::Center);
     let recipients_date: Element<Msg> = if stacked {
         column![recipient_line, date].spacing(sp.xs()).into()
     } else {
@@ -592,24 +609,27 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
         .wrap(true)
         .lines(2);
 
-    let sender_address = address_menu(s, m, None, format!("<{}>", m.sender_email));
-    let sender_name: Element<Msg> = reader_header_text(
-        crate::l10n::message("mail-from-sender", &[("sender", m.sender_name.clone())]),
-        false,
-        enz,
-    )
-    .color(t::text_secondary(enz))
-    .single_line_elided()
-    .into();
-    let sender_line: Element<Msg> = if stacked {
-        // A long display name cannot push the address out of view.
-        column![sender_name, sender_address].spacing(sp.xs()).into()
-    } else {
-        row![sender_name, sender_address]
+    let sender_row = |name: String| {
+        row![label(&from), address_menu(s, m, None, name)]
             .mirrored(crate::l10n::rtl())
             .align_y(Alignment::Center)
-            .spacing(sp.xs())
-            .into()
+    };
+    let sender_line: Element<Msg> = if stacked {
+        // A long display name cannot push the address out of view.
+        let inset = label_width + ButtonSize::Sm.tokens().padding_x;
+        column![
+            sender_row(m.sender_name.clone()),
+            row![
+                Space::new().width(inset),
+                reader_header_text(m.sender_email.clone(), false, enz)
+                    .color(t::text_secondary(enz))
+                    .single_line_elided()
+            ]
+            .mirrored(crate::l10n::rtl())
+        ]
+        .into()
+    } else {
+        sender_row(format!("{} <{}>", m.sender_name, m.sender_email)).into()
     };
     let header = column![subject, sender_line, recipients_date].spacing(3);
 
