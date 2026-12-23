@@ -28,14 +28,14 @@ mail-all = Alles
 mail-all-drafts = Alle concepten
 mail-all-flagged = Alle gemarkeerde berichten
 mail-all-inbox = Alle inboxen
-mail-all-label = alle
+mail-all-label = Alle voorwaarden
 mail-all-sent = Alle verzonden berichten
 mail-allow-by-default = Standaard toestaan
 mail-allow-once = Eenmalig toestaan
 mail-always-allow = Altijd toestaan
 mail-always-block = Altijd blokkeren
 mail-always-block-strip-images = Altijd blokkeren (afbeeldingen verwijderen)
-mail-any = een of meer
+mail-any = Een van de voorwaarden
 mail-append-signature-to-new-messages = Handtekening toevoegen aan nieuwe berichten
 mail-apply-rules = Regels toepassen
 mail-archive = Archief
@@ -641,7 +641,7 @@ mail-microsoft-sign-in-unavailable = Aanmelden bij Microsoft is niet beschikbaar
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com-, Hotmail- en Microsoft 365-accounts staan alleen aanmelden bij Microsoft in de browser toe. Deze versie van Mail heeft geen Microsoft-aanmelding, dus deze accounts kunnen niet worden toegevoegd.
 
-mail-password-storage-notice = Opgeslagen in de systeemsleutelbos; nooit in de lokale status van Mail.
+mail-password-storage-notice = Bewaard in de sleutelbos van het systeem.
 
 mail-provider-sign-in-next = In de volgende stap meldt { $value } je aan in je browser. Mail ziet je wachtwoord nooit.
 

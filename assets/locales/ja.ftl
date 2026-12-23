@@ -28,14 +28,14 @@ mail-all = すべて
 mail-all-drafts = すべての下書き
 mail-all-flagged = すべてフラグ付き
 mail-all-inbox = すべての受信箱
-mail-all-label = すべて
+mail-all-label = すべての条件
 mail-all-sent = すべて送信済み
 mail-allow-by-default = デフォルトで許可する
 mail-allow-once = 一度許可する
 mail-always-allow = 常に許可する
 mail-always-block = 常にブロックする
 mail-always-block-strip-images = 常にブロック（画像を削除）
-mail-any = 任意
+mail-any = いずれかの条件
 mail-append-signature-to-new-messages = 新しいメッセージに署名を追加する
 mail-apply-rules = ルールを適用する
 mail-archive = アーカイブ
@@ -744,7 +744,7 @@ mail-microsoft-sign-in-unavailable = Microsoft サインインは利用できま
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com、Hotmail、および Microsoft 365 アカウントでは、ブラウザーで Microsoft を使用したサインインのみが許可されます。このメール ビルドには Microsoft サインインがないため、これらのアカウントを追加できません。
 
-mail-password-storage-notice = システムのキーリングに保存されます。 Mail のローカル状態に書き込まれることはありません。
+mail-password-storage-notice = システムのキーリングに保管されます。
 
 mail-provider-sign-in-next = 次のステップでは、{ $value } がブラウザーにサインインします。メールがあなたのパスワードを認識することはありません。
 

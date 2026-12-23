@@ -28,14 +28,14 @@ mail-all = Все
 mail-all-drafts = Все черновики
 mail-all-flagged = Все отмечено
 mail-all-inbox = Все входящие
-mail-all-label = все
+mail-all-label = Все условия
 mail-all-sent = Все отправлено
 mail-allow-by-default = Разрешить по умолчанию
 mail-allow-once = Разрешить один раз
 mail-always-allow = Всегда разрешать
 mail-always-block = Всегда блокировать
 mail-always-block-strip-images = Всегда блокировать (удалять изображения)
-mail-any = любой
+mail-any = Любое условие
 mail-append-signature-to-new-messages = Добавлять подпись к новым сообщениям
 mail-apply-rules = Применить правила
 mail-archive = Архив
@@ -750,7 +750,7 @@ mail-microsoft-sign-in-unavailable = Вход Microsoft недоступен
 
 mail-microsoft-sign-in-unavailable-body = Учетные записи Outlook.com, Hotmail и Microsoft 365 позволяют входить в систему только с помощью Microsoft в вашем браузере. В этой сборке Mail нет входа Microsoft, поэтому эти учетные записи невозможно добавить.
 
-mail-password-storage-notice = Хранится в системном брелоке; никогда не записывается в локальное состояние Mail.
+mail-password-storage-notice = Хранится в системной связке ключей.
 
 mail-provider-sign-in-next = На следующем шаге { $value } выполнит вход в ваш браузер. Почта никогда не видит ваш пароль.
 

@@ -28,14 +28,14 @@ mail-all = Todo
 mail-all-drafts = Todos los borradores
 mail-all-flagged = Todos los marcados
 mail-all-inbox = Todas las bandejas de entrada
-mail-all-label = todas
+mail-all-label = Todas las condiciones
 mail-all-sent = Todos los enviados
 mail-allow-by-default = Permitir de forma predeterminada
 mail-allow-once = Permitir una vez
 mail-always-allow = Permitir siempre
 mail-always-block = Bloquear siempre
 mail-always-block-strip-images = Bloquear siempre (quitar imágenes)
-mail-any = cualquiera
+mail-any = Cualquier condición
 mail-append-signature-to-new-messages = Añadir la firma a los mensajes nuevos
 mail-apply-rules = Aplicar reglas
 mail-archive = Archivar
@@ -641,7 +641,7 @@ mail-microsoft-sign-in-unavailable = El inicio de sesión de Microsoft no está 
 
 mail-microsoft-sign-in-unavailable-body = Las cuentas de Outlook.com, Hotmail y Microsoft 365 solo permiten iniciar sesión con Microsoft en el navegador. Esta compilación de Mail no incluye el inicio de sesión de Microsoft, así que no se pueden añadir estas cuentas.
 
-mail-password-storage-notice = Se guarda en el llavero del sistema; nunca en el estado local de Mail.
+mail-password-storage-notice = Guardada en el llavero del sistema.
 
 mail-provider-sign-in-next = En el siguiente paso, { $value } te pedirá iniciar sesión en el navegador. Mail nunca ve tu contraseña.
 

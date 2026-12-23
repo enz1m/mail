@@ -28,14 +28,14 @@ mail-all = Tout
 mail-all-drafts = Tous les brouillons
 mail-all-flagged = Tous les messages suivis
 mail-all-inbox = Toutes les boîtes de réception
-mail-all-label = toutes
+mail-all-label = Toutes les conditions
 mail-all-sent = Tous les messages envoyés
 mail-allow-by-default = Autoriser par défaut
 mail-allow-once = Autoriser une fois
 mail-always-allow = Toujours autoriser
 mail-always-block = Toujours bloquer
 mail-always-block-strip-images = Toujours bloquer (supprimer les images)
-mail-any = au moins une
+mail-any = N’importe quelle condition
 mail-append-signature-to-new-messages = Ajouter la signature aux nouveaux messages
 mail-apply-rules = Appliquer les règles
 mail-archive = Archiver
@@ -641,7 +641,7 @@ mail-microsoft-sign-in-unavailable = Connexion Microsoft indisponible
 
 mail-microsoft-sign-in-unavailable-body = Les comptes Outlook.com, Hotmail et Microsoft 365 n'acceptent que la connexion Microsoft dans le navigateur. Cette version de Mail ne propose pas la connexion Microsoft ; ces comptes ne peuvent donc pas être ajoutés.
 
-mail-password-storage-notice = Enregistré dans le trousseau du système ; jamais dans l'état local de Mail.
+mail-password-storage-notice = Enregistré dans le trousseau du système.
 
 mail-provider-sign-in-next = À l'étape suivante, { $value } vous connecte dans votre navigateur. Mail ne voit jamais votre mot de passe.
 

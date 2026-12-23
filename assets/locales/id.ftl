@@ -28,14 +28,14 @@ mail-all = Semua
 mail-all-drafts = Semua Draf
 mail-all-flagged = Semua Ditandai
 mail-all-inbox = Semua Kotak Masuk
-mail-all-label = all
+mail-all-label = Semua syarat
 mail-all-sent = Semua Terkirim
 mail-allow-by-default = Izinkan secara default
 mail-allow-once = Izinkan sekali
 mail-always-allow = Selalu izinkan
 mail-always-block = Selalu blokir
 mail-always-block-strip-images = Selalu blokir (hapus gambar)
-mail-any = any
+mail-any = Salah satu syarat
 mail-append-signature-to-new-messages = Tambahkan tanda tangan ke pesan baru
 mail-apply-rules = Terapkan aturan
 mail-archive = Arsip
@@ -750,7 +750,7 @@ mail-microsoft-sign-in-unavailable = Microsoft masuk tidak tersedia
 
 mail-microsoft-sign-in-unavailable-body = Akun Outlook.com, Hotmail, dan Microsoft 365 hanya mengizinkan masuk dengan Microsoft di browser Anda. Versi Mail ini tidak memiliki proses masuk Microsoft, jadi akun ini tidak dapat ditambahkan.
 
-mail-password-storage-notice = Disimpan dalam gantungan kunci sistem; tidak pernah menulis ke negara bagian lokal Mail.
+mail-password-storage-notice = Disimpan di ring kunci sistem.
 
 mail-provider-sign-in-next = Pada langkah berikutnya, { $value } memasukkan Anda ke dalam browser Anda. Mail tidak pernah melihat kata sandi Anda.
 

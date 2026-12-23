@@ -28,14 +28,14 @@ mail-all = सभी
 mail-all-drafts = सभी ड्राफ्ट
 mail-all-flagged = सभी ध्वजांकित
 mail-all-inbox = सभी इनबॉक्स
-mail-all-label = all
+mail-all-label = सभी शर्तें
 mail-all-sent = सभी भेजा गया
 mail-allow-by-default = डिफ़ॉल्ट रूप से अनुमति दें
 mail-allow-once = एक बार की अनुमति दें
 mail-always-allow = हमेशा अनुमति दें
 mail-always-block = हमेशा ब्लॉक करें
 mail-always-block-strip-images = हमेशा ब्लॉक करें (छवियों को स्ट्रिप करें)
-mail-any = any
+mail-any = कोई भी शर्त
 mail-append-signature-to-new-messages = नए संदेशों में हस्ताक्षर जोड़ें
 mail-apply-rules = नियम लागू करें
 mail-archive = आर्काइव
@@ -750,7 +750,7 @@ mail-microsoft-sign-in-unavailable = Microsoft साइन-इन उपलब�
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com, Hotmail और Microsoft 365 खाते आपके ब्राउज़र में केवल Microsoft से साइन इन करने की अनुमति देते हैं। मेल के इस निर्माण में कोई Microsoft साइन-इन नहीं है, इसलिए इन खातों को जोड़ा नहीं जा सकता।
 
-mail-password-storage-notice = सिस्टम कीरिंग में संग्रहीत; मेल की स्थानीय स्थिति में कभी नहीं लिखा गया।
+mail-password-storage-notice = सिस्टम कीरिंग में रखा जाता है।
 
 mail-provider-sign-in-next = अगले चरण पर, { $value } आपको आपके ब्राउज़र में साइन इन करता है। मेल कभी भी आपका पासवर्ड नहीं देखता.
 

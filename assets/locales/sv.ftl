@@ -28,14 +28,14 @@ mail-all = Alla
 mail-all-drafts = Alla utkast
 mail-all-flagged = Alla flaggade
 mail-all-inbox = Alla inkorgar
-mail-all-label = alla
+mail-all-label = Alla villkor
 mail-all-sent = Allt skickat
 mail-allow-by-default = Tillåt som standard
 mail-allow-once = Tillåt en gång
 mail-always-allow = Tillåt alltid
 mail-always-block = Blockera alltid
 mail-always-block-strip-images = Blockera alltid (ta bort bilder)
-mail-any = något
+mail-any = Något av villkoren
 mail-append-signature-to-new-messages = Lägg till signaturen i nya meddelanden
 mail-apply-rules = Tillämpa regler
 mail-archive = Arkivera
@@ -641,7 +641,7 @@ mail-microsoft-sign-in-unavailable = Inloggning med Microsoft är inte tillgäng
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com-, Hotmail- och Microsoft 365-konton tillåter bara inloggning med Microsoft i webbläsaren. Den här versionen av Mail saknar Microsoft-inloggning, så de här kontona kan inte läggas till.
 
-mail-password-storage-notice = Sparas i systemets nyckelring; aldrig i Mails lokala tillstånd.
+mail-password-storage-notice = Sparas i systemets nyckelring.
 
 mail-provider-sign-in-next = I nästa steg loggar { $value } in dig i webbläsaren. Mail ser aldrig ditt lösenord.
 

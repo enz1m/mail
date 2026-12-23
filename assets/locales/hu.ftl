@@ -28,14 +28,14 @@ mail-all = Összes
 mail-all-drafts = Összes piszkozat
 mail-all-flagged = Összes megjelölt levél
 mail-all-inbox = Összes beérkezett levél
-mail-all-label = mindegyik
+mail-all-label = Minden feltétel
 mail-all-sent = Összes elküldött levél
 mail-allow-by-default = Alapértelmezés szerint engedélyezve
 mail-allow-once = Engedélyezés egyszer
 mail-always-allow = Mindig engedélyezve
 mail-always-block = Mindig letiltva
 mail-always-block-strip-images = Mindig letiltva (képek eltávolítása)
-mail-any = bármelyik
+mail-any = Bármelyik feltétel
 mail-append-signature-to-new-messages = Aláírás hozzáfűzése az új üzenetekhez
 mail-apply-rules = Szabályok alkalmazása
 mail-archive = Archiválás
@@ -641,7 +641,7 @@ mail-microsoft-sign-in-unavailable = A Microsoft-bejelentkezés nem érhető el
 
 mail-microsoft-sign-in-unavailable-body = Az Outlook.com-, Hotmail- és Microsoft 365-fiókok csak a böngészőben, a Microsofttal engedik a bejelentkezést. A Mail ezen változatában nincs Microsoft-bejelentkezés, ezért ezek a fiókok nem adhatók hozzá.
 
-mail-password-storage-notice = A rendszer kulcstartójában tárolva; soha nem a Mail helyi állapotában.
+mail-password-storage-notice = A rendszer kulcstartójában tárolva.
 
 mail-provider-sign-in-next = A következő lépésben a(z) { $value } a böngészőben jelentkezteti be. A Mail sosem látja a jelszavát.
 

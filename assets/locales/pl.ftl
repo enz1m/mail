@@ -30,14 +30,14 @@ mail-all = Wszystkie
 mail-all-drafts = Wszystkie wersje robocze
 mail-all-flagged = Wszystkie oznaczone
 mail-all-inbox = Wszystkie odebrane
-mail-all-label = wszystkie
+mail-all-label = Wszystkie warunki
 mail-all-sent = Wszystkie wysłane
 mail-allow-by-default = Zezwalaj domyślnie
 mail-allow-once = Zezwól raz
 mail-always-allow = Zawsze zezwalaj
 mail-always-block = Zawsze blokuj
 mail-always-block-strip-images = Zawsze blokuj (usuwaj obrazy)
-mail-any = dowolne
+mail-any = Dowolny warunek
 mail-append-signature-to-new-messages = Dodawaj podpis do nowych wiadomości
 mail-apply-rules = Zastosuj reguły
 mail-archive = Archiwum
@@ -679,7 +679,7 @@ mail-microsoft-sign-in-unavailable = Logowanie przez Microsoft jest niedostępne
 
 mail-microsoft-sign-in-unavailable-body = Konta Outlook.com, Hotmail i Microsoft 365 pozwalają logować się tylko przez Microsoft w przeglądarce. Ta wersja Mail nie ma logowania przez Microsoft, więc nie można dodać tych kont.
 
-mail-password-storage-notice = Przechowywane w systemowym pęku kluczy; nigdy w lokalnym stanie Mail.
+mail-password-storage-notice = Przechowywane w systemowej bazie kluczy.
 
 mail-provider-sign-in-next = W następnym kroku { $value } zaloguje Cię w przeglądarce. Mail nigdy nie widzi Twojego hasła.
 

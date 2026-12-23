@@ -28,14 +28,14 @@ mail-all = সব
 mail-all-drafts = সমস্ত খসড়া
 mail-all-flagged = সব পতাকাঙ্কিত
 mail-all-inbox = সব ইনবক্স
-mail-all-label = all
+mail-all-label = সব শর্ত
 mail-all-sent = সব পাঠানো হয়েছে
 mail-allow-by-default = ডিফল্টরূপে অনুমতি দিন
 mail-allow-once = একবার অনুমতি দিন
 mail-always-allow = সর্বদা অনুমতি দিন
 mail-always-block = সবসময় ব্লক
 mail-always-block-strip-images = সর্বদা ব্লক করুন (ফালা ছবি)
-mail-any = any
+mail-any = যেকোনো শর্ত
 mail-append-signature-to-new-messages = নতুন বার্তাগুলিতে স্বাক্ষর যুক্ত করুন
 mail-apply-rules = নিয়ম প্রয়োগ করুন
 mail-archive = আর্কাইভ
@@ -750,7 +750,7 @@ mail-microsoft-sign-in-unavailable = Microsoft সাইন-ইন উপলব�
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com, Hotmail এবং Microsoft 365 অ্যাকাউন্ট শুধুমাত্র আপনার ব্রাউজারে Microsoft দিয়ে সাইন ইন করার অনুমতি দেয়। মেইলের এই বিল্ডে কোনো Microsoft সাইন-ইন নেই, তাই এই অ্যাকাউন্টগুলি যোগ করা যাবে না।
 
-mail-password-storage-notice = সিস্টেম কীরিং এ সংরক্ষিত; মেইলের স্থানীয় রাজ্যে কখনও লেখা হয়নি।
+mail-password-storage-notice = সিস্টেম কীরিংয়ে রাখা হয়।
 
 mail-provider-sign-in-next = পরবর্তী ধাপে, { $value } আপনাকে আপনার ব্রাউজারে সাইন ইন করে। মেইল কখনই আপনার পাসওয়ার্ড দেখে না।
 

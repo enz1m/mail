@@ -28,14 +28,14 @@ mail-all = 全部
 mail-all-drafts = 所有草稿
 mail-all-flagged = 所有已标记
 mail-all-inbox = 所有收件箱
-mail-all-label = 全部
+mail-all-label = 所有条件
 mail-all-sent = 已全部发送
 mail-allow-by-default = 默认允许
 mail-allow-once = 允许一次
 mail-always-allow = 始终允许
 mail-always-block = 总是阻止
 mail-always-block-strip-images = 始终阻止（剥离图像）
-mail-any = 任意
+mail-any = 任一条件
 mail-append-signature-to-new-messages = 将签名附加到新消息
 mail-apply-rules = 应用规则
 mail-archive = 归档
@@ -750,7 +750,7 @@ mail-microsoft-sign-in-unavailable = Microsoft 登录不可用
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com、Hotmail 和 Microsoft 365 账户仅允许在浏览器中使用 Microsoft 登录。此版本的邮件没有 Microsoft 登录，因此无法添加这些账户。
 
-mail-password-storage-notice = 存储在系统密钥环中；绝不写入邮件的本地状态。
+mail-password-storage-notice = 保存在系统密钥环中。
 
 mail-provider-sign-in-next = 在下一步中，{ $value } 让你在浏览器中登录。邮件绝不会看到你的密码。
 
