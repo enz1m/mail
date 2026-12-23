@@ -46,8 +46,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/mail/releases/download/v0.1.28/mail-cargo-vendor-0.1.28.tar.xz",
-          "sha256": "b76791c018345db9a990be8b78952ec22dd3b731672dc41557c9d6c73623d3c0",
+          "url": "https://github.com/enz1m/mail/releases/download/v0.1.31/mail-cargo-vendor-0.1.31.tar.xz",
+          "sha256": "26bd6e23106d07ab91f3f6c00514058a30737fcd0681fe1261a9eafd3109edcd",
           "strip-components": 1
         },
         {

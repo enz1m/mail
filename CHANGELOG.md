@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.31 — 2026-12-23
+
+- Adding an account, editing it and mail rules open in their own windows.
+- A message's sender, recipients, subject and preview line up.
+- Recipient suggestions no longer cover the subject.
+- Search on the desktop also finds your messages.
+- Settings has a sidebar with its pages.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
 ## Unreleased
 
 - The desktop’s Search shows your mail, also when Mail is closed and you choose to search inside it.
