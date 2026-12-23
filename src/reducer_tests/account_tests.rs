@@ -91,7 +91,7 @@ fn an_oauth_grant_is_bound_to_the_address_it_was_obtained_for() {
     assert_eq!(credentials.entry_count(), 0);
     assert_eq!(
         state.settings.add_account.error.as_deref(),
-        Some("Sign in with \u{2068}Google\u{2069} first.")
+        Some("Sign in with Google first.")
     );
 
     sign_in(&mut state);
