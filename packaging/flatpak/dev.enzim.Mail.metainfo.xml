@@ -31,7 +31,12 @@
   <content_rating type="oars-1.1" />
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/enz1m/mail/c53b9c0942c3bdc77cb3da82cd223e67923910ee/docs/screenshots/basic-dark.png</image>
+      <caption>Mail showing the inbox and a conversation</caption>
+      <image>https://raw.githubusercontent.com/enz1m/mail/d50ca5a92bfbd850191681c202b2f93dfb8aae5e/docs/screenshots/window-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Mail in dark mode</caption>
+      <image>https://raw.githubusercontent.com/enz1m/mail/d50ca5a92bfbd850191681c202b2f93dfb8aae5e/docs/screenshots/window-dark.png</image>
     </screenshot>
   </screenshots>
   <releases>
