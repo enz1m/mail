@@ -163,12 +163,16 @@ fn localized_root(s: &State) -> Element<'_, Msg> {
         } else {
             enz_banner(notice).tone(BannerTone::Warning)
         };
-        column![
-            notice.id_prefix("mail-close-settlement").into_element(),
-            actions,
-            shell,
-        ]
-        .spacing(s.themes.theme().spacing.xs())
+        let background = t::reader_background(s.themes.theme());
+        container(
+            column![
+                notice.id_prefix("mail-close-settlement").into_element(),
+                actions,
+                shell,
+            ]
+            .spacing(s.themes.theme().spacing.xs()),
+        )
+        .style(move |_| container::Style::default().background(background))
         .into()
     } else {
         shell
