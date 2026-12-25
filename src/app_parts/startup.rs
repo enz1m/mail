@@ -732,6 +732,7 @@ impl State {
 
     pub(crate) fn start_credential_load(&mut self, intent: MailIntent) -> Task<Message> {
         if self.close_settlement.is_some()
+            && !intent.outlives_window()
             && !matches!(&intent, MailIntent::ReconcileServerMutation { .. })
         {
             return Task::none();

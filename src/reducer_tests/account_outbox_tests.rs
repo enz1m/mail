@@ -268,3 +268,45 @@ fn a_restart_never_sends_an_unconfirmed_message_by_itself() {
             .is_some_and(|pending| pending.attempted)
     );
 }
+
+#[test]
+fn closing_sends_the_waiting_message_first_and_stays_open_when_it_cannot() {
+    let mut state = production_state_for_mail_backend();
+    let config = loopback_account_config("acct-close");
+    let credentials =
+        std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
+    let stored = iced::futures::executor::block_on(credentials.set(
+        State::credential_key(&config),
+        Secret::new(b"generated-password".to_vec()),
+    ));
+    assert_eq!(stored, CredentialOutcome::Stored);
+    state.credential_store = CredentialStoreHandle(credentials);
+    state.credential_store_ready = true;
+    let backend = std::sync::Arc::new(RetryMailBackend::default());
+    state.mail_backend = std::sync::Arc::<crate::reducer_tests::RetryMailBackend>::clone(&backend);
+    state.store.accounts.push(account_from_config(config));
+    state.active_account_id = "acct-close".to_owned();
+    state.compose.open = true;
+    state.compose.from_account_id = "acct-close".to_owned();
+    state.compose.to = "recipient@example.com".to_owned();
+    state.compose.subject = "before the window closes".to_owned();
+    let queue = state.update(Message::SendCompose);
+    apply_task(&mut state, queue);
+    assert!(state.pending_undo_toast.is_some());
+    let submits = || backend.submits.load(std::sync::atomic::Ordering::Relaxed);
+
+    let close = state.update(Message::WindowCloseResolved(Some(
+        iced::window::Id::unique(),
+    )));
+    assert_eq!(apply_task(&mut state, close), 0);
+    assert_eq!(submits(), 1);
+    let tick = state.advance_close_settlement(std::time::Instant::now());
+    assert_eq!(apply_task(&mut state, tick), 0);
+    assert!(state.close_notice().is_some_and(|(_, failed)| failed));
+    assert!(state.pending_send.is_some());
+
+    let retry = state.update(Message::RetryCloseSettlement);
+    assert_eq!(apply_close_task(&mut state, retry), 1);
+    assert_eq!(submits(), 2);
+    assert!(state.pending_send.is_none());
+}

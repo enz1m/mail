@@ -6,11 +6,18 @@ impl State {
             || self.credential_mutations.journal().active().is_some()
             || self.credential_inflight.is_some()
             || self.mail_cancel.is_some()
-            || self.mail_retry.is_some()
-            || self.mailbox_sync_retry.is_some()
             || self.pending_sync_adoption.is_some()
             || self.content_sync_inflight.is_some()
         {
+            return Task::none();
+        }
+        if self.close_settlement.is_some()
+            && let Some(position) = self.mail_queue.iter().position(MailIntent::outlives_window)
+            && let Some(intent) = self.mail_queue.remove(position)
+        {
+            return self.start_credential_load(intent);
+        }
+        if self.mail_retry.is_some() || self.mailbox_sync_retry.is_some() {
             return Task::none();
         }
         if self.local_state_is_published()
@@ -531,10 +538,6 @@ impl State {
         self.mailbox_sync_retry = Some(intent);
     }
 
-    pub(crate) fn mailbox_sync_retry_pending(&self) -> bool {
-        self.mailbox_sync_retry.is_some()
-    }
-
     pub(crate) fn retry_mailbox_sync_if_due(
         &mut self,
         generation: u64,
@@ -567,6 +570,16 @@ impl State {
             .iter()
             .chain(&self.mail_queue)
             .any(|intent| matches!(intent, MailIntent::SubmitOutbox { .. }))
+    }
+
+    // Whether a message is still on its way out. One held back is not.
+    pub(crate) fn waits_for_send(&self) -> bool {
+        (self.pending_send.is_some() && self.held_send().is_none() && !self.fixture_mode)
+            || self
+                .mail_intent
+                .iter()
+                .chain(&self.mail_queue)
+                .any(MailIntent::outlives_window)
     }
 
     pub(crate) fn notice_is_about_send(&self) -> bool {

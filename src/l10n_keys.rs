@@ -512,6 +512,12 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
             Some("mail-server-mutation-reconciliation-pending")
         }
         "Settings…" => Some("mail-settings"),
+        "Your message has not been sent yet. It stays in Mail and is sent the next time Mail is open." => {
+            Some("mail-message-not-sent-yet")
+        }
+        "Your message may have been sent. Mail asks you about it the next time it is open." => {
+            Some("mail-message-may-be-sent")
+        }
         "Settling mail operations and saving data before closing…" => {
             Some("mail-settling-mail-operations-and-saving-data-before-closing")
         }

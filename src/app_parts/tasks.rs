@@ -232,7 +232,7 @@ impl State {
             && self.credential_mutations.journal().active().is_none()
             && self.credential_recovery.is_none()
             && self.mail_cancel.is_none()
-            && !self.mailbox_sync_retry_pending()
+            && !self.waits_for_send()
             && self.pending_sync_adoption.is_none()
             && self.content_sync_inflight.is_none()
             && !self.blocking_generation_exhausted

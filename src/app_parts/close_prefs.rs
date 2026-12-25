@@ -112,9 +112,8 @@ impl State {
             return "The synchronized mailbox snapshot was not saved before the close deadline."
                 .to_owned();
         }
-        if self.mailbox_sync_retry_pending() {
-            return "Mailbox synchronization remains resumable; retry it or keep the window open."
-                .to_owned();
+        if self.waits_for_send() {
+            return self.unsent_message_note();
         }
         if !self.credential_store_ready
             || self.credential_inflight.is_some()
@@ -129,6 +128,19 @@ impl State {
             return crate::l10n::count("mail-close-pending-operations", pool_live);
         }
         crate::l10n::tr("Saving did not finish before the close deadline.")
+    }
+
+    // What becomes of the message this close was sending.
+    fn unsent_message_note(&self) -> String {
+        match &self.pending_send {
+            Some(pending) if pending.attempted => crate::l10n::tr(
+                "Your message may have been sent. Mail asks you about it the next time it is open.",
+            ),
+            Some(_) => crate::l10n::tr(
+                "Your message has not been sent yet. It stays in Mail and is sent the next time Mail is open.",
+            ),
+            None => Self::sent_copy_failure_notice().body,
+        }
     }
 
     fn schedule_close_saves(&mut self) -> Task<Message> {
@@ -232,6 +244,7 @@ impl State {
             deadline: now + CLOSE_DRAIN_TIMEOUT,
             next_retry: now + CLOSE_RETRY_INTERVAL,
             phase: ClosePhase::Draining,
+            sends: false,
         });
         self.schedule_close_saves()
     }
@@ -261,7 +274,7 @@ impl State {
             self.attachment_notice = Some(crate::l10n::tr(error.user_message()));
         }
         self.attachment_open_busy = false;
-        self.mail_queue.clear();
+        self.mail_queue.retain(MailIntent::outlives_window);
         self.mail_busy = false;
         let mut credential_cleanup = Task::none();
         if matches!(self.mail_retry, Some(MailIntent::ProbeAccount(_)))
@@ -270,10 +283,9 @@ impl State {
         {
             credential_cleanup = self.delete_account_credential(generation, &config);
         }
-        if !matches!(
-            self.mail_intent,
-            Some(MailIntent::ReconcileServerMutation { .. })
-        ) {
+        if !self.mail_intent.as_ref().is_some_and(|intent| {
+            intent.outlives_window() || matches!(intent, MailIntent::ReconcileServerMutation { .. })
+        }) {
             if let Some((generation, cancel, _)) = &self.credential_inflight {
                 cancel.cancel();
                 if matches!(
@@ -301,7 +313,8 @@ impl State {
             self.draft_save_pending = true;
             self.queue_server_mutation(local_state::ServerMutationKind::DraftUpserted, vec![id]);
         }
-        let dirty = (!self.durable_state_is_settled()).then(|| {
+        self.end_undo_send();
+        let dirty = (self.can_send_held() || !self.durable_state_is_settled()).then(|| {
             enzui_iced_core::close_guard::UnsavedItem::new(
                 CloseSaveKey::DurableState,
                 "Mail data and settings",
@@ -315,10 +328,51 @@ impl State {
                 Task::batch([credential_cleanup, self.close_action_task(action)])
             }
             enzui_iced_core::close_guard::CloseGuardAction::Hold => {
-                Task::batch([credential_cleanup, self.start_close_attempt(now)])
+                let close = self.start_close_attempt(now);
+                Task::batch([credential_cleanup, close, self.send_before_close()])
             }
             enzui_iced_core::close_guard::CloseGuardAction::Save { .. } => Task::none(),
         }
+    }
+
+    // Closing ends the time to undo.
+    fn end_undo_send(&mut self) {
+        if !self.fixture_mode
+            && let Some(toast) = self.pending_undo_toast.take()
+        {
+            self.undo_send_toasts.dismiss(toast.id);
+        }
+    }
+
+    // The window stays until the message is out, or the person has read why it
+    // is not. One that may have been delivered already is left alone.
+    fn send_before_close(&mut self) -> Task<Message> {
+        let retry = self.can_send_held();
+        let sends = retry || self.waits_for_send();
+        if let Some(settlement) = self.close_settlement.as_mut() {
+            settlement.sends = sends;
+        }
+        if retry {
+            self.release_held_send()
+        } else if sends
+            && !self.send_in_progress()
+            && self
+                .pending_send
+                .as_ref()
+                .is_some_and(|pending| !pending.attempted)
+        {
+            self.start_pending_send()
+        } else {
+            Task::none()
+        }
+    }
+
+    fn can_send_held(&self) -> bool {
+        self.held_send().is_some_and(|hold| hold.notice.retryable)
+            && self
+                .pending_send
+                .as_ref()
+                .is_some_and(|pending| !pending.attempted)
     }
 
     fn fail_close_attempt(&mut self, message: String) -> Task<Message> {
@@ -351,6 +405,16 @@ impl State {
         if failed {
             return Task::none();
         }
+        if self.close_settlement.as_ref().is_some_and(|s| s.sends)
+            && let Some(hold) = self.held_send()
+        {
+            // The mail worker is still ending what this close cancelled.
+            if hold.retry_at.is_some() && now < deadline {
+                return self.retry_held_send_if_due(now);
+            }
+            let reason = format!("{} {}", hold.notice.body, self.unsent_message_note());
+            return self.fail_close_attempt(reason);
+        }
         if self.durable_state_is_settled() {
             match self.close_guard.save_finished(
                 &CloseSaveKey::DurableState,
@@ -367,7 +431,9 @@ impl State {
         if let Some(error) = self.close_permanent_error() {
             return self.fail_close_attempt(error);
         }
-        if now >= deadline {
+        // A transfer ends by its own time limits, which are longer.
+        let sending = self.waits_for_send() && self.local_state_is_published();
+        if now >= deadline && (!sending || now >= deadline + CLOSE_SEND_TIMEOUT) {
             return self.fail_close_attempt(self.close_failure_summary());
         }
         if now >= next_retry {
@@ -417,7 +483,6 @@ impl State {
             || self.credential_secret.is_some()
             || self.credential_inflight.is_some()
             || self.mail_cancel.is_some()
-            || self.mailbox_sync_retry_pending()
             || self.pending_sync_adoption.is_some()
             || self.content_sync_inflight.is_some()
             || self.blocking_pool_live() > 0
@@ -466,7 +531,7 @@ impl State {
         }
         let loads = self.begin_startup_loads();
         let close = self.start_close_attempt(now);
-        Task::batch([loads, close])
+        Task::batch([loads, close, self.send_before_close()])
     }
 
     pub(crate) fn close_message_allowed(&self, message: &Message) -> bool {

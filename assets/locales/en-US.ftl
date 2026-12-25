@@ -305,6 +305,8 @@ mail-server-search-count = { $count ->
     }
 mail-server-settings = Server settings
 mail-settings = Settings…
+mail-message-may-be-sent = Your message may have been sent. Mail asks you about it the next time it is open.
+mail-message-not-sent-yet = Your message has not been sent yet. It stays in Mail and is sent the next time Mail is open.
 mail-settling-mail-operations-and-saving-data-before-closing = Settling mail operations and saving data before closing…
 mail-shortcuts = Shortcuts
 mail-show-html = Show HTML

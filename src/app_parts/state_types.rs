@@ -72,6 +72,8 @@ pub(crate) struct CloseSettlement {
     pub(crate) deadline: Instant,
     pub(crate) next_retry: Instant,
     pub(crate) phase: ClosePhase,
+    // Whether this close sends a message first.
+    pub(crate) sends: bool,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -273,6 +275,12 @@ impl MailIntent {
             | Self::SearchServer { config, .. } => config,
             Self::SubmitOutbox { config, .. } | Self::AppendSent { config, .. } => config,
         }
+    }
+
+    // Sending finishes before the window closes; anything else can wait for
+    // the next start.
+    pub(crate) fn outlives_window(&self) -> bool {
+        matches!(self, Self::SubmitOutbox { .. } | Self::AppendSent { .. })
     }
 
     pub(crate) fn label(&self) -> &'static str {

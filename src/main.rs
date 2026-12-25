@@ -176,6 +176,8 @@ fn undo_send_toast_spec() -> ToastSpec {
 
 const AUTOSAVE_INTERVAL: Duration = Duration::from_secs(30);
 const CLOSE_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
+// The longest a message on its way out keeps the window open.
+const CLOSE_SEND_TIMEOUT: Duration = Duration::from_mins(2);
 const CLOSE_RETRY_INTERVAL: Duration = Duration::from_millis(200);
 const BLOCKING_RETRY_INTERVAL: Duration = Duration::from_millis(200);
 const MAILBOX_SYNC_INTERVAL: Duration = Duration::from_secs(5 * 60);
