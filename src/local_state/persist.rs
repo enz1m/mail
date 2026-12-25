@@ -301,6 +301,7 @@ impl Persistable for LocalState {
                     mode_id,
                     bool_token(pending.restored_draft_id.is_some()),
                     pending.restored_draft_id.clone().unwrap_or_default(),
+                    if pending.attempted { "" } else { "unsent" }.to_owned(),
                 ],
             );
             for attachment in &pending.attachments {
@@ -847,7 +848,8 @@ impl Persistable for LocalState {
                         // entry belongs to no review.
                         review_key: None,
                         message_id: None,
-                        attempted: false,
+                        // Older versions could submit a message without recording the attempt.
+                        attempted: fields.get(20).is_none_or(|value| value != "unsent"),
                     });
                 }
                 "pending-attempted" => {
