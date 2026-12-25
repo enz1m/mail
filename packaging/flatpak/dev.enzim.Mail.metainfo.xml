@@ -40,6 +40,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.32" date="2026-12-26">
+      <description><p>Mail never sends a message twice: it asks before it resends one that was not confirmed, or an old one from the Outbox. Failed messages and changes are tried again when the server answers. A waiting message is sent before the window closes, and Mail asks in a normal dialog when it can't finish. All other accounts are still checked when one can't be reached. Drafts show edits that are not saved yet, and a draft you emptied is saved as empty.</p></description>
+    </release>
     <release version="0.1.31" date="2026-12-23">
       <description><p>Adding an account, editing it and mail rules open in their own windows. A message's sender, recipients, subject and preview line up. Recipient suggestions no longer cover the subject. Search on the desktop also finds your messages. Settings has a sidebar with its pages. Everything in the app grows with the text size you choose in Settings. Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining. The new texts are available in all supported languages.</p></description>
     </release>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.32 — 2026-12-26
+
+- Mail never sends a message twice: it asks before it resends one that was not confirmed, or an old one from the Outbox.
+- Failed messages and changes are tried again when the server answers.
+- A waiting message is sent before the window closes, and Mail asks in a normal dialog when it can't finish.
+- All other accounts are still checked when one can't be reached.
+- Drafts show edits that are not saved yet, and a draft you emptied is saved as empty.
+
 ## 0.1.31 — 2026-12-23
 
 - Adding an account, editing it and mail rules open in their own windows.
