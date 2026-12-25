@@ -35,15 +35,9 @@ fn mail_backend_failed_submission_retains_durable_outbox_for_retry() {
     )));
     apply_task(&mut state, first_attempt);
     assert!(state.pending_send.is_some());
-    assert!(state.mail_retry.is_some());
-    assert!(
-        state
-            .mail_notice
-            .as_ref()
-            .is_some_and(|notice| notice.retryable)
-    );
+    assert!(state.held_send().is_some_and(|hold| hold.notice.retryable));
 
-    let retry = state.update(Message::RetryMailOperation);
+    let retry = state.update(Message::RetryHeldSend);
     apply_task(&mut state, retry);
     assert!(state.pending_send.is_none());
     assert_eq!(
@@ -110,12 +104,10 @@ fn mail_backend_post_data_cancel_retains_uncertain_outbox_and_stable_message_id(
         pending.id == pending_id && pending.subject == "uncertain delivery"
     }));
     assert!(!state.compose.open);
-    assert!(matches!(
-        state.mail_retry.as_ref(),
-        Some(MailIntent::SubmitOutbox { pending_id: retry_id, .. }) if retry_id == &pending_id
-    ));
-    assert!(state.mail_notice.as_ref().is_some_and(|notice| {
-        notice.title == "Delivery not confirmed"
+    assert!(state.held_send().is_some_and(|hold| {
+        let notice = &hold.notice;
+        hold.pending_id == pending_id
+            && notice.title == "Delivery not confirmed"
             && notice.body.contains("Server acceptance is unknown")
             && notice.retryable
             && notice.can_cancel_outbox
@@ -159,13 +151,14 @@ fn mail_backend_cancelled_failed_outbox_returns_to_draft_without_sent_copy() {
 
     let (deadline, _) = state.undo_send_expiry.armed().expect("undo deadline");
     let first_attempt = state.update(Message::Toast(ToastEvent::Tick(deadline)));
-    let credential_tasks = apply_task_wave(&mut state, first_attempt);
-    assert_eq!(credential_tasks.len(), 1);
-    let mut backend_tasks = Vec::new();
-    for task in credential_tasks {
-        backend_tasks.extend(apply_task_wave(&mut state, task));
+    let mut backend_tasks = vec![first_attempt];
+    while state.mail_cancel.is_none() {
+        assert!(!backend_tasks.is_empty());
+        backend_tasks = std::mem::take(&mut backend_tasks)
+            .into_iter()
+            .flat_map(|task| apply_task_wave(&mut state, task))
+            .collect();
     }
-    assert_eq!(backend_tasks.len(), 1);
     let active_generation = state.mail_generation;
     assert!(state.mail_cancel.is_some());
 
@@ -205,4 +198,73 @@ fn mail_backend_cancelled_failed_outbox_returns_to_draft_without_sent_copy() {
     )));
     assert_eq!(apply_close_task(&mut state, close), 1);
     assert!(state.close_committed);
+}
+
+#[test]
+fn a_restart_never_sends_an_unconfirmed_message_by_itself() {
+    let storage = enzui_iced_core::persist::InMemoryBackend::new();
+    let boot = || {
+        let (mut state, _) =
+            State::boot_for_test_with_local_state(crate::local_state::store_on(&storage), false);
+        let credentials =
+            std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
+        let stored = iced::futures::executor::block_on(credentials.set(
+            State::credential_key(&loopback_account_config("acct-restart")),
+            Secret::new(b"generated-password".to_vec()),
+        ));
+        assert_eq!(stored, CredentialOutcome::Stored);
+        state.credential_store = CredentialStoreHandle(credentials);
+        state.credential_store_ready = true;
+        let backend = std::sync::Arc::new(RetryMailBackend::default());
+        state.mail_backend =
+            std::sync::Arc::<crate::reducer_tests::RetryMailBackend>::clone(&backend);
+        (state, backend)
+    };
+
+    let (mut state, _) = boot();
+    state
+        .store
+        .accounts
+        .push(account_from_config(loopback_account_config("acct-restart")));
+    state.active_account_id = "acct-restart".to_owned();
+    state.compose.open = true;
+    state.compose.from_account_id = "acct-restart".to_owned();
+    state.compose.to = "recipient@example.com".to_owned();
+    state.compose.subject = "sent once".to_owned();
+    let queue = state.update(Message::SendCompose);
+    apply_task(&mut state, queue);
+    let toast = state.pending_undo_toast.expect("undo toast");
+    let mut tasks = vec![state.update(Message::Toast(ToastEvent::Action(
+        toast.id,
+        SEND_NOW_ACTION.into(),
+    )))];
+    // The process ends while the server has the message.
+    while state.mail_cancel.is_none() {
+        assert!(!tasks.is_empty());
+        tasks = std::mem::take(&mut tasks)
+            .into_iter()
+            .flat_map(|task| apply_task_wave(&mut state, task))
+            .collect();
+    }
+    drop((tasks, state));
+
+    let (mut state, backend) = boot();
+    let submits = || backend.submits.load(std::sync::atomic::Ordering::Relaxed);
+    assert!(state.pending_undo_toast.is_none());
+    assert!(state.held_send().is_some_and(|hold| hold.notice.retryable));
+    state.store.mark_dirty();
+    let save = state.save_local_state();
+    apply_task(&mut state, save);
+    assert_eq!(submits(), 0);
+
+    let retry = state.update(Message::RetryHeldSend);
+    apply_task(&mut state, retry);
+    assert_eq!(submits(), 1);
+    // This attempt never reached the server; the first one still may have.
+    assert!(
+        state
+            .pending_send
+            .as_ref()
+            .is_some_and(|pending| pending.attempted)
+    );
 }

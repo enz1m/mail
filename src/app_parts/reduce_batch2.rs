@@ -375,7 +375,7 @@ impl State {
                         title: crate::l10n::tr("Message remains in Outbox"),
                         body: "Retry or cancel the queued message before sending another."
                             .to_owned(),
-                        retryable: self.mail_retry.is_some(),
+                        retryable: self.held_send().is_some(),
                         can_cancel_outbox: true,
                     });
                     return Task::none();

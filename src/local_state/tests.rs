@@ -311,9 +311,8 @@ fn account_draft_pending_send_signature_and_move_survive_restart_without_secrets
     assert!(restarted.pending_send.is_some());
     assert!(
         restarted
-            .mail_notice
-            .as_ref()
-            .is_some_and(|notice| notice.can_cancel_outbox)
+            .held_send()
+            .is_some_and(|hold| hold.notice.can_cancel_outbox)
     );
 
     let (queued, _) = State::boot_for_test_with_local_state(store_on(&backend), false);

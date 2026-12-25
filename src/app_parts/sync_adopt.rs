@@ -981,8 +981,8 @@ impl State {
                     });
                     return self.start_next_mail_operation();
                 }
+                self.send_attempt = None;
                 if self.commit_pending_send() {
-                    self.mail_retry = None;
                     self.mail_notice = Some(MailNotice {
                         title: crate::l10n::tr("Message sent"),
                         body: crate::l10n::tr("The SMTP server accepted the message."),
@@ -1016,12 +1016,17 @@ impl State {
                 self.start_next_mail_operation()
             }
             Ok(_) => {
-                self.mail_notice = Some(MailNotice {
+                let notice = MailNotice {
                     title: crate::l10n::tr("Mail protocol mismatch"),
                     body: crate::l10n::tr("The mail worker returned an unexpected completion."),
                     retryable: true,
                     can_cancel_outbox: matches!(&intent, MailIntent::SubmitOutbox { .. }),
-                });
+                };
+                if matches!(&intent, MailIntent::SubmitOutbox { .. }) {
+                    self.hold_send(notice, true);
+                    return self.start_next_mail_operation();
+                }
+                self.mail_notice = Some(notice);
                 if matches!(&intent, MailIntent::SyncMailbox { .. }) {
                     self.retain_mailbox_sync_retry(intent, Instant::now());
                 } else {
@@ -1091,7 +1096,7 @@ impl State {
                     backend::curl_backend::MailFailureKind::DeliveryUncertain
                         | backend::curl_backend::MailFailureKind::MutationUncertain
                 );
-                self.mail_notice = Some(if uncertain {
+                let notice = if uncertain {
                     // The durable Outbox or IMAP journal remains authoritative
                     // when cancellation or transport failure races the wire.
                     MailNotice {
@@ -1114,7 +1119,21 @@ impl State {
                         retryable: error.kind != backend::curl_backend::MailFailureKind::Cancelled,
                         can_cancel_outbox: matches!(&intent, MailIntent::SubmitOutbox { .. }),
                     }
-                });
+                };
+                if matches!(&intent, MailIntent::SubmitOutbox { .. }) {
+                    let uncertain = matches!(
+                        error.kind,
+                        backend::curl_backend::MailFailureKind::DeliveryUncertain
+                            | backend::curl_backend::MailFailureKind::WorkerShutdown
+                            | backend::curl_backend::MailFailureKind::WorkerPanicked
+                    );
+                    self.hold_send(notice, uncertain);
+                    if retry_when_owner_drains && let Some(hold) = self.send_hold.as_mut() {
+                        hold.retry_at = Some(Instant::now() + BLOCKING_RETRY_INTERVAL);
+                    }
+                    return self.start_next_mail_operation();
+                }
+                self.mail_notice = Some(notice);
                 self.mail_retry = Some(intent);
                 // `mail_busy` is the auto-retry gate for `Busy` alone; every
                 // other failure, including uncertain delivery, waits for an

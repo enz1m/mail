@@ -20,7 +20,8 @@ pub(crate) use message_types::{
     AttachmentPreview, ClosePhase, CloseSaveKey, CloseSettlement, CredentialRecovery,
     FrameCompletion, FrameLoad, FrameLoadHandoff, FrameStatus, LocalTimestampFailure,
     LocalTimestampRetry, MailIntent, MailNotice, PendingSyncAdoption, PendingUndoToast,
-    PersistedFrames, ServerSearch, StartupLoads, UndoMove, UnsubscribeProgress,
+    PersistedFrames, SendAttempt, SendHold, ServerSearch, StartupLoads, UndoMove,
+    UnsubscribeProgress,
 };
 pub(crate) use message_types::{
     AttachmentRetry, CredentialCompletion, CredentialStage, CredentialStoreHandle, FrameKind,
@@ -270,6 +271,8 @@ pub(crate) struct State {
     // blocking owner before any credential is acquired and consumed when the
     // transfer starts.
     outgoing_mime: Option<(String, Vec<u8>)>,
+    send_attempt: Option<SendAttempt>,
+    send_hold: Option<SendHold>,
     pub(crate) mail_notice: Option<MailNotice>,
     close_guard: enzui_iced_core::close_guard::CloseGuard<CloseSaveKey>,
     close_generation: u64,

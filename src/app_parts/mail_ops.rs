@@ -235,9 +235,8 @@ impl State {
                 let recipients = match pending.smtp_envelope_recipients() {
                     Ok(recipients) => recipients,
                     Err(error) => {
-                        self.mail_retry = None;
                         self.mail_intent = None;
-                        self.mail_notice = Some(Self::envelope_refusal_notice(error));
+                        self.hold_send(Self::envelope_refusal_notice(error), false);
                         return self.start_next_mail_operation();
                     }
                 };
@@ -248,15 +247,17 @@ impl State {
                     .take()
                     .filter(|(prepared, _)| prepared == pending_id);
                 let Some((_, mime)) = prepared else {
-                    self.mail_retry = Some(intent.clone());
                     self.mail_intent = None;
-                    self.mail_notice = Some(MailNotice {
-                        title: crate::l10n::tr("Message remains in Outbox"),
-                        body: crate::l10n::tr("The message was not encoded for submission."),
-                        retryable: true,
-                        can_cancel_outbox: true,
-                    });
-                    return Task::none();
+                    self.hold_send(
+                        MailNotice {
+                            title: crate::l10n::tr("Message remains in Outbox"),
+                            body: crate::l10n::tr("The message was not encoded for submission."),
+                            retryable: true,
+                            can_cancel_outbox: true,
+                        },
+                        false,
+                    );
+                    return self.start_next_mail_operation();
                 };
                 let mime: std::sync::Arc<[u8]> = mime.into();
                 self.sent_copy_mime = Some((pending_id.clone(), std::sync::Arc::clone(&mime)));
@@ -554,6 +555,105 @@ impl State {
         self.start_credential_load(intent)
     }
 
+    pub(crate) fn held_send(&self) -> Option<&SendHold> {
+        let pending = self.pending_send.as_ref()?;
+        self.send_hold
+            .as_ref()
+            .filter(|hold| hold.pending_id == pending.id)
+    }
+
+    pub(crate) fn send_in_progress(&self) -> bool {
+        self.mail_intent
+            .iter()
+            .chain(&self.mail_queue)
+            .any(|intent| matches!(intent, MailIntent::SubmitOutbox { .. }))
+    }
+
+    pub(crate) fn notice_is_about_send(&self) -> bool {
+        self.held_send().is_some()
+            && self
+                .mail_notice
+                .as_ref()
+                .is_some_and(|notice| notice.can_cancel_outbox)
+    }
+
+    // Keeps the Outbox message unsent. `uncertain` when the server may have
+    // taken it already.
+    pub(crate) fn hold_send(&mut self, notice: MailNotice, uncertain: bool) {
+        let earlier = self
+            .send_attempt
+            .take()
+            .is_none_or(|attempt| attempt.unconfirmed);
+        let Some(pending) = self.pending_send.as_mut() else {
+            return;
+        };
+        pending.attempted = uncertain || (pending.attempted && earlier);
+        self.send_hold = Some(SendHold {
+            pending_id: pending.id.clone(),
+            notice,
+            retry_at: None,
+        });
+        if self
+            .mail_notice
+            .as_ref()
+            .is_some_and(|notice| notice.can_cancel_outbox)
+        {
+            self.mail_notice = None;
+        }
+    }
+
+    // The person, or the hold's own time, sends the message again.
+    pub(crate) fn release_held_send(&mut self) -> Task<Message> {
+        if self.held_send().is_none() {
+            return Task::none();
+        }
+        self.send_hold = None;
+        self.send_attempt = self
+            .pending_send
+            .as_ref()
+            .filter(|pending| pending.attempted)
+            .map(|pending| SendAttempt {
+                pending_id: pending.id.clone(),
+                unconfirmed: true,
+            });
+        self.start_pending_send()
+    }
+
+    pub(crate) fn cancel_held_send(&mut self) -> Task<Message> {
+        if self.held_send().is_none() {
+            return Task::none();
+        }
+        self.send_hold = None;
+        self.outgoing_mime = None;
+        self.restore_cancelled_outbox()
+    }
+
+    pub(crate) fn retry_held_send_if_due(&mut self, now: Instant) -> Task<Message> {
+        if self
+            .held_send()
+            .and_then(|hold| hold.retry_at)
+            .is_some_and(|due| due <= now)
+        {
+            self.release_held_send()
+        } else {
+            Task::none()
+        }
+    }
+
+    // Goes on with a message that waited for its Outbox record to be saved.
+    pub(crate) fn resume_saved_send(&mut self) -> Task<Message> {
+        if self.pending_send.is_some()
+            && self.pending_undo_toast.is_none()
+            && self.held_send().is_none()
+            && !self.send_in_progress()
+            && !self.account_edit_has_active_work()
+        {
+            self.start_pending_send()
+        } else {
+            Task::none()
+        }
+    }
+
     pub(crate) fn start_pending_send(&mut self) -> Task<Message> {
         let Some(pending) = self.pending_send.as_ref() else {
             return Task::none();
@@ -572,24 +672,26 @@ impl State {
             .account(&pending.account_id)
             .and_then(|account| account.config.clone())
         else {
-            self.mail_notice = Some(MailNotice {
-                title: crate::l10n::tr("Message remains in Outbox"),
-                body: crate::l10n::tr("The selected account has no configured mail transport."),
-                retryable: false,
-                can_cancel_outbox: true,
-            });
+            self.hold_send(
+                MailNotice {
+                    title: crate::l10n::tr("Message remains in Outbox"),
+                    body: crate::l10n::tr("The selected account has no configured mail transport."),
+                    retryable: false,
+                    can_cancel_outbox: true,
+                },
+                false,
+            );
             return Task::none();
         };
         if let Err(error) = pending.smtp_envelope_recipients() {
-            self.mail_retry = None;
-            self.mail_notice = Some(Self::envelope_refusal_notice(error));
+            self.hold_send(Self::envelope_refusal_notice(error), false);
             return Task::none();
         }
         let intent = MailIntent::SubmitOutbox {
             config,
             pending_id: pending.id.clone(),
         };
-        self.mail_retry = None;
+        self.send_hold = None;
         self.mail_notice = Some(MailNotice {
             title: crate::l10n::tr("Sending message"),
             body: crate::l10n::tr("The durable Outbox copy is being submitted."),
@@ -1063,5 +1165,24 @@ impl State {
             CredentialStage::RecoverDeleteExact,
             operation,
         )
+    }
+}
+
+impl SendHold {
+    // A restart finds only the saved mark: the message went out, or part of
+    // it, and nobody knows whether the server took it.
+    pub(crate) fn unconfirmed(pending: &PendingSend) -> Self {
+        use backend::curl_backend::{MailFailure, MailFailureKind};
+        let failure = MailFailure::new(MailFailureKind::DeliveryUncertain, "interrupted");
+        Self {
+            pending_id: pending.id.clone(),
+            notice: MailNotice {
+                title: crate::l10n::tr("Delivery not confirmed"),
+                body: crate::l10n::tr(failure.user_message()),
+                retryable: true,
+                can_cancel_outbox: true,
+            },
+            retry_at: None,
+        }
     }
 }

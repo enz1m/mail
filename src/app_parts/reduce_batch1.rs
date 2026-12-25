@@ -389,6 +389,10 @@ impl State {
                             if matches!(&intent, MailIntent::ProbeAccount(_)) {
                                 self.settings.add_account.error = Some(notice.body.clone());
                             }
+                            if matches!(&intent, MailIntent::SubmitOutbox { .. }) {
+                                self.hold_send(notice, false);
+                                return self.start_next_mail_operation();
+                            }
                             self.mail_notice = Some(notice);
                             if matches!(&intent, MailIntent::SyncMailbox { .. }) {
                                 if retry_sync_automatically {
@@ -431,6 +435,10 @@ impl State {
                     self.mail_notice = None;
                     return self.save_sync_adoption();
                 }
+                if self.notice_is_about_send() {
+                    self.mail_notice = None;
+                    return self.release_held_send();
+                }
                 if let Some(intent) = self.mail_retry.take() {
                     self.mail_busy = false;
                     self.mail_notice = None;
@@ -447,7 +455,14 @@ impl State {
                     return self.continue_credential_mutation();
                 }
             }
+            Message::RetryHeldSend => return self.release_held_send(),
+            Message::CancelHeldSend => return self.cancel_held_send(),
+            Message::HeldSendTick(now) => return self.retry_held_send_if_due(now),
             Message::CancelMailOperation => {
+                if self.notice_is_about_send() {
+                    self.mail_notice = None;
+                    return self.cancel_held_send();
+                }
                 self.mail_busy = false;
                 if let Some((generation, cancel)) = &self.mail_cancel {
                     cancel.cancel();
@@ -466,13 +481,9 @@ impl State {
                             self.settings.add_account.reset();
                             self.delete_account_credential(generation, &config)
                         }
-                        MailIntent::SubmitOutbox { .. } => {
-                            self.outgoing_mime = None;
-                            self.restore_cancelled_outbox()
-                        }
-                        MailIntent::SyncMailbox { .. } | MailIntent::AppendSent { .. } => {
-                            self.start_next_mail_operation()
-                        }
+                        MailIntent::SubmitOutbox { .. }
+                        | MailIntent::SyncMailbox { .. }
+                        | MailIntent::AppendSent { .. } => self.start_next_mail_operation(),
                         MailIntent::SearchServer { .. } => {
                             self.server_search = ServerSearch::Idle;
                             self.start_next_mail_operation()

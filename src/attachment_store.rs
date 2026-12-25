@@ -902,6 +902,7 @@ mod tests {
             restored_draft_id: None,
             review_key: None,
             message_id: None,
+            attempted: false,
         }
     }
 

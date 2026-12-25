@@ -465,6 +465,20 @@ fn notices(s: &State) -> Vec<Notice> {
             secondary,
         });
     }
+    if let Some(hold) = s.held_send() {
+        notices.push(Notice {
+            id: "mail-send-status",
+            title: hold.notice.title.clone(),
+            body: Some(hold.notice.body.clone()),
+            tone: ToastTone::Error,
+            dismiss: None,
+            action: hold
+                .notice
+                .retryable
+                .then_some(("Retry", Msg::RetryHeldSend)),
+            secondary: Some(("Cancel queued send", Msg::CancelHeldSend)),
+        });
+    }
     if let Some((title, body)) = s.local_timestamp_notice() {
         notices.push(Notice {
             id: "mail-local-timestamp-error",

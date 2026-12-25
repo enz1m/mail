@@ -280,10 +280,17 @@ impl State {
             .id_prefix("mail-undo-send")
             .max_visible(2)
             .waiting_budget(WaitingBudget::unbounded().max_waiting(Some(0)));
-        let pending_undo_toast = pending_send.as_ref().map(|_| PendingUndoToast {
-            id: undo_send_toasts.push(undo_send_toast_spec()),
-            generation: send_generation,
-        });
+        let pending_undo_toast = pending_send
+            .as_ref()
+            .filter(|pending| !pending.attempted)
+            .map(|_| PendingUndoToast {
+                id: undo_send_toasts.push(undo_send_toast_spec()),
+                generation: send_generation,
+            });
+        let send_hold = pending_send
+            .as_ref()
+            .filter(|pending| pending.attempted)
+            .map(SendHold::unconfirmed);
         let mut undo_send_expiry = ToastExpirySchedule::default();
         let _ = undo_send_toasts.sync_expiry(&mut undo_send_expiry, std::time::Instant::now());
 
@@ -699,6 +706,8 @@ impl State {
             mail_cancel: None,
             mail_discard_generation: None,
             mail_retry: None,
+            send_attempt: None,
+            send_hold,
             mailbox_sync_retry: None,
             mailbox_sync_generation: 0,
             mailbox_sync_generation_exhausted: false,

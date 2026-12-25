@@ -212,7 +212,8 @@ impl State {
                         self.attachment_reconcile_needed = true;
                         let cleanup = self.reconcile_attachment_store_task();
                         let next = self.start_next_mail_operation();
-                        return Task::batch([cleanup, next]);
+                        let send = self.resume_saved_send();
+                        return Task::batch([cleanup, next, send]);
                     }
                     Err(error) => {
                         self.local_state_error = Some(error);
@@ -235,16 +236,7 @@ impl State {
                     let edit = self.continue_account_edit_publication();
                     let credentials = self.continue_credential_mutation();
                     let server_mutations = self.start_next_mail_operation();
-                    let send = if self.pending_send.is_some()
-                        && self.pending_undo_toast.is_none()
-                        && self.mail_intent.is_none()
-                        && self.mail_retry.is_none()
-                        && !self.account_edit_has_active_work()
-                    {
-                        self.start_pending_send()
-                    } else {
-                        Task::none()
-                    };
+                    let send = self.resume_saved_send();
                     return Task::batch([cleanup, edit, credentials, server_mutations, send]);
                 }
                 Ok(()) => {}
@@ -345,7 +337,7 @@ impl State {
                     .as_ref()
                     .filter(|pending| pending.id == pending_id)
                     .map(|pending| pending.account_id.clone());
-                let Some(account_id) = account_id else {
+                let Some(account_id) = account_id.filter(|_| self.held_send().is_none()) else {
                     self.outgoing_mime = None;
                     return self.start_next_mail_operation();
                 };
@@ -356,21 +348,25 @@ impl State {
                     }
                     Err(error) => {
                         self.outgoing_mime = None;
-                        self.mail_retry = self
+                        let has_transport = self
                             .store
                             .account(&account_id)
-                            .and_then(|account| account.config.clone())
-                            .map(|config| MailIntent::SubmitOutbox { config, pending_id });
+                            .is_some_and(|account| account.config.is_some());
                         let retry_when_owner_drains = error
                             == attachment_store::AttachmentFailure::MaintenanceDeferred
-                            && self.mail_retry.is_some();
-                        self.mail_notice = Some(MailNotice {
-                            title: crate::l10n::tr("Message remains in Outbox"),
-                            body: crate::l10n::tr(error.user_message()),
-                            retryable: self.mail_retry.is_some(),
-                            can_cancel_outbox: true,
-                        });
-                        self.mail_busy = retry_when_owner_drains;
+                            && has_transport;
+                        self.hold_send(
+                            MailNotice {
+                                title: crate::l10n::tr("Message remains in Outbox"),
+                                body: crate::l10n::tr(error.user_message()),
+                                retryable: has_transport,
+                                can_cancel_outbox: true,
+                            },
+                            false,
+                        );
+                        if retry_when_owner_drains && let Some(hold) = self.send_hold.as_mut() {
+                            hold.retry_at = Some(Instant::now() + BLOCKING_RETRY_INTERVAL);
+                        }
                     }
                 }
             }

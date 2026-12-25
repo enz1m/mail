@@ -1080,6 +1080,9 @@ impl State {
             | Message::MailOperationFinished(..)
             | Message::RetryMailOperation
             | Message::CancelMailOperation
+            | Message::RetryHeldSend
+            | Message::CancelHeldSend
+            | Message::HeldSendTick(..)
             | Message::PrintMessage(..)
             | Message::PrintFinished(..)
             | Message::DismissMailNotice

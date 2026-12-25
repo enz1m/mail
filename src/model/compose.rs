@@ -227,6 +227,10 @@ pub(crate) struct PendingSend {
     // The generated `Message-ID`, fixed when the send is queued so a retry
     // repeats it.
     pub(crate) message_id: Option<String>,
+    // Set and saved before the message is handed to the server, and cleared
+    // only when the server certainly did not take it. While set, the message
+    // may have been delivered and only the person may send it again.
+    pub(crate) attempted: bool,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -557,6 +561,7 @@ impl ComposeController<'_> {
             restored_draft_id,
             review_key: self.compose.review_key.take(),
             message_id,
+            attempted: false,
         });
         *self.compose = ComposeState::default();
         Ok(true)

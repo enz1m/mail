@@ -457,6 +457,18 @@ impl State {
                     .map(|(generation, now)| Message::MailboxSyncRetryTick(generation, now)),
             );
         }
+        if let Some(due) = self.held_send().and_then(|hold| hold.retry_at)
+            && self.close_settlement.is_none()
+        {
+            let wait = due
+                .saturating_duration_since(Instant::now())
+                .max(Duration::from_millis(50));
+            subs.push(
+                iced::time::every(wait)
+                    .with(due)
+                    .map(|(_, now)| Message::HeldSendTick(now)),
+            );
+        }
         if !self.persistence_retries.is_empty()
             || !self.attachment_retries.is_empty()
             || self.mail_busy

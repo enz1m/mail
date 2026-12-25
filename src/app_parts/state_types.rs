@@ -296,6 +296,23 @@ pub(crate) struct MailNotice {
     pub(crate) can_cancel_outbox: bool,
 }
 
+// The Outbox entry this session may hand to the server.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct SendAttempt {
+    pub(crate) pending_id: String,
+    // An earlier attempt may have been delivered, whatever happens to this one.
+    pub(crate) unconfirmed: bool,
+}
+
+// The Outbox message stays unsent until the person decides, or until
+// `retry_at`. Its notice shows for as long as that lasts.
+#[derive(Clone, Debug)]
+pub(crate) struct SendHold {
+    pub(crate) pending_id: String,
+    pub(crate) notice: MailNotice,
+    pub(crate) retry_at: Option<Instant>,
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct PendingSyncAdoption {
     pub(crate) announce: bool,

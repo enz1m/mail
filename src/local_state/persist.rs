@@ -339,6 +339,12 @@ impl Persistable for LocalState {
                     ],
                 );
             }
+            if pending.attempted {
+                write_record(
+                    &mut out,
+                    &["pending-attempted".to_owned(), pending.id.clone()],
+                );
+            }
             for reference in &pending.references {
                 write_record(
                     &mut out,
@@ -841,7 +847,19 @@ impl Persistable for LocalState {
                         // entry belongs to no review.
                         review_key: None,
                         message_id: None,
+                        attempted: false,
                     });
+                }
+                "pending-attempted" => {
+                    let pending_id = field(&fields, 1, line, "pending id")?;
+                    let pending = state
+                        .pending_send
+                        .as_mut()
+                        .filter(|pending| pending.id == pending_id)
+                        .ok_or_else(|| {
+                            format!("line {line}: attempt mark targets unknown pending send")
+                        })?;
+                    pending.attempted = true;
                 }
                 "pending-message-id" => {
                     let pending_id = field(&fields, 1, line, "pending id")?;
