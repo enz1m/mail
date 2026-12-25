@@ -72,7 +72,7 @@ impl MailFailure {
             MailFailureKind::Cancelled => "The mail operation was cancelled.",
             MailFailureKind::Configuration => "The mail server settings are not supported.",
             MailFailureKind::DeliveryUncertain => {
-                "Server acceptance is unknown. The Outbox item is kept with the same Message-ID for an explicit Retry."
+                "Sending was interrupted. Mail keeps the message until you send it again or cancel it."
             }
             MailFailureKind::MutationUncertain => {
                 "The server mutation outcome is unknown. Its durable identity was kept for reconciliation before retry."
@@ -82,7 +82,7 @@ impl MailFailure {
                 "This mail server cannot send to or from addresses with accents or non-Latin letters. Cancel the queued send, change those addresses, and send again."
             }
             MailFailureKind::MessageTooLarge => "The outgoing message exceeds the safety limit.",
-            MailFailureKind::Network => "The mail server could not be reached.",
+            MailFailureKind::Network => "The mail server can't be reached.",
             MailFailureKind::Unavailable => {
                 "This build cannot safely perform the requested mail operation."
             }

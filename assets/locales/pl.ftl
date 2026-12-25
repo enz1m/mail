@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = Pobrana skrzynka ma nieaktualny numer synchronizacji.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = W tym położeniu już istnieje plik. Wybierz inne miejsce docelowe.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = Operacja usługi pocztowej nie zakończyła się w czasie przewidzianym na zamknięcie.
 mail-a-safe-attachment-identity-could-not-be-created = Nie udało się utworzyć bezpiecznego identyfikatora załącznika.
 mail-account-not-added = Nie dodano konta
 mail-account-not-removed = Nie usunięto konta
@@ -98,7 +97,6 @@ mail-copy-name-and-email = Kopiuj nazwę i adres e-mail
 mail-copy-seen-by-everyone = Kopia widoczna dla wszystkich
 mail-could-not-finish-saving-before-close = Nie udało się zakończyć zapisywania przed zamknięciem
 mail-could-not-remove-account-credential = Nie udało się usunąć danych uwierzytelniających konta
-mail-could-not-safely-close = Nie udało się bezpiecznie zamknąć
 mail-could-not-save-privacy-settings = Nie udało się zapisać ustawień prywatności
 mail-could-not-save-reading-settings = Nie udało się zapisać ustawień czytania
 mail-could-not-save-rules = Nie udało się zapisać reguł
@@ -269,7 +267,6 @@ mail-reply-ctrl-enter-to-send = Odpowiedz… (Ctrl+Enter, aby wysłać)
 mail-retry = Spróbuj ponownie
 mail-retry-or-cancel-the-current-mail-operation-first = Najpierw ponów lub anuluj bieżącą operację pocztową.
 mail-retry-or-cancel-the-queued-message-before-composing-another = Ponów wysyłanie wiadomości z kolejki lub ją anuluj, zanim napiszesz następną.
-mail-retry-saving = Ponów zapisywanie
 mail-rich = Formatowany
 mail-rich-text = Tekst formatowany
 mail-rule-name = Nazwa reguły
@@ -290,7 +287,6 @@ mail-save-changes-label = Zapisz zmiany
 mail-save-draft = Zapisz wersję roboczą
 mail-save-rule = Zapisz regułę
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Identyfikatory zapisanych kont są niespójne. Przywróć prawidłowe dane lokalne przed dodaniem kolejnego konta.
-mail-saving-did-not-finish-before-the-close-deadline = Zapisywanie nie zakończyło się w czasie przewidzianym na zamknięcie.
 mail-saving-draft-locally = Zapisywanie wersji roboczej lokalnie…
 mail-saving-outbox = Zapisywanie skrzynki nadawczej
 mail-saving-the-credential-transition-before-contacting-the-keyring = Zapisywanie zmiany danych uwierzytelniających przed połączeniem z pękiem kluczy…
@@ -530,16 +526,6 @@ mail-rule-delete = Usunąć „{ $name }”? Tej czynności nie można cofnąć.
 mail-rule-accessible-name = Reguła { $name }
 mail-from-address = Od: { $address }
 mail-sign-in-first = Najpierw zaloguj się przez { $provider }.
-mail-notice-local-mail-state-summary = Stan poczty lokalnej: { $summary }.
-mail-notice-preferences-summary = Ustawienia: { $summary }.
-mail-notice-keyboard-shortcuts-summary = Skróty klawiszowe: { $summary }.
-mail-notice-local-mail-state = Stan poczty lokalnej: { $value1 }.
-mail-notice-preferences = Ustawienia: { $value1 }.
-mail-notice-keyboard-shortcuts-kind = Skróty klawiszowe: { $kind }.
-mail-notice-local-mail-state-was-not-saved = Nie zapisano stanu poczty lokalnej. { $value1 }.
-mail-notice-preferences-were-not-saved = Nie zapisano ustawień. { $value1 }.
-mail-notice-keyboard-shortcuts-were-not-saved-kind = Nie zapisano skrótów klawiszowych. { $kind }.
-mail-notice-could-not-safely-close-error = Nie udało się bezpiecznie zamknąć. { $error }
 mail-notice-could-not-complete = Nie udało się ukończyć: { $value1 }
 mail-notice-removed-display-name-and-its-local-mail = Usunięto konto { $display_name } i jego lokalną pocztę.
 mail-notice-the-last-good-mailbox-remains-visible-a-bounded-retry-is-scheduled = { $value1 } Nadal wyświetlany jest ostatni poprawny stan skrzynki. Zaplanowano ograniczoną ponowną próbę.
@@ -616,12 +602,6 @@ mail-local-save-failed = Nie udało się zapisać zmian w lokalnej poczcie. { $e
 mail-unreadable-recovery = Nieczytelny plik zachowano jako kopię do odzyskania, więc ta sesja zaczyna się bez lokalnej poczty.
 mail-local-read-only = Lokalna poczta jest tylko do odczytu do czasu naprawy.
 mail-no-subject = (bez tematu)
-mail-close-pending-operations = { $count ->
-    [one] Po upływie czasu na zamknięcie nadal trwała { $count } operacja w tle.
-    [few] Po upływie czasu na zamknięcie nadal trwały { $count } operacje w tle.
-    [many] Po upływie czasu na zamknięcie nadal trwało { $count } operacji w tle.
-   *[other] Po upływie czasu na zamknięcie nadal trwało { $count } operacji w tle.
-    }
 mail-search-mail = Szukaj w poczcie…
 mail-no-matching-messages = Brak pasujących wiadomości
 mail-done = Gotowe

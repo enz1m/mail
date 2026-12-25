@@ -62,7 +62,16 @@ pub(crate) enum CloseSaveKey {
 #[derive(Clone, Debug)]
 pub(crate) enum ClosePhase {
     Draining,
-    Failed(String),
+    Failed(CloseProblem),
+}
+
+// Why Mail did not close, as the closing question shows it.
+#[derive(Clone, Debug)]
+pub(crate) struct CloseProblem {
+    pub(crate) title: String,
+    pub(crate) message: String,
+    pub(crate) loses_changes: bool,
+    pub(crate) can_retry: bool,
 }
 
 #[derive(Clone, Debug)]

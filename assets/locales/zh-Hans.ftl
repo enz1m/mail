@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = 获取的邮箱带有陈旧的同步生成。
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = 该位置已存在一个文件。选择一个新的目的地。
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = 邮件服务操作并未在截止日期前停止。
 mail-a-safe-attachment-identity-could-not-be-created = 无法创建安全附件身份。
 mail-account-not-added = 账户未添加
 mail-account-not-removed = 账户未删除
@@ -94,7 +93,6 @@ mail-copy-name-and-email = 复制姓名和电子邮件
 mail-copy-seen-by-everyone = 复制，大家都看到了
 mail-could-not-finish-saving-before-close = 关闭前无法完成保存
 mail-could-not-remove-account-credential = 无法删除账户凭据
-mail-could-not-safely-close = 无法安全关闭
 mail-could-not-save-privacy-settings = 无法保存隐私设置
 mail-could-not-save-reading-settings = 无法保存阅读设置
 mail-could-not-save-rules = 无法保存规则
@@ -259,7 +257,6 @@ mail-reply-ctrl-enter-to-send = 回复…（Ctrl+Enter 发送）
 mail-retry = 重试
 mail-retry-or-cancel-the-current-mail-operation-first = 首先重试或取消当前邮件操作。
 mail-retry-or-cancel-the-queued-message-before-composing-another = 在撰写另一条消息之前重试或取消排队的消息。
-mail-retry-saving = 重试保存
 mail-rich = 富文本
 mail-rich-text = 富文本
 mail-rule-name = 规则名称
@@ -278,7 +275,6 @@ mail-save-changes-label = 保存更改
 mail-save-draft = 保存草稿
 mail-save-rule = 保存规则
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = 保存的账户身份不一致。添加另一个账户之前恢复有效的本地状态。
-mail-saving-did-not-finish-before-the-close-deadline = 保存未在截止日期前完成。
 mail-saving-draft-locally = 在本地保存草稿…
 mail-saving-outbox = 保存发件箱
 mail-saving-the-credential-transition-before-contacting-the-keyring = 在联系密钥环之前保存凭据转换…
@@ -547,26 +543,6 @@ mail-from-address = 来自：{ $address }
 
 mail-sign-in-first = 首先使用 { $provider } 登录。
 
-mail-notice-local-mail-state-summary = 本地邮件状态：{ $summary }。
-
-mail-notice-preferences-summary = 首选项：{ $summary }。
-
-mail-notice-keyboard-shortcuts-summary = 键盘快捷键：{ $summary }。
-
-mail-notice-local-mail-state = 本地邮件状态：{ $value1 }。
-
-mail-notice-preferences = 首选项：{ $value1 }。
-
-mail-notice-keyboard-shortcuts-kind = 键盘快捷键：{ $kind }。
-
-mail-notice-local-mail-state-was-not-saved = 本地邮件状态未保存。 { $value1 }。
-
-mail-notice-preferences-were-not-saved = 首选项未保存。 { $value1 }。
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = 键盘快捷键未保存。 { $kind }。
-
-mail-notice-could-not-safely-close-error = 无法安全关闭。 { $error }
-
 mail-notice-could-not-complete = 无法完成 { $value1 }
 
 mail-notice-removed-display-name-and-its-local-mail = 删除了 { $display_name } 及其本地邮件。
@@ -682,11 +658,6 @@ mail-unreadable-recovery = 无法读取的文件被保留为恢复副本，因�
 mail-local-read-only = 本地邮件状态在修复之前是只读的。
 
 mail-no-subject = （无主题）
-
-mail-close-pending-operations = { $count ->
-        [one]当截止期限到期时，一项后台操作仍在运行。
-       *[other]当截止期限到期时，{ $count } 后台操作仍在运行。
-    }
 
 mail-search-mail = 搜索邮件…
 mail-no-matching-messages = 没有匹配的消息

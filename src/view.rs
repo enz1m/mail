@@ -71,7 +71,7 @@ pub(crate) use conversation::{conversation_row, conversation_row_height, partici
 pub(crate) use dialogs::SHORTCUTS_SCOPE_KEY;
 use dialogs::{
     message_move_picker, snooze_picker, with_account_remove_confirm, with_block_sender_confirm,
-    with_open_url_confirm,
+    with_close_question, with_open_url_confirm,
 };
 pub(crate) use reader::attachment_row_id;
 pub(crate) use reader::{focused_messages, reader_pane};
@@ -117,52 +117,19 @@ fn localized_root(s: &State) -> Element<'_, Msg> {
     // Notices about Mail's own work float in the bottom-trailing corner, over
     // the content and never above the title bar.
     let notices = notice_stack(s);
-    let shell: Element<Msg> = if let Some((notice, failed)) = s.close_notice() {
-        let actions: Element<Msg> = if failed {
-            column![
-                enz_button(crate::l10n::tr("Retry saving"), Msg::RetryCloseSettlement)
-                    .kind(ButtonKind::Primary)
-                    .size(ButtonSize::Sm),
-                enz_button(
-                    crate::l10n::tr("Close without saving"),
-                    Msg::DiscardCloseSettlement
-                )
-                .kind(ButtonKind::Destructive)
-                .size(ButtonSize::Sm),
-                enz_button(
-                    crate::l10n::tr("Keep window open"),
-                    Msg::CancelCloseSettlement
-                )
-                .kind(ButtonKind::Secondary)
-                .size(ButtonSize::Sm),
-            ]
-            .spacing(s.themes.theme().spacing.xs())
-            .into()
-        } else if s.close_is_committed() {
+    let shell: Element<Msg> = if let Some(notice) = s.close_notice() {
+        let actions: Element<Msg> = if s.close_is_committed() {
             Space::new().into()
         } else {
             row![
                 Space::new().width(Length::Fill),
-                enz_button(
-                    crate::l10n::tr("Keep window open"),
-                    Msg::CancelCloseSettlement
-                )
-                .kind(ButtonKind::Secondary)
-                .size(ButtonSize::Sm),
+                enz_button(crate::l10n::tr("Keep open"), Msg::CancelCloseSettlement)
+                    .kind(ButtonKind::Secondary)
+                    .size(ButtonSize::Sm),
             ]
             .into()
         };
-        let notice = if failed {
-            let reason = notice
-                .strip_prefix("Could not safely close. ")
-                .unwrap_or(&notice)
-                .to_owned();
-            enz_banner(crate::l10n::tr("Could not safely close"))
-                .body(reason)
-                .tone(BannerTone::Danger)
-        } else {
-            enz_banner(notice).tone(BannerTone::Warning)
-        };
+        let notice = enz_banner(notice).tone(BannerTone::Info);
         let background = t::reader_background(s.themes.theme());
         container(
             column![
@@ -236,9 +203,13 @@ fn localized_root(s: &State) -> Element<'_, Msg> {
     } else {
         with_compose
     };
+    let close_problem = s.close_problem();
+    // The closing question says the same as the notices behind it.
+    let asks_to_close = close_problem.is_some();
+    let presentation = with_close_question(presentation, close_problem);
 
-    let has_notices = !notices.is_empty();
-    let has_toasts = !s.undo_send_toasts.is_empty();
+    let has_notices = !asks_to_close && !notices.is_empty();
+    let has_toasts = !asks_to_close && !s.undo_send_toasts.is_empty();
     let toasts = s.undo_send_toasts.view_with(|toast, spec| {
         if spec.coalesce_key.as_deref() == Some(crate::UNDO_SEND_COALESCE_KEY)
             && let Some(pending) = s.pending_undo_toast

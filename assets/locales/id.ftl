@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = Kotak surat yang diambil membawa generasi sinkronisasi yang basi.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = File sudah ada di lokasi itu. Pilih tujuan baru.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = Operasi layanan surat tidak berhenti sebelum batas waktu yang ditutup.
 mail-a-safe-attachment-identity-could-not-be-created = Identitas lampiran yang aman tidak dapat dibuat.
 mail-account-not-added = Akun tidak ditambahkan
 mail-account-not-removed = Akun tidak dihapus
@@ -94,7 +93,6 @@ mail-copy-name-and-email = Salin nama dan email
 mail-copy-seen-by-everyone = Salin, dilihat oleh semua orang
 mail-could-not-finish-saving-before-close = Tidak dapat menyelesaikan penyimpanan sebelum ditutup
 mail-could-not-remove-account-credential = Tidak dapat menghapus kredensial akun
-mail-could-not-safely-close = Tidak dapat menutup dengan aman
 mail-could-not-save-privacy-settings = Tidak dapat menyimpan pengaturan privasi
 mail-could-not-save-reading-settings = Tidak dapat menyimpan setelan membaca
 mail-could-not-save-rules = Tidak dapat menyimpan aturan
@@ -259,7 +257,6 @@ mail-reply-ctrl-enter-to-send = Balasan… (Ctrl+Enter untuk mengirim)
 mail-retry = Coba Lagi
 mail-retry-or-cancel-the-current-mail-operation-first = Coba lagi atau batalkan operasi email saat ini terlebih dahulu.
 mail-retry-or-cancel-the-queued-message-before-composing-another = Coba lagi atau batalkan pesan antrean sebelum menulis pesan lain.
-mail-retry-saving = Coba simpan lagi
 mail-rich = Kaya
 mail-rich-text = Teks kaya
 mail-rule-name = Nama aturan
@@ -278,7 +275,6 @@ mail-save-changes-label = Simpan perubahan
 mail-save-draft = Simpan Draf
 mail-save-rule = Simpan aturan
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Identitas akun yang disimpan tidak konsisten. Pulihkan status lokal yang valid sebelum menambahkan akun lain.
-mail-saving-did-not-finish-before-the-close-deadline = Penghematan tidak selesai sebelum batas waktu yang ditutup.
 mail-saving-draft-locally = Menyimpan draf secara lokal…
 mail-saving-outbox = Menyimpan Kotak Keluar
 mail-saving-the-credential-transition-before-contacting-the-keyring = Menyimpan transisi kredensial sebelum menghubungi gantungan kunci…
@@ -547,26 +543,6 @@ mail-from-address = Dari: { $address }
 
 mail-sign-in-first = Masuk dengan { $provider } terlebih dahulu.
 
-mail-notice-local-mail-state-summary = Status surat lokal: { $summary }.
-
-mail-notice-preferences-summary = Preferensi: { $summary }.
-
-mail-notice-keyboard-shortcuts-summary = Pintasan keyboard: { $summary }.
-
-mail-notice-local-mail-state = Status surat lokal: { $value1 }.
-
-mail-notice-preferences = Preferensi: { $value1 }.
-
-mail-notice-keyboard-shortcuts-kind = Pintasan keyboard: { $kind }.
-
-mail-notice-local-mail-state-was-not-saved = Status email lokal tidak disimpan. { $value1 }.
-
-mail-notice-preferences-were-not-saved = Preferensi tidak disimpan. { $value1 }.
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = Pintasan keyboard tidak disimpan. { $kind }.
-
-mail-notice-could-not-safely-close-error = Tidak dapat menutup dengan aman. { $error }
-
 mail-notice-could-not-complete = Tidak dapat menyelesaikan { $value1 }
 
 mail-notice-removed-display-name-and-its-local-mail = Menghapus { $display_name } dan surat lokalnya.
@@ -682,11 +658,6 @@ mail-unreadable-recovery = File yang tidak dapat dibaca disimpan sebagai salinan
 mail-local-read-only = Status email lokal bersifat hanya-baca hingga diperbaiki.
 
 mail-no-subject = (tidak ada subjek)
-
-mail-close-pending-operations = { $count ->
-        [one]Satu operasi latar belakang masih berjalan ketika batas waktu penutupan telah berakhir.
-       *[other]Operasi latar belakang { $count } masih berjalan ketika batas waktu penutupan berakhir.
-    }
 
 mail-search-mail = Telusuri email…
 mail-no-matching-messages = Tidak ada pesan yang cocok

@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = Полученный почтовый ящик содержал устаревшее поколение синхронизации.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = Файл уже существует в этом месте. Выберите новое место назначения.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = Работа почтовой службы не остановилась до крайнего срока закрытия.
 mail-a-safe-attachment-identity-could-not-be-created = Не удалось создать удостоверение безопасного вложения.
 mail-account-not-added = Аккаунт не добавлен
 mail-account-not-removed = Аккаунт не удален
@@ -94,7 +93,6 @@ mail-copy-name-and-email = Скопировать имя и адрес элек�
 mail-copy-seen-by-everyone = Копия, которую видят все
 mail-could-not-finish-saving-before-close = Не удалось завершить сохранение перед закрытием.
 mail-could-not-remove-account-credential = Не удалось удалить учетные данные учетной записи
-mail-could-not-safely-close = Не удалось безопасно закрыть
 mail-could-not-save-privacy-settings = Не удалось сохранить настройки конфиденциальности.
 mail-could-not-save-reading-settings = Не удалось сохранить настройки чтения.
 mail-could-not-save-rules = Не удалось сохранить правила.
@@ -259,7 +257,6 @@ mail-reply-ctrl-enter-to-send = Ответить… (Ctrl+Enter для отпр�
 mail-retry = Повторить
 mail-retry-or-cancel-the-current-mail-operation-first = Сначала повторите или отмените текущую почтовую операцию.
 mail-retry-or-cancel-the-queued-message-before-composing-another = Повторите попытку или отмените сообщение в очереди, прежде чем создавать другое.
-mail-retry-saving = Повторить попытку сохранения
 mail-rich = Богатый
 mail-rich-text = Форматированный текст
 mail-rule-name = Название правила
@@ -278,7 +275,6 @@ mail-save-changes-label = Сохранить изменения
 mail-save-draft = Сохранить черновик
 mail-save-rule = Сохранить правило
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Идентификаторы сохраненных учетных записей несовместимы. Восстановите допустимое локальное состояние перед добавлением другой учетной записи.
-mail-saving-did-not-finish-before-the-close-deadline = Сохранение не завершилось до крайнего срока закрытия.
 mail-saving-draft-locally = Сохранение черновика локально…
 mail-saving-outbox = Сохранение исходящих
 mail-saving-the-credential-transition-before-contacting-the-keyring = Сохранение перехода учетных данных перед обращением к связке ключей…
@@ -547,26 +543,6 @@ mail-from-address = От: { $address }
 
 mail-sign-in-first = Сначала войдите в систему с помощью { $provider }.
 
-mail-notice-local-mail-state-summary = Состояние местной почты: { $summary }.
-
-mail-notice-preferences-summary = Предпочтения: { $summary }.
-
-mail-notice-keyboard-shortcuts-summary = Сочетания клавиш: { $summary }.
-
-mail-notice-local-mail-state = Состояние местной почты: { $value1 }.
-
-mail-notice-preferences = Предпочтения: { $value1 }.
-
-mail-notice-keyboard-shortcuts-kind = Сочетания клавиш: { $kind }.
-
-mail-notice-local-mail-state-was-not-saved = Состояние местной почты не было сохранено. { $value1 }.
-
-mail-notice-preferences-were-not-saved = Настройки не сохранились. { $value1 }.
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = Сочетания клавиш не сохранились. { $kind }.
-
-mail-notice-could-not-safely-close-error = Не удалось безопасно закрыть. { $error }
-
 mail-notice-could-not-complete = Не удалось завершить { $value1 }
 
 mail-notice-removed-display-name-and-its-local-mail = Удален { $display_name } и его местная почта.
@@ -682,11 +658,6 @@ mail-unreadable-recovery = Нечитаемый файл был сохранен
 mail-local-read-only = Состояние локальной почты доступно только для чтения, пока оно не будет исправлено.
 
 mail-no-subject = (без темы)
-
-mail-close-pending-operations = { $count ->
-        [one]Когда истек крайний срок закрытия, одна фоновая операция все еще выполнялась.
-       *[other]Фоновые операции { $count } все еще выполнялись, когда истек срок закрытия.
-    }
 
 mail-search-mail = Искать почту…
 mail-no-matching-messages = Нет соответствующих сообщений

@@ -1074,6 +1074,7 @@ impl State {
             | Message::RetryCloseSettlement
             | Message::DiscardCloseSettlement
             | Message::CancelCloseSettlement
+            | Message::CloseDialogEvent(..)
             | Message::RetryLocalTimestamp
             | Message::CredentialStoreReady(..)
             | Message::CredentialFinished(..)

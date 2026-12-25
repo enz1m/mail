@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = حمل صندوق بريد تم جلبه جيل مزامنة قديمًا.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = يوجد ملف بالفعل في هذا الموقع. اختر وجهة جديدة.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = لم تتوقف إحدى عمليات خدمة البريد قبل مهلة الإغلاق.
 mail-a-safe-attachment-identity-could-not-be-created = تعذر إنشاء هوية آمنة للمرفق.
 mail-account-not-added = لم تتم إضافة الحساب
 mail-account-not-removed = لم تتم إزالة الحساب
@@ -63,7 +62,6 @@ mail-copy-name-and-email = نسخ الاسم والبريد الإلكتروني
 mail-copy-seen-by-everyone = نسخة يراها الجميع
 mail-could-not-finish-saving-before-close = تعذر إكمال الحفظ قبل الإغلاق
 mail-could-not-remove-account-credential = تعذرت إزالة بيانات اعتماد الحساب
-mail-could-not-safely-close = تعذر الإغلاق بأمان
 mail-could-not-save-privacy-settings = تعذر حفظ إعدادات الخصوصية
 mail-could-not-save-reading-settings = تعذر حفظ إعدادات القراءة
 mail-could-not-save-rules = تعذر حفظ القواعد
@@ -199,7 +197,6 @@ mail-reply-ctrl-enter-to-send = رد… (Ctrl+Enter للإرسال)
 mail-retry = إعادة المحاولة
 mail-retry-or-cancel-the-current-mail-operation-first = أعد محاولة عملية البريد الحالية أو ألغها أولًا.
 mail-retry-or-cancel-the-queued-message-before-composing-another = أعد محاولة الرسالة الموجودة في قائمة الانتظار أو ألغها قبل كتابة رسالة أخرى.
-mail-retry-saving = إعادة محاولة الحفظ
 mail-save = حفظ
 mail-save-attachment = حفظ المرفق
 mail-save-changes = حفظ التغييرات
@@ -322,16 +319,6 @@ mail-rule-delete = حذف “{ $name }”؟ لا يمكن التراجع عن ذ
 mail-rule-accessible-name = قاعدة { $name }
 mail-from-address = من: { $address }
 mail-sign-in-first = سجّل الدخول باستخدام { $provider } أولًا.
-mail-notice-local-mail-state-summary = حالة البريد المحلية: { $summary }.
-mail-notice-preferences-summary = التفضيلات: { $summary }.
-mail-notice-keyboard-shortcuts-summary = اختصارات لوحة المفاتيح: { $summary }.
-mail-notice-local-mail-state = حالة البريد المحلية: { $value1 }.
-mail-notice-preferences = التفضيلات: { $value1 }.
-mail-notice-keyboard-shortcuts-kind = اختصارات لوحة المفاتيح: { $kind }.
-mail-notice-local-mail-state-was-not-saved = لم تُحفظ حالة البريد المحلية. { $value1 }.
-mail-notice-preferences-were-not-saved = لم تُحفظ التفضيلات. { $value1 }.
-mail-notice-keyboard-shortcuts-were-not-saved-kind = لم تُحفظ اختصارات لوحة المفاتيح. { $kind }.
-mail-notice-could-not-safely-close-error = تعذر الإغلاق بأمان. { $error }
 mail-notice-could-not-complete = تعذر إكمال { $value1 }
 mail-notice-removed-display-name-and-its-local-mail = تمت إزالة { $display_name } وبريده المحلي.
 mail-notice-the-last-good-mailbox-remains-visible-a-bounded-retry-is-scheduled = { $value1 } يبقى آخر صندوق بريد سليم ظاهرًا؛ جُدولت إعادة محاولة محدودة.
@@ -420,14 +407,6 @@ mail-local-save-failed = تعذر حفظ تغييرات البريد المحل�
 mail-unreadable-recovery = احتُفظ بالملف غير المقروء كنسخة استرداد، لذا تبدأ هذه الجلسة دون بريد محلي.
 mail-local-read-only = حالة البريد المحلية للقراءة فقط حتى إصلاحها.
 mail-no-subject = (بلا موضوع)
-mail-close-pending-operations = { $count ->
-    [zero] كانت { $count } عملية في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-    [one] كانت عملية واحدة في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-    [two] كانت عمليتان في الخلفية لا تزالان قيد التشغيل عند انتهاء مهلة الإغلاق.
-    [few] كانت { $count } عمليات في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-    [many] كانت { $count } عملية في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-   *[other] كانت { $count } عملية في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-    }
 mail-send = إرسال
 mail-sent = المرسلة
 mail-server = الخادم
@@ -597,7 +576,6 @@ mail-safe-defaults-are-in-use-saved-rules-and-sender-decisions-are-protected-and
 mail-save-draft = حفظ المسودة
 mail-save-rule = حفظ القاعدة
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = هويات الحسابات المحفوظة غير متسقة. استعد حالة محلية صالحة قبل إضافة حساب آخر.
-mail-saving-did-not-finish-before-the-close-deadline = لم يكتمل الحفظ قبل مهلة الإغلاق.
 mail-saving-draft-locally = جارٍ حفظ المسودة محليًا…
 mail-saving-outbox = جارٍ حفظ صندوق الصادر
 mail-saving-the-credential-transition-before-contacting-the-keyring = جارٍ حفظ انتقال بيانات الاعتماد قبل الاتصال بحلقة المفاتيح…

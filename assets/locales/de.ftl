@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = Ein geladenes Postfach gehört zu einem veralteten Abgleich.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = Am Ziel existiert bereits eine Datei. Wählen Sie ein anderes Ziel.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = Ein Mail-Vorgang wurde vor Ablauf der Schließfrist nicht beendet.
 mail-a-safe-attachment-identity-could-not-be-created = Eine sichere Anhangidentität konnte nicht erstellt werden.
 mail-account-not-added = Account nicht hinzugefügt
 mail-account-not-removed = Account nicht entfernt
@@ -107,7 +106,6 @@ mail-copy-name-and-email = Name und E-Mail kopieren
 mail-copy-seen-by-everyone = Für alle sichtbare Kopie
 mail-could-not-finish-saving-before-close = Speichern konnte vor dem Schließen nicht abgeschlossen werden
 mail-could-not-remove-account-credential = Zugangsdaten des Accounts konnten nicht entfernt werden
-mail-could-not-safely-close = Sicheres Schließen nicht möglich
 mail-could-not-save-privacy-settings = Datenschutzeinstellungen konnten nicht gespeichert werden
 mail-could-not-save-reading-settings = Leseeinstellungen konnten nicht gespeichert werden
 mail-could-not-save-rules = Regeln konnten nicht gespeichert werden
@@ -301,7 +299,6 @@ mail-reply-ctrl-enter-to-send = Antworten… (Strg+Eingabe zum Senden)
 mail-retry = Erneut versuchen
 mail-retry-or-cancel-the-current-mail-operation-first = Versuchen Sie den aktuellen Mail-Vorgang erneut oder brechen Sie ihn zuerst ab.
 mail-retry-or-cancel-the-queued-message-before-composing-another = Versuchen Sie den Versand erneut oder verwerfen Sie die wartende Nachricht, bevor Sie eine neue verfassen.
-mail-retry-saving = Speichern erneut versuchen
 mail-rich = Formatiert
 mail-rich-text = Formatierter Text
 mail-rule-name = Regelname
@@ -321,7 +318,6 @@ mail-save-draft = Entwurf speichern
 mail-save-file = { $file } speichern
 mail-save-rule = Regel speichern
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Gespeicherte Account-Kennungen sind inkonsistent. Stellen Sie gültige lokale Daten wieder her, bevor Sie einen weiteren Account hinzufügen.
-mail-saving-did-not-finish-before-the-close-deadline = Das Speichern wurde vor Ablauf der Schließfrist nicht abgeschlossen.
 mail-saving-draft-locally = Entwurf wird lokal gespeichert…
 mail-saving-outbox = Postausgang wird gespeichert
 mail-saving-the-credential-transition-before-contacting-the-keyring = Änderung der Zugangsdaten wird vor dem Zugriff auf den Schlüsselbund gespeichert…
@@ -547,26 +543,6 @@ mail-from-address = Von: { $address }
 
 mail-sign-in-first = Melden Sie sich zuerst bei { $provider } an.
 
-mail-notice-local-mail-state-summary = Lokaler Mailzustand: { $summary }.
-
-mail-notice-preferences-summary = Einstellungen: { $summary }.
-
-mail-notice-keyboard-shortcuts-summary = Tastenkürzel: { $summary }.
-
-mail-notice-local-mail-state = Lokaler Mailzustand: { $value1 }.
-
-mail-notice-preferences = Einstellungen: { $value1 }.
-
-mail-notice-keyboard-shortcuts-kind = Tastenkürzel: { $kind }.
-
-mail-notice-local-mail-state-was-not-saved = Der lokale Mailzustand wurde nicht gespeichert. { $value1 }.
-
-mail-notice-preferences-were-not-saved = Die Einstellungen wurden nicht gespeichert. { $value1 }.
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = Die Tastenkürzel wurden nicht gespeichert. { $kind }.
-
-mail-notice-could-not-safely-close-error = Sicheres Schließen fehlgeschlagen. { $error }
-
 mail-notice-could-not-complete = Vorgang fehlgeschlagen: { $value1 }
 
 mail-notice-removed-display-name-and-its-local-mail = { $display_name } und die lokalen Nachrichten wurden entfernt.
@@ -680,11 +656,6 @@ mail-unreadable-recovery = Die unlesbare Datei bleibt als Wiederherstellungskopi
 mail-local-read-only = Lokale Nachrichten sind bis zur Reparatur schreibgeschützt.
 
 mail-no-subject = (ohne Betreff)
-
-mail-close-pending-operations = { $count ->
-        [one] Ein Hintergrundvorgang lief beim Ablauf der Frist zum Schließen noch.
-       *[other] { $count } Hintergrundvorgänge liefen beim Ablauf der Frist zum Schließen noch.
-    }
 
 mail-search-mail = E-Mails durchsuchen…
 mail-no-matching-messages = Keine passenden Nachrichten

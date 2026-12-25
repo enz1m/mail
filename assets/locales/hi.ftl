@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = एक प्राप्त मेलबॉक्स में पुरानी सिंक्रनाइज़ेशन पीढ़ी मौजूद थी।
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = उस स्थान पर एक फ़ाइल पहले से मौजूद है. एक नया गंतव्य चुनें.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = मेल सेवा का संचालन अंतिम समय सीमा से पहले नहीं रुका।
 mail-a-safe-attachment-identity-could-not-be-created = सुरक्षित अनुलग्नक पहचान नहीं बनाई जा सकी.
 mail-account-not-added = खाता नहीं जोड़ा गया
 mail-account-not-removed = खाता नहीं हटाया गया
@@ -94,7 +93,6 @@ mail-copy-name-and-email = नाम और ईमेल कॉपी करे�
 mail-copy-seen-by-everyone = कॉपी, सबने देखा
 mail-could-not-finish-saving-before-close = बंद करने से पहले सहेजना पूरा नहीं किया जा सका
 mail-could-not-remove-account-credential = खाता क्रेडेंशियल नहीं हटाया जा सका
-mail-could-not-safely-close = सुरक्षित रूप से बंद नहीं किया जा सका
 mail-could-not-save-privacy-settings = गोपनीयता सेटिंग्स सहेजी नहीं जा सकीं
 mail-could-not-save-reading-settings = पढ़ने की सेटिंग सहेजी नहीं जा सकी
 mail-could-not-save-rules = नियम सहेजे नहीं जा सके
@@ -259,7 +257,6 @@ mail-reply-ctrl-enter-to-send = उत्तर... (भेजने के ल�
 mail-retry = फिर कोशिश करें
 mail-retry-or-cancel-the-current-mail-operation-first = पहले पुनः प्रयास करें या वर्तमान मेल कार्रवाई को रद्द करें।
 mail-retry-or-cancel-the-queued-message-before-composing-another = दूसरा संदेश लिखने से पहले कतारबद्ध संदेश को पुनः प्रयास करें या रद्द करें।
-mail-retry-saving = सहेजने का पुनः प्रयास करें
 mail-rich = अमीर
 mail-rich-text = रिच पाठ
 mail-rule-name = नियम का नाम
@@ -278,7 +275,6 @@ mail-save-changes-label = परिवर्तनों को सुरक्�
 mail-save-draft = मसौदा सेव करें
 mail-save-rule = नियम सहेजें
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = सहेजे गए खाते की पहचान असंगत हैं. दूसरा खाता जोड़ने से पहले वैध स्थानीय स्थिति पुनर्स्थापित करें।
-mail-saving-did-not-finish-before-the-close-deadline = अंतिम समय सीमा से पहले बचत समाप्त नहीं हुई.
 mail-saving-draft-locally = स्थानीय स्तर पर ड्राफ्ट सहेजा जा रहा है...
 mail-saving-outbox = आउटबॉक्स सहेजा जा रहा है
 mail-saving-the-credential-transition-before-contacting-the-keyring = कीरिंग से संपर्क करने से पहले क्रेडेंशियल ट्रांज़िशन सहेजा जा रहा है…
@@ -547,26 +543,6 @@ mail-from-address = प्रेषक: { $address }
 
 mail-sign-in-first = पहले { $provider } से साइन इन करें।
 
-mail-notice-local-mail-state-summary = स्थानीय मेल स्थिति: { $summary }.
-
-mail-notice-preferences-summary = प्राथमिकताएँ: { $summary }.
-
-mail-notice-keyboard-shortcuts-summary = कीबोर्ड शॉर्टकट: { $summary }.
-
-mail-notice-local-mail-state = स्थानीय मेल स्थिति: { $value1 }.
-
-mail-notice-preferences = प्राथमिकताएँ: { $value1 }.
-
-mail-notice-keyboard-shortcuts-kind = कीबोर्ड शॉर्टकट: { $kind }.
-
-mail-notice-local-mail-state-was-not-saved = स्थानीय मेल स्थिति सहेजी नहीं गई. { $value1 }.
-
-mail-notice-preferences-were-not-saved = प्राथमिकताएँ सहेजी नहीं गईं. { $value1 }.
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = कीबोर्ड शॉर्टकट सहेजे नहीं गए. { $kind }.
-
-mail-notice-could-not-safely-close-error = सुरक्षित रूप से बंद नहीं किया जा सका. { $error }
-
 mail-notice-could-not-complete = { $value1 } पूरा नहीं हो सका
 
 mail-notice-removed-display-name-and-its-local-mail = { $display_name } और उसका स्थानीय मेल हटा दिया गया।
@@ -682,11 +658,6 @@ mail-unreadable-recovery = अपठनीय फ़ाइल को पुन�
 mail-local-read-only = स्थानीय मेल स्थिति मरम्मत होने तक केवल पढ़ने योग्य होती है।
 
 mail-no-subject = (कोई विषय नहीं)
-
-mail-close-pending-operations = { $count ->
-        [one]समापन समय सीमा समाप्त होने पर एक पृष्ठभूमि ऑपरेशन अभी भी चल रहा था।
-       *[other]समाप्ति तिथि समाप्त होने पर { $count } पृष्ठभूमि संचालन अभी भी चल रहा था।
-    }
 
 mail-search-mail = मेल खोजें…
 mail-no-matching-messages = कोई मेल खाता संदेश नहीं

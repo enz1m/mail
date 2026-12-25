@@ -107,8 +107,8 @@ fn mail_backend_post_data_cancel_retains_uncertain_outbox_and_stable_message_id(
     assert!(state.held_send().is_some_and(|hold| {
         let notice = &hold.notice;
         hold.pending_id == pending_id
-            && notice.title == "Delivery not confirmed"
-            && notice.body.contains("Server acceptance is unknown")
+            && notice.title == "The message may have been sent"
+            && notice.body.contains("Sending was interrupted")
             && notice.retryable
             && notice.can_cancel_outbox
     }));
@@ -302,7 +302,7 @@ fn closing_sends_the_waiting_message_first_and_stays_open_when_it_cannot() {
     assert_eq!(submits(), 1);
     let tick = state.advance_close_settlement(std::time::Instant::now());
     assert_eq!(apply_task(&mut state, tick), 0);
-    assert!(state.close_notice().is_some_and(|(_, failed)| failed));
+    assert!(state.close_problem().is_some());
     assert!(state.pending_send.is_some());
 
     let retry = state.update(Message::RetryCloseSettlement);

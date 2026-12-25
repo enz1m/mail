@@ -231,3 +231,82 @@ pub(crate) fn with_open_url_confirm<'a>(s: &'a State, base: Element<'a, Msg>) ->
         host.into()
     }
 }
+
+pub(crate) fn with_close_question<'a>(
+    base: Element<'a, Msg>,
+    problem: Option<crate::CloseProblem>,
+) -> Element<'a, Msg> {
+    use enzui_iced_widgets::modal_host::enz_modal_host;
+    use iced::keyboard::{Key, key::Named};
+    let title = problem.as_ref().map(|problem| problem.title.clone());
+    let dialog = problem.map(|problem| {
+        let (close, close_kind) = if problem.loses_changes {
+            ("Close without saving", ButtonKind::Destructive)
+        } else {
+            ("Close Mail", ButtonKind::Secondary)
+        };
+        let (keep_kind, on_enter) = if problem.can_retry {
+            (ButtonKind::Secondary, Msg::RetryCloseSettlement)
+        } else {
+            (ButtonKind::Accent, Msg::CancelCloseSettlement)
+        };
+        let mut actions = row![
+            enz_button(crate::l10n::tr(close), Msg::DiscardCloseSettlement)
+                .kind(close_kind)
+                .id(iced::advanced::widget::Id::new("mail-close-discard")),
+            enz_button(crate::l10n::tr("Keep open"), Msg::CancelCloseSettlement)
+                .kind(keep_kind)
+                .id(iced::advanced::widget::Id::new("mail-close-cancel")),
+        ];
+        if problem.can_retry {
+            actions = actions.push(
+                enz_button(crate::l10n::tr("Try again"), Msg::RetryCloseSettlement)
+                    .kind(ButtonKind::Accent)
+                    .id(iced::advanced::widget::Id::new("mail-close-retry")),
+            );
+        }
+        let trailing = if crate::l10n::rtl() {
+            Alignment::Start
+        } else {
+            Alignment::End
+        };
+        let content = column![
+            // The type and spacing of `enz_confirm_dialog`, which has two buttons.
+            iced::widget::text(problem.title)
+                .size(enzui_iced_theme::text_scale::ui_px(17.0))
+                .font(enzui_iced_theme::text_defaults::font(
+                    enzui_iced_theme::FontRole::Ui,
+                    enzui_iced_theme::WeightRung::Bold,
+                )),
+            iced::widget::text(problem.message).size(enzui_iced_theme::text_scale::ui_px(13.0)),
+            // Long translations go on to a second line.
+            container(
+                actions
+                    .mirrored(crate::l10n::rtl())
+                    .spacing(8)
+                    .wrap()
+                    .align_x(trailing)
+            )
+            .width(Length::Fill)
+            .align_x(trailing)
+            .padding(iced::Padding::ZERO.top(12.0)),
+        ]
+        .spacing(8);
+        let content = enzui_iced_widgets::keyboard_capture::keyboard_capture_unscoped(
+            content,
+            move |key, modifiers| {
+                (matches!(key, Key::Named(Named::Enter)) && modifiers.is_empty())
+                    .then(|| on_enter.clone())
+            },
+        );
+        enz_modal_surface(content)
+            .width(
+                Length::Fill
+                    .max(enzui_iced_widgets::save_changes_dialog::DEFAULT_SAVE_CHANGES_WIDTH),
+            )
+            .into()
+    });
+    enz_modal_host(base, dialog, Msg::CloseDialogEvent)
+        .label(title.unwrap_or_default())
+        .into()
+}

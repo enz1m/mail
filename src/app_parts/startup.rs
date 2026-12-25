@@ -868,7 +868,7 @@ impl State {
         };
         self.mail_notice = Some(MailNotice {
             title: crate::l10n::tr("Preparing message"),
-            body: crate::l10n::tr("The durable Outbox copy is being encoded for submission."),
+            body: crate::l10n::tr("Mail is getting your message ready to send."),
             retryable: false,
             can_cancel_outbox: true,
         });

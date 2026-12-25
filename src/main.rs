@@ -17,7 +17,7 @@ mod compose_persist;
 mod message_types;
 pub(crate) use message_types::{
     AccountEdit, AccountEditPhase, AccountRemoval, AccountRemovalPhase, AddressMenuTarget,
-    AttachmentPreview, ClosePhase, CloseSaveKey, CloseSettlement, CredentialRecovery,
+    AttachmentPreview, ClosePhase, CloseProblem, CloseSaveKey, CloseSettlement, CredentialRecovery,
     FrameCompletion, FrameLoad, FrameLoadHandoff, FrameStatus, LocalTimestampFailure,
     LocalTimestampRetry, MailIntent, MailNotice, PendingSyncAdoption, PendingUndoToast,
     PersistedFrames, SendAttempt, SendHold, ServerSearch, StartupLoads, UndoMove,

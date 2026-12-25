@@ -632,7 +632,7 @@ impl State {
 
     // Keeps the Outbox message unsent. `uncertain` when the server may have
     // taken it already.
-    pub(crate) fn hold_send(&mut self, notice: MailNotice, uncertain: bool) {
+    pub(crate) fn hold_send(&mut self, mut notice: MailNotice, uncertain: bool) {
         let earlier = self
             .send_attempt
             .take()
@@ -641,6 +641,11 @@ impl State {
             return;
         };
         pending.attempted = uncertain || (pending.attempted && earlier);
+        notice.title = crate::l10n::tr(if pending.attempted {
+            "The message may have been sent"
+        } else {
+            "Message not sent yet"
+        });
         self.send_hold = Some(SendHold {
             pending_id: pending.id.clone(),
             notice,
@@ -830,7 +835,7 @@ impl State {
         self.send_hold = None;
         self.mail_notice = Some(MailNotice {
             title: crate::l10n::tr("Sending message"),
-            body: crate::l10n::tr("The durable Outbox copy is being submitted."),
+            body: crate::l10n::tr("Mail is sending your message."),
             retryable: false,
             can_cancel_outbox: true,
         });
@@ -1309,7 +1314,7 @@ impl SendHold {
         Self {
             pending_id: pending.id.clone(),
             notice: MailNotice {
-                title: crate::l10n::tr("Delivery not confirmed"),
+                title: crate::l10n::tr("The message may have been sent"),
                 body: crate::l10n::tr(failure.user_message()),
                 retryable: true,
                 can_cancel_outbox: true,

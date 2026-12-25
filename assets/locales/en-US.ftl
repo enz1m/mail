@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = A fetched mailbox carried a stale synchronization generation.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = A file already exists at that location. Choose a new destination.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = A mail service operation did not stop before the close deadline.
 mail-a-safe-attachment-identity-could-not-be-created = A safe attachment identity could not be created.
 mail-account-not-added = Account not added
 mail-account-not-removed = Account not removed
@@ -74,6 +73,17 @@ mail-choose-one-conversation-to-read-it-or-use-the-actions-above = Choose one co
 mail-clear-flag = Clear flag
 mail-close-composer = Close composer
 mail-close-without-saving = Close without saving
+mail-close-mail = Close Mail
+mail-message-not-sent-title = Message not sent yet
+mail-message-stays = The message stays in Mail.
+mail-close-unsaved-title = Mail could not save everything
+mail-close-busy-title = Mail is not finished yet
+mail-close-unsaved-changes = Your latest changes are not saved yet. They are lost if you close Mail now.
+mail-close-busy = Mail is still finishing its last task. Wait a moment and try again.
+mail-close-unread = Mail could not read some of its saved data, so changes made since it opened are not saved. They are lost if you close Mail now.
+mail-close-unsaved-mail = Your latest drafts and changes to mail could not be saved: { $reason }. They are lost if you close Mail now.
+mail-close-unsaved-settings = Your latest settings could not be saved: { $reason }. They are lost if you close Mail now.
+mail-close-unsaved-shortcuts = Your latest keyboard shortcuts could not be saved: { $reason }. They are lost if you close Mail now.
 mail-compose-message = Compose message
 mail-compose-to-sender = Compose to sender
 mail-conditions = Conditions
@@ -94,7 +104,6 @@ mail-copy-name-and-email = Copy name and email
 mail-copy-seen-by-everyone = Copy, seen by everyone
 mail-could-not-finish-saving-before-close = Could not finish saving before close
 mail-could-not-remove-account-credential = Could not remove account credential
-mail-could-not-safely-close = Could not safely close
 mail-could-not-save-privacy-settings = Could not save privacy settings
 mail-could-not-save-reading-settings = Could not save reading settings
 mail-could-not-save-rules = Could not save rules
@@ -112,7 +121,7 @@ mail-default-shortcuts-are-in-use-saved-shortcut-data-is-protected-and-will-not-
 mail-delete = Delete
 mail-delete-move-to-trash = Delete (move to Trash)
 mail-delete-rule = Delete rule
-mail-delivery-not-confirmed = Delivery not confirmed
+mail-delivery-not-confirmed = The message may have been sent
 mail-delivery-will-start-after-the-queued-message-is-durable = Delivery will start after the queued message is durable.
 mail-destination = Destination
 mail-discard-inline-reply = Discard inline reply
@@ -154,7 +163,7 @@ mail-ip-privacy-and-read-receipts = IP privacy and read receipts
 mail-is = is
 mail-jmap = JMAP
 mail-junk = Junk
-mail-keep-window-open = Keep window open
+mail-keep-window-open = Keep open
 mail-keyboard-shortcuts = Keyboard Shortcuts
 mail-leave-blank-to-keep-the-current-password = Leave blank to keep the current password
 mail-load-older-messages = Load older messages
@@ -259,7 +268,6 @@ mail-reply-ctrl-enter-to-send = Reply… (Ctrl+Enter to send)
 mail-retry = Retry
 mail-retry-or-cancel-the-current-mail-operation-first = Retry or cancel the current mail operation first.
 mail-retry-or-cancel-the-queued-message-before-composing-another = Retry or cancel the queued message before composing another.
-mail-retry-saving = Retry saving
 mail-rich = Rich
 mail-rich-text = Rich text
 mail-rule-name = Rule name
@@ -278,7 +286,6 @@ mail-save-changes-label = Save changes
 mail-save-draft = Save Draft
 mail-save-rule = Save rule
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Saved account identities are inconsistent. Restore valid local state before adding another account.
-mail-saving-did-not-finish-before-the-close-deadline = Saving did not finish before the close deadline.
 mail-saving-draft-locally = Saving draft locally…
 mail-saving-outbox = Saving Outbox
 mail-saving-the-credential-transition-before-contacting-the-keyring = Saving the credential transition before contacting the keyring…
@@ -305,9 +312,9 @@ mail-server-search-count = { $count ->
     }
 mail-server-settings = Server settings
 mail-settings = Settings…
-mail-message-may-be-sent = Your message may have been sent. Mail asks you about it the next time it is open.
-mail-message-not-sent-yet = Your message has not been sent yet. It stays in Mail and is sent the next time Mail is open.
-mail-settling-mail-operations-and-saving-data-before-closing = Settling mail operations and saving data before closing…
+mail-message-may-be-sent = Sending did not finish. Mail keeps the message and asks you about it the next time it opens.
+mail-message-not-sent-yet = The message stays in Mail and is sent the next time Mail is open.
+mail-settling-mail-operations-and-saving-data-before-closing = Mail is finishing up and closes in a moment…
 mail-shortcuts = Shortcuts
 mail-show-html = Show HTML
 mail-sidebar = Sidebar
@@ -349,8 +356,8 @@ mail-the-attachment-worker-is-unavailable = The attachment worker is unavailable
 mail-the-attachment-worker-stopped-unexpectedly = The attachment worker stopped unexpectedly.
 mail-the-conversation-leaves-its-mailbox-and-comes-back-unread-at-this-time = The conversation leaves its mailbox and comes back unread at this time.
 mail-the-current-mailbox-has-no-configured-account-transport = The current mailbox has no configured account transport.
-mail-the-durable-outbox-copy-is-being-encoded-for-submission = The durable Outbox copy is being encoded for submission.
-mail-the-durable-outbox-copy-is-being-submitted = The durable Outbox copy is being submitted.
+mail-the-durable-outbox-copy-is-being-encoded-for-submission = Mail is getting your message ready to send.
+mail-the-durable-outbox-copy-is-being-submitted = Mail is sending your message.
 mail-the-encoded-message-exceeds-the-64-mib-sending-limit = The encoded message exceeds the 64 MiB sending limit.
 mail-the-exact-attachment-descriptor-could-not-be-handed-off-or-its-stored-name-changed = The exact attachment descriptor could not be handed off, or its stored name changed.
 mail-the-link-could-not-be-attached-to-this-window = The link could not be attached to this window.
@@ -514,14 +521,14 @@ mail-transport-error-3 = The mail operation was cancelled.
 
 mail-transport-error-4 = The mail server settings are not supported.
 
-mail-transport-error-5 = Server acceptance is unknown. The Outbox item is kept with the same Message-ID for an explicit Retry.
+mail-transport-error-5 = Sending was interrupted. Mail keeps the message until you send it again or cancel it.
 
 mail-transport-error-6 = The server mutation outcome is unknown. Its durable identity was kept for reconciliation before retry.
 
 
 mail-transport-error-8 = The outgoing message exceeds the safety limit.
 
-mail-transport-error-9 = The mail server could not be reached.
+mail-transport-error-9 = The mail server can't be reached.
 
 mail-transport-error-10 = This build cannot safely perform the requested mail operation.
 
@@ -548,26 +555,6 @@ mail-rule-accessible-name = { $name } rule
 mail-from-address = From: { $address }
 
 mail-sign-in-first = Sign in with { $provider } first.
-
-mail-notice-local-mail-state-summary = Local mail state: { $summary }.
-
-mail-notice-preferences-summary = Preferences: { $summary }.
-
-mail-notice-keyboard-shortcuts-summary = Keyboard shortcuts: { $summary }.
-
-mail-notice-local-mail-state = Local mail state: { $value1 }.
-
-mail-notice-preferences = Preferences: { $value1 }.
-
-mail-notice-keyboard-shortcuts-kind = Keyboard shortcuts: { $kind }.
-
-mail-notice-local-mail-state-was-not-saved = Local mail state was not saved. { $value1 }.
-
-mail-notice-preferences-were-not-saved = Preferences were not saved. { $value1 }.
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = Keyboard shortcuts were not saved. { $kind }.
-
-mail-notice-could-not-safely-close-error = Could not safely close. { $error }
 
 mail-notice-could-not-complete = Could not complete { $value1 }
 
@@ -682,11 +669,6 @@ mail-unreadable-recovery = The unreadable file was kept as a recovery copy, so t
 mail-local-read-only = Local mail state is read-only until it is repaired.
 
 mail-no-subject = (no subject)
-
-mail-close-pending-operations = { $count ->
-        [one] One background operation was still running when the close deadline expired.
-       *[other] { $count } background operations were still running when the close deadline expired.
-    }
 
 mail-search-mail = Search mail…
 mail-no-matching-messages = No matching messages

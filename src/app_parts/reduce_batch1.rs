@@ -209,6 +209,14 @@ impl State {
             }
             Message::DiscardCloseSettlement => return self.discard_close_settlement(),
             Message::CancelCloseSettlement => self.cancel_close_settlement(),
+            Message::CloseDialogEvent(event) => {
+                if let Some(operation) =
+                    enzui_iced_widgets::modal_host::focus_wrap_operation::<Message>(event)
+                {
+                    return iced::advanced::widget::operate(operation);
+                }
+                self.cancel_close_settlement();
+            }
             Message::RetryLocalTimestamp => return self.retry_local_timestamp(),
             Message::CredentialStoreReady(store) => {
                 self.credential_store = store;

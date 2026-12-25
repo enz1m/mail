@@ -144,7 +144,7 @@ fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
     assert_eq!(apply_task_allowing_local_failure(&mut state, retry_task), 0);
     assert!(saves.load(std::sync::atomic::Ordering::Relaxed) >= 2);
     let _ = state.update(Message::CloseSettlementTick(generation, deadline));
-    assert!(state.close_notice().is_some_and(|(_, failed)| failed));
+    assert!(state.close_problem().is_some());
 
     state.compose.subject = "unchanged".into();
     let _ = state.update(Message::ComposeSubjectEdited("blocked".into()));
@@ -167,7 +167,7 @@ fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
         .expect("retry starts a new drain");
     assert_ne!(retry_generation, generation);
     let _ = state.update(Message::CloseSettlementTick(generation, deadline));
-    assert!(state.close_notice().is_some_and(|(_, failed)| !failed));
+    assert!(state.close_problem().is_none());
     drop(retry);
     // A previous save can publish its result before its worker leaves the pool.
     wait_for_workers(&state, 1);
@@ -175,7 +175,7 @@ fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
     let discard = state.update(Message::DiscardCloseSettlement);
     assert_eq!(apply_task(&mut state, discard), 0);
     assert!(!state.close_committed);
-    assert!(state.close_notice().is_some_and(|(_, failed)| failed));
+    assert!(state.close_problem().is_some());
     assert_eq!(state.blocking_pool_live(), 1);
 
     release_tx

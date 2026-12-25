@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = একটি আনা মেলবক্স একটি বাসি সিঙ্ক্রোনাইজেশন প্রজন্ম বহন করে৷
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = সেই অবস্থানে একটি ফাইল ইতিমধ্যেই বিদ্যমান। একটি নতুন গন্তব্য চয়ন করুন.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = একটি মেল পরিষেবা অপারেশন বন্ধ সময়সীমার আগে বন্ধ হয়নি.
 mail-a-safe-attachment-identity-could-not-be-created = একটি নিরাপদ সংযুক্তি পরিচয় তৈরি করা যায়নি৷
 mail-account-not-added = অ্যাকাউন্ট যোগ করা হয়নি
 mail-account-not-removed = অ্যাকাউন্ট সরানো হয়নি
@@ -94,7 +93,6 @@ mail-copy-name-and-email = নাম এবং ইমেইল কপি কর�
 mail-copy-seen-by-everyone = কপি, সবাই দেখেছে
 mail-could-not-finish-saving-before-close = বন্ধ করার আগে সংরক্ষণ শেষ করা যায়নি
 mail-could-not-remove-account-credential = অ্যাকাউন্ট শংসাপত্র সরানো যায়নি
-mail-could-not-safely-close = নিরাপদে বন্ধ করা যায়নি
 mail-could-not-save-privacy-settings = গোপনীয়তা সেটিংস সংরক্ষণ করা যায়নি
 mail-could-not-save-reading-settings = পড়ার সেটিংস সংরক্ষণ করা যায়নি৷
 mail-could-not-save-rules = নিয়ম সংরক্ষণ করা যায়নি
@@ -259,7 +257,6 @@ mail-reply-ctrl-enter-to-send = উত্তর দিন... (পাঠাতে
 mail-retry = আবার চেষ্টা করুন
 mail-retry-or-cancel-the-current-mail-operation-first = প্রথমে বর্তমান মেল অপারেশনটি পুনরায় চেষ্টা করুন বা বাতিল করুন৷
 mail-retry-or-cancel-the-queued-message-before-composing-another = অন্যটি রচনা করার আগে সারিবদ্ধ বার্তাটি পুনরায় চেষ্টা করুন বা বাতিল করুন৷
-mail-retry-saving = আবার সংরক্ষণ করার চেষ্টা করুন
 mail-rich = ধনী
 mail-rich-text = সমৃদ্ধ পাঠ্য
 mail-rule-name = নিয়মের নাম
@@ -278,7 +275,6 @@ mail-save-changes-label = পরিবর্তনগুলি সংরক্�
 mail-save-draft = খসড়া সংরক্ষণ করুন
 mail-save-rule = নিয়ম সংরক্ষণ করুন
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = সংরক্ষিত অ্যাকাউন্টের পরিচয়গুলি অসামঞ্জস্যপূর্ণ। অন্য অ্যাকাউন্ট যোগ করার আগে বৈধ স্থানীয় অবস্থা পুনরুদ্ধার করুন।
-mail-saving-did-not-finish-before-the-close-deadline = ক্লোজ ডেডলাইনের আগে সেভিং শেষ হয়নি।
 mail-saving-draft-locally = স্থানীয়ভাবে খসড়া সংরক্ষণ করা হচ্ছে...
 mail-saving-outbox = আউটবক্স সংরক্ষণ করা হচ্ছে
 mail-saving-the-credential-transition-before-contacting-the-keyring = কীরিংয়ের সাথে যোগাযোগ করার আগে শংসাপত্রের রূপান্তর সংরক্ষণ করা হচ্ছে...
@@ -547,26 +543,6 @@ mail-from-address = থেকে: { $address }
 
 mail-sign-in-first = প্রথমে { $provider } দিয়ে সাইন ইন করুন।
 
-mail-notice-local-mail-state-summary = স্থানীয় মেলের অবস্থা: { $summary }।
-
-mail-notice-preferences-summary = পছন্দসমূহ: { $summary }।
-
-mail-notice-keyboard-shortcuts-summary = কীবোর্ড শর্টকাট: { $summary }।
-
-mail-notice-local-mail-state = স্থানীয় মেলের অবস্থা: { $value1 }।
-
-mail-notice-preferences = পছন্দসমূহ: { $value1 }।
-
-mail-notice-keyboard-shortcuts-kind = কীবোর্ড শর্টকাট: { $kind }।
-
-mail-notice-local-mail-state-was-not-saved = স্থানীয় মেল অবস্থা সংরক্ষণ করা হয়নি. { $value1 }
-
-mail-notice-preferences-were-not-saved = পছন্দ সংরক্ষণ করা হয়নি. { $value1 }
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = কীবোর্ড শর্টকাটগুলি সংরক্ষণ করা হয়নি৷ { $kind }
-
-mail-notice-could-not-safely-close-error = নিরাপদে বন্ধ করা যায়নি। { $error }
-
 mail-notice-could-not-complete = { $value1 } সম্পূর্ণ করা যায়নি
 
 mail-notice-removed-display-name-and-its-local-mail = { $display_name } এবং এর স্থানীয় মেল সরানো হয়েছে।
@@ -682,11 +658,6 @@ mail-unreadable-recovery = অপঠিত ফাইলটি একটি প�
 mail-local-read-only = এটি মেরামত না হওয়া পর্যন্ত স্থানীয় মেল অবস্থা শুধুমাত্র পঠনযোগ্য।
 
 mail-no-subject = (কোন বিষয় নেই)
-
-mail-close-pending-operations = { $count ->
-        [one]একটি ব্যাকগ্রাউন্ড অপারেশন তখনও চলছিল যখন বন্ধের সময়সীমা শেষ হয়ে গেছে।
-       *[other]{ $count } ব্যাকগ্রাউন্ড অপারেশন তখনও চলছিল যখন বন্ধের সময়সীমা শেষ হয়ে গেছে।
-    }
 
 mail-search-mail = মেইল অনুসন্ধান করুন...
 mail-no-matching-messages = কোন মিলিত বার্তা নেই

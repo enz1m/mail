@@ -4,7 +4,7 @@ use super::*;
 mod state_types;
 pub(crate) use state_types::{
     AccountEdit, AccountEditPhase, AccountRemoval, AccountRemovalPhase, AddressMenuTarget,
-    AttachmentPreview, ClosePhase, CloseSaveKey, CloseSettlement, CredentialRecovery,
+    AttachmentPreview, ClosePhase, CloseProblem, CloseSaveKey, CloseSettlement, CredentialRecovery,
     FrameCompletion, FrameLoad, FrameLoadHandoff, FrameStatus, LocalTimestampFailure,
     LocalTimestampRetry, MailIntent, MailNotice, PendingSyncAdoption, PendingUndoToast,
     PersistedFrames, SendAttempt, SendHold, ServerSearch, StartupLoads, UndoMove,
@@ -147,6 +147,7 @@ pub(crate) enum Message {
     RetryCloseSettlement,
     DiscardCloseSettlement,
     CancelCloseSettlement,
+    CloseDialogEvent(enzui_iced_widgets::modal_host::ModalHostEvent),
     RetryLocalTimestamp,
     #[cfg_attr(
         test,
@@ -561,6 +562,7 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::RetryCloseSettlement => "RetryCloseSettlement",
             Self::DiscardCloseSettlement => "DiscardCloseSettlement",
             Self::CancelCloseSettlement => "CancelCloseSettlement",
+            Self::CloseDialogEvent(..) => "CloseDialogEvent",
             Self::RetryLocalTimestamp => "RetryLocalTimestamp",
             Self::CredentialStoreReady(..) => "CredentialStoreReady",
             Self::CredentialFinished(..) => "CredentialFinished",

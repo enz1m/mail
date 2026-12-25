@@ -1131,7 +1131,7 @@ impl State {
                     // when cancellation or transport failure races the wire.
                     MailNotice {
                         title: if matches!(&intent, MailIntent::SubmitOutbox { .. }) {
-                            crate::l10n::tr("Delivery not confirmed")
+                            crate::l10n::tr("The message may have been sent")
                         } else {
                             crate::l10n::tr("Server change not confirmed")
                         },

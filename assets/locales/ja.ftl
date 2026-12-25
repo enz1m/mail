@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = フェッチされたメールボックスには、古い同期世代が含まれていました。
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = ファイルはその場所にすでに存在します。新しい目的地を選択してください。
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = メール サービスの操作は締め切り前に停止しませんでした。
 mail-a-safe-attachment-identity-could-not-be-created = 安全な添付ファイル ID を作成できませんでした。
 mail-account-not-added = アカウントが追加されていません
 mail-account-not-removed = アカウントは削除されませんでした
@@ -94,7 +93,6 @@ mail-copy-name-and-email = 名前とメールアドレスをコピーする
 mail-copy-seen-by-everyone = コピーしてみんなに見てもらう
 mail-could-not-finish-saving-before-close = 閉じる前に保存を完了できませんでした
 mail-could-not-remove-account-credential = アカウント認証情報を削除できませんでした
-mail-could-not-safely-close = 安全に閉じることができませんでした
 mail-could-not-save-privacy-settings = プライバシー設定を保存できませんでした
 mail-could-not-save-reading-settings = 読み取り設定を保存できませんでした
 mail-could-not-save-rules = ルールを保存できませんでした
@@ -259,7 +257,6 @@ mail-reply-ctrl-enter-to-send = 返信…（Ctrl+Enterで送信）
 mail-retry = 再試行
 mail-retry-or-cancel-the-current-mail-operation-first = まず現在のメール操作を再試行するかキャンセルしてください。
 mail-retry-or-cancel-the-queued-message-before-composing-another = 別のメッセージを作成する前に、キューに入れられたメッセージを再試行するかキャンセルします。
-mail-retry-saving = 保存を再試行してください
 mail-rich = リッチ
 mail-rich-text = リッチテキスト
 mail-rule-name = ルール名
@@ -278,7 +275,6 @@ mail-save-changes-label = 変更を保存する
 mail-save-draft = ドラフトの保存
 mail-save-rule = ルールの保存
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = 保存されたアカウント ID が矛盾しています。別のアカウントを追加する前に、有効なローカル状態を復元してください。
-mail-saving-did-not-finish-before-the-close-deadline = 保存は終了期限までに完了しませんでした。
 mail-saving-draft-locally = 下書きをローカルに保存しています…
 mail-saving-outbox = 送信トレイの保存
 mail-saving-the-credential-transition-before-contacting-the-keyring = キーリングに接続する前に認証情報の移行を保存しています…
@@ -543,26 +539,6 @@ mail-from-address = 送信者: { $address }
 
 mail-sign-in-first = まず { $provider } でサインインします。
 
-mail-notice-local-mail-state-summary = ローカルメールの状態: { $summary }。
-
-mail-notice-preferences-summary = 設定: { $summary }。
-
-mail-notice-keyboard-shortcuts-summary = キーボード ショートカット: { $summary }。
-
-mail-notice-local-mail-state = ローカルメールの状態: { $value1 }。
-
-mail-notice-preferences = 設定: { $value1 }。
-
-mail-notice-keyboard-shortcuts-kind = キーボード ショートカット: { $kind }。
-
-mail-notice-local-mail-state-was-not-saved = ローカルメールの状態が保存されませんでした。 { $value1 }。
-
-mail-notice-preferences-were-not-saved = 設定が保存されませんでした。 { $value1 }。
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = キーボード ショートカットが保存されませんでした。 { $kind }。
-
-mail-notice-could-not-safely-close-error = 安全に閉じることができませんでした。 { $error }
-
 mail-notice-could-not-complete = { $value1 }を完了できませんでした
 
 mail-notice-removed-display-name-and-its-local-mail = { $display_name } とそのローカルメールを削除しました。
@@ -676,11 +652,6 @@ mail-unreadable-recovery = 読み取り不能なファイルはリカバリ コ�
 mail-local-read-only = ローカルメールの状態は、修復されるまで読み取り専用です。
 
 mail-no-subject = (主語なし)
-
-mail-close-pending-operations = { $count ->
-        [one]終了期限が切れたとき、1 つのバックグラウンド操作がまだ実行されていました。
-       *[other]{ $count } バックグラウンド操作は、終了期限が過ぎてもまだ実行されていました。
-    }
 
 mail-search-mail = メールを検索…
 mail-no-matching-messages = 一致するメッセージはありません
