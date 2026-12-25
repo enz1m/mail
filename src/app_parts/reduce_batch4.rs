@@ -200,9 +200,8 @@ impl State {
                         self.sync_adoption_revision = pending.candidate_revision;
                         self.local_state_published = token;
                         self.local_state_error = None;
-                        self.mailbox_sync_retry = None;
-                        self.mailbox_sync_retry_at = None;
-                        self.mailbox_sync_retry_attempt = 0;
+                        self.clear_mailbox_sync_retry(&account_id);
+                        self.sign_in_refused.remove(&account_id);
                         let _ = self.apply_rules_with_server_journal();
                         if pending.announce {
                             self.announce_new_mail(&account_id, mailbox, &before, had_cached);
@@ -210,8 +209,9 @@ impl State {
                         self.reconcile_selection();
                         let held = self.held_send().is_some();
                         let retries = self.retry_after_sync(&account_id);
-                        if self.mail_retry.is_none() {
-                            self.mail_notice = None;
+                        if self.mail_retry.is_none() && self.mailbox_sync_retry.is_none() {
+                            self.mail_notice =
+                                self.sign_in_refused.values().flatten().next().cloned();
                         }
                         self.attachment_reconcile_needed = true;
                         let cleanup = self.reconcile_attachment_store_task();

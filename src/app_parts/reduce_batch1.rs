@@ -404,6 +404,8 @@ impl State {
                                     self.mailbox_sync_retry = Some(intent);
                                     self.mailbox_sync_retry_at = None;
                                 }
+                                // Other accounts go on.
+                                return self.start_next_mail_operation();
                             } else {
                                 let change =
                                     matches!(&intent, MailIntent::ReconcileServerMutation { .. });
@@ -570,7 +572,12 @@ impl State {
                         }));
                 }
             }
-            Message::DismissMailNotice => self.mail_notice = None,
+            Message::DismissMailNotice => {
+                self.mail_notice = None;
+                self.sign_in_refused
+                    .values_mut()
+                    .for_each(|notice| *notice = None);
+            }
             Message::HideNotice(key) => {
                 if !self.hidden_notices.contains(&key) {
                     self.hidden_notices.push(key);

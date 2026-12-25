@@ -52,6 +52,7 @@ impl State {
     pub(crate) fn forget_inbox_watch(&mut self, account_id: &str) {
         self.inbox_watches.remove(account_id);
         self.inbox_watch_stopped.remove(account_id);
+        self.sign_in_refused.remove(account_id);
         self.inbox_announce_ready.retain(|(id, _)| id != account_id);
     }
 

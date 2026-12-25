@@ -374,3 +374,30 @@ fn a_change_and_a_message_that_failed_offline_go_out_once_the_server_answers() {
     assert!(state.pending_server_mutations.is_empty());
     assert!(state.pending_send.is_none());
 }
+
+#[test]
+fn every_account_is_fetched_although_one_cannot_sign_in() {
+    let mut state = production_state_for_mail_backend();
+    let credentials = enzui_services::credential_store::MemoryCredentialStore::new();
+    for id in ["acct-one", "acct-signed-out", "acct-two", "acct-three"] {
+        let config = loopback_account_config(id);
+        if id != "acct-signed-out" {
+            let stored = iced::futures::executor::block_on(credentials.set(
+                State::credential_key(&config),
+                Secret::new(b"generated-password".to_vec()),
+            ));
+            assert_eq!(stored, CredentialOutcome::Stored);
+        }
+        state.store.accounts.push(account_from_config(config));
+    }
+    let backend = std::sync::Arc::new(SuccessfulMailBackend::default());
+    state.mail_backend =
+        std::sync::Arc::<crate::reducer_tests::SuccessfulMailBackend>::clone(&backend);
+    let start = state.update(Message::CredentialStoreReady(CredentialStoreHandle(
+        std::sync::Arc::new(credentials),
+    )));
+    apply_task(&mut state, start);
+    let calls = backend.calls.lock().expect("mail calls lock").clone();
+    assert_eq!(calls, ["sync"; 3]);
+    assert!(state.mail_notice.is_some());
+}

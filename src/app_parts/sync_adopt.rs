@@ -554,7 +554,7 @@ impl State {
             candidate_state,
             fetched_payloads,
         });
-        if self.mail_retry.is_none() {
+        if self.mail_retry.is_none() && self.mailbox_sync_retry.is_none() {
             self.mail_notice = None;
         }
         self.save_sync_adoption()
@@ -888,8 +888,7 @@ impl State {
                 if refresh_generation != self.mailbox_sync_generation {
                     return self.start_next_mail_operation();
                 }
-                self.mailbox_sync_retry_at = None;
-                self.mailbox_sync_retry_attempt = 0;
+                self.clear_mailbox_sync_retry(&config.id);
                 self.start_inbound_content_staging(generation, refresh_generation, config, batch)
             }
             Ok(backend::curl_backend::MailOperationOutput::Mutation(outcome))
@@ -1066,6 +1065,8 @@ impl State {
                         backend::curl_backend::MailFailureKind::Busy
                             | backend::curl_backend::MailFailureKind::Network
                             | backend::curl_backend::MailFailureKind::Timeout
+                            | backend::curl_backend::MailFailureKind::Tls
+                            | backend::curl_backend::MailFailureKind::Protocol
                             | backend::curl_backend::MailFailureKind::Worker
                     );
                     let continuation = if automatic {
@@ -1074,7 +1075,10 @@ impl State {
                         "Refresh can retry the bounded synchronization"
                     };
                     self.mail_notice = Some(MailNotice {
-                        title: crate::l10n::tr("Mailbox synchronization paused"),
+                        title: self.account_notice_title(
+                            crate::l10n::tr("Mailbox synchronization paused"),
+                            intent.config(),
+                        ),
                         body: crate::l10n::message(
                             "mail-notice-the-last-good-mailbox-remains-visible-continuation",
                             &[
@@ -1086,13 +1090,27 @@ impl State {
                         retryable: true,
                         can_cancel_outbox: false,
                     });
+                    if matches!(
+                        error.kind,
+                        backend::curl_backend::MailFailureKind::Authentication
+                            | backend::curl_backend::MailFailureKind::SignInExpired
+                    ) {
+                        // Shown again later, it has no failed sync to retry.
+                        let later = self.mail_notice.clone().map(|notice| MailNotice {
+                            retryable: false,
+                            ..notice
+                        });
+                        self.sign_in_refused
+                            .insert(intent.config().id.clone(), later);
+                    }
                     if automatic {
                         self.retain_mailbox_sync_retry(intent, Instant::now());
                     } else {
                         self.mailbox_sync_retry = Some(intent);
                         self.mailbox_sync_retry_at = None;
                     }
-                    return Task::none();
+                    // Other accounts go on.
+                    return self.start_next_mail_operation();
                 }
                 let retry_when_owner_drains =
                     error.kind == backend::curl_backend::MailFailureKind::Busy;

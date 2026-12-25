@@ -603,15 +603,7 @@ impl State {
             {
                 self.mail_retry = None;
             }
-            if self
-                .mailbox_sync_retry
-                .as_ref()
-                .is_some_and(|intent| intent.config().id == account_id)
-            {
-                self.mailbox_sync_retry = None;
-                self.mailbox_sync_retry_at = None;
-                self.mailbox_sync_retry_attempt = 0;
-            }
+            self.clear_mailbox_sync_retry(&account_id);
             self.store.mark_dirty();
             if !self.credential_mutations.mark_public(generation) {
                 return Task::none();

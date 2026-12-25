@@ -21,7 +21,7 @@ impl State {
             self.mail_retry,
             Some(MailIntent::ReconcileServerMutation { .. })
         );
-        if (self.mail_retry.is_some() && !change_failed) || self.mailbox_sync_retry.is_some() {
+        if self.mail_retry.is_some() && !change_failed {
             return Task::none();
         }
         // Changes reach the server in the order they were made.
@@ -334,18 +334,44 @@ impl State {
         if already_queued {
             return Task::none();
         }
-        if self.mailbox_sync_retry.is_some() {
-            self.mailbox_sync_retry = None;
-            self.mailbox_sync_retry_at = None;
-            self.mailbox_sync_retry_attempt = 0;
-        }
-        self.mail_queue
-            .retain(|intent| !matches!(intent, MailIntent::SyncMailbox { .. }));
+        self.clear_mailbox_sync_retry(&config.id);
+        // Another mailbox the person has left by now is not worth a wait, but
+        // every account's Inbox is.
+        self.mail_queue.retain(|intent| {
+            !matches!(intent, MailIntent::SyncMailbox { config: queued, mailbox: other, .. }
+                if queued.id == config.id && (*other == mailbox || *other != MailboxKind::Inbox))
+        });
         self.start_credential_load(MailIntent::SyncMailbox {
             config,
             mailbox,
             refresh_generation,
         })
+    }
+
+    // Says which account a notice is about when there are several.
+    pub(crate) fn account_notice_title(
+        &self,
+        title: String,
+        config: &backend::AccountConfig,
+    ) -> String {
+        match self.store.account(&config.id) {
+            Some(account) if self.store.accounts.len() > 1 => {
+                format!("{title} · {}", account.email)
+            }
+            _ => title,
+        }
+    }
+
+    pub(crate) fn clear_mailbox_sync_retry(&mut self, account_id: &str) {
+        if self
+            .mailbox_sync_retry
+            .as_ref()
+            .is_some_and(|intent| intent.config().id == account_id)
+        {
+            self.mailbox_sync_retry = None;
+            self.mailbox_sync_retry_at = None;
+            self.mailbox_sync_retry_attempt = 0;
+        }
     }
 
     pub(crate) fn mailbox_sync_running(&self) -> bool {
@@ -500,6 +526,7 @@ impl State {
             return Task::none();
         }
         self.mail_notice = None;
+        self.sign_in_refused.clear();
         self.queue_mailbox_sync(config, mailbox)
     }
 
@@ -514,13 +541,22 @@ impl State {
         {
             return Task::none();
         }
-        let Some((config, mailbox)) = self.selected_mailbox_sync() else {
-            return Task::none();
-        };
-        if self.mailbox_sync_retry.is_some() {
-            return Task::none();
-        }
-        self.queue_mailbox_sync(config, mailbox)
+        // An account with a live watch hears about new mail by itself.
+        let inboxes = self
+            .store
+            .accounts
+            .iter()
+            .filter(|account| !self.inbox_watches.contains_key(&account.id))
+            .filter_map(|account| account.config.clone())
+            .map(|config| (config, MailboxKind::Inbox));
+        // Queueing an Inbox drops the account's other waiting mailbox, so the
+        // open one comes last.
+        let mut due: Vec<_> = inboxes.chain(self.selected_mailbox_sync()).collect();
+        due.retain(|(config, _)| !self.sign_in_refused.contains_key(&config.id));
+        Task::batch(
+            due.into_iter()
+                .map(|(config, mailbox)| self.queue_mailbox_sync(config, mailbox)),
+        )
     }
 
     pub(crate) fn retain_mailbox_sync_retry(&mut self, intent: MailIntent, now: Instant) {
@@ -1129,15 +1165,7 @@ impl State {
         {
             self.mail_retry = None;
         }
-        if self
-            .mailbox_sync_retry
-            .as_ref()
-            .is_some_and(|intent| intent.config().id == account_id)
-        {
-            self.mailbox_sync_retry = None;
-            self.mailbox_sync_retry_at = None;
-            self.mailbox_sync_retry_attempt = 0;
-        }
+        self.clear_mailbox_sync_retry(&account_id);
         self.collapsed_sections.remove(&account_id);
         self.settings.expanded_account = None;
         self.settings.edit_account.reset();

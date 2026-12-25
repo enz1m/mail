@@ -267,6 +267,9 @@ pub(crate) struct State {
     mailbox_sync_generation_exhausted: bool,
     mailbox_sync_retry_at: Option<Instant>,
     mailbox_sync_retry_attempt: usize,
+    // Accounts whose sign-in the server refused: they wait for the person.
+    // Each keeps its notice until it is dismissed.
+    sign_in_refused: HashMap<String, Option<MailNotice>>,
     pending_sync_adoption: Option<PendingSyncAdoption>,
     content_sync_inflight: Option<(u64, u64)>,
     // The encoded submission for the named durable Outbox entry.
