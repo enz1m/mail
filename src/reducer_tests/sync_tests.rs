@@ -141,3 +141,24 @@ fn imap_mutation_captures_source_identity_before_optimistic_move_and_waits_for_s
     assert!(state.mail_intent.is_none());
     assert!(backend.calls.lock().expect("mail calls lock").is_empty());
 }
+
+#[test]
+fn an_existing_draft_can_be_edited_and_cleared_between_saves() {
+    let mut state = production_state_for_mail_backend();
+    state.compose.open = true;
+    state.compose.from_account_id = state.active_account_id.clone();
+    state.compose.body = "First".into();
+    assert!(state.autosave_compose_draft());
+    let id = state.compose.editing_draft_id.clone().unwrap();
+    state.compose.body.push_str(" edit");
+    assert!(
+        !state
+            .compose
+            .matches_draft(state.store.message(&id).unwrap())
+    );
+    state.compose.body.clear();
+    assert!(state.autosave_compose_draft());
+    let draft = state.store.message(&id).unwrap();
+    assert!(draft.body.is_empty());
+    assert!(state.compose.matches_draft(draft));
+}

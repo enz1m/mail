@@ -480,8 +480,12 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
             .into()
     };
 
-    let actions: Element<Msg> = if let Some(_draft_id) = &s.compose.editing_draft_id {
-        let status = if s.local_state_error.is_some() {
+    let actions: Element<Msg> = if let Some(draft_id) = &s.compose.editing_draft_id {
+        let status = if s.local_state_error.is_some()
+            || s.store
+                .message(draft_id)
+                .is_none_or(|draft| !s.compose.matches_draft(draft))
+        {
             "Draft not saved"
         } else if s.draft_save_pending {
             "Saving draft locally…"
