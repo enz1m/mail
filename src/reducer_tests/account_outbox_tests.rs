@@ -306,6 +306,15 @@ fn closing_sends_the_waiting_message_first_and_stays_open_when_it_cannot() {
     assert!(state.pending_send.is_some());
 
     let retry = state.update(Message::RetryCloseSettlement);
+    // What a long send leaves to save has time after it.
+    let late = std::time::Instant::now() + CLOSE_DRAIN_TIMEOUT * 2;
+    let _ = state.advance_close_settlement(late);
+    assert!(
+        state
+            .close_settlement
+            .as_ref()
+            .is_some_and(|close| close.deadline > late)
+    );
     assert_eq!(apply_close_task(&mut state, retry), 1);
     assert_eq!(submits(), 2);
     assert!(state.pending_send.is_none());

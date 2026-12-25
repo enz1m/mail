@@ -70,6 +70,7 @@ pub(crate) struct CloseSettlement {
     pub(crate) generation: u64,
     pub(crate) attempt: enzui_iced_core::close_guard::SaveAttemptToken,
     pub(crate) deadline: Instant,
+    pub(crate) send_deadline: Instant,
     pub(crate) next_retry: Instant,
     pub(crate) phase: ClosePhase,
     // Whether this close sends a message first.

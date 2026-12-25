@@ -242,6 +242,7 @@ impl State {
             generation: self.close_generation,
             attempt,
             deadline: now + CLOSE_DRAIN_TIMEOUT,
+            send_deadline: now + CLOSE_SEND_TIMEOUT,
             next_retry: now + CLOSE_RETRY_INTERVAL,
             phase: ClosePhase::Draining,
             sends: false,
@@ -431,9 +432,15 @@ impl State {
         if let Some(error) = self.close_permanent_error() {
             return self.fail_close_attempt(error);
         }
-        // A transfer ends by its own time limits, which are longer.
+        // A transfer ends by its own time limits, which are longer. What it
+        // leaves to save gets the usual time once it is done.
         let sending = self.waits_for_send() && self.local_state_is_published();
-        if now >= deadline && (!sending || now >= deadline + CLOSE_SEND_TIMEOUT) {
+        if let Some(settlement) = self.close_settlement.as_mut()
+            && sending
+            && now < settlement.send_deadline
+        {
+            settlement.deadline = now + CLOSE_DRAIN_TIMEOUT;
+        } else if now >= deadline {
             return self.fail_close_attempt(self.close_failure_summary());
         }
         if now >= next_retry {
