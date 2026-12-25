@@ -391,6 +391,9 @@ impl State {
                             }
                             if matches!(&intent, MailIntent::SubmitOutbox { .. }) {
                                 self.hold_send(notice, false);
+                                if retry_sync_automatically {
+                                    self.retry_send_later(Instant::now());
+                                }
                                 return self.start_next_mail_operation();
                             }
                             self.mail_notice = Some(notice);
@@ -402,7 +405,15 @@ impl State {
                                     self.mailbox_sync_retry_at = None;
                                 }
                             } else {
+                                let change =
+                                    matches!(&intent, MailIntent::ReconcileServerMutation { .. });
                                 self.mail_retry = Some(intent);
+                                if retry_sync_automatically {
+                                    self.retry_change_later(Instant::now());
+                                }
+                                if change {
+                                    return self.start_next_mail_operation();
+                                }
                             }
                         }
                     },
@@ -457,7 +468,7 @@ impl State {
             }
             Message::RetryHeldSend => return self.release_held_send(),
             Message::CancelHeldSend => return self.cancel_held_send(),
-            Message::HeldSendTick(now) => return self.retry_held_send_if_due(now),
+            Message::MailRetryTick(now) => return self.retry_mail_if_due(now),
             Message::CancelMailOperation => {
                 if self.notice_is_about_send() {
                     self.mail_notice = None;

@@ -17,10 +17,16 @@ impl State {
         {
             return self.start_credential_load(intent);
         }
-        if self.mail_retry.is_some() || self.mailbox_sync_retry.is_some() {
+        let change_failed = matches!(
+            self.mail_retry,
+            Some(MailIntent::ReconcileServerMutation { .. })
+        );
+        if (self.mail_retry.is_some() && !change_failed) || self.mailbox_sync_retry.is_some() {
             return Task::none();
         }
-        if self.local_state_is_published()
+        // Changes reach the server in the order they were made.
+        if !change_failed
+            && self.local_state_is_published()
             && let Some(mutation) = self.next_dispatchable_mutation()
             && let Some(account_id) = mutation
                 .server_targets
@@ -527,9 +533,7 @@ impl State {
         if *refresh_generation != self.mailbox_sync_generation {
             return;
         }
-        let delay = MAILBOX_SYNC_RETRY_DELAYS[self
-            .mailbox_sync_retry_attempt
-            .min(MAILBOX_SYNC_RETRY_DELAYS.len() - 1)];
+        let delay = retry_delay(self.mailbox_sync_retry_attempt);
         self.mailbox_sync_retry_attempt = self
             .mailbox_sync_retry_attempt
             .saturating_add(1)
@@ -605,6 +609,7 @@ impl State {
             pending_id: pending.id.clone(),
             notice,
             retry_at: None,
+            busy: false,
         });
         if self
             .mail_notice
@@ -639,6 +644,88 @@ impl State {
         self.send_hold = None;
         self.outgoing_mime = None;
         self.restore_cancelled_outbox()
+    }
+
+    pub(crate) fn retry_send_when_idle(&mut self) {
+        if let Some(hold) = self.send_hold.as_mut() {
+            hold.retry_at = Some(Instant::now() + BLOCKING_RETRY_INTERVAL);
+            hold.busy = true;
+        }
+    }
+
+    // Nothing reached the server, so sending again cannot deliver twice.
+    pub(crate) fn retry_send_later(&mut self, now: Instant) {
+        if self
+            .pending_send
+            .as_ref()
+            .is_none_or(|pending| pending.attempted)
+        {
+            return;
+        }
+        if let Some(hold) = self.send_hold.as_mut() {
+            hold.retry_at = Some(now + retry_delay(self.send_retry_attempt));
+            self.send_retry_attempt = self.send_retry_attempt.saturating_add(1);
+        }
+    }
+
+    // The change is still in the journal, and is checked against the server
+    // before it is made again.
+    pub(crate) fn retry_change_later(&mut self, now: Instant) {
+        if matches!(
+            self.mail_retry,
+            Some(MailIntent::ReconcileServerMutation { .. })
+        ) {
+            self.mail_retry_at = Some(now + retry_delay(self.mail_retry_attempt));
+            self.mail_retry_attempt = self.mail_retry_attempt.saturating_add(1);
+        }
+    }
+
+    fn retry_failed_change(&mut self) -> Task<Message> {
+        self.mail_retry_at = None;
+        if !matches!(
+            self.mail_retry,
+            Some(MailIntent::ReconcileServerMutation { .. })
+        ) {
+            return Task::none();
+        }
+        self.mail_retry = None;
+        self.mail_busy = false;
+        self.start_next_mail_operation()
+    }
+
+    pub(crate) fn retry_mail_if_due(&mut self, now: Instant) -> Task<Message> {
+        let change = if self.mail_retry_at.is_some_and(|due| due <= now) {
+            self.retry_failed_change()
+        } else {
+            Task::none()
+        };
+        Task::batch([change, self.retry_held_send_if_due(now)])
+    }
+
+    // The account's server has just answered: what failed without it need not
+    // wait for its time.
+    pub(crate) fn retry_after_sync(&mut self, account_id: &str) -> Task<Message> {
+        let change = if self.mail_retry_at.is_some()
+            && self
+                .mail_retry
+                .as_ref()
+                .is_some_and(|intent| intent.config().id == account_id)
+        {
+            self.retry_failed_change()
+        } else {
+            Task::none()
+        };
+        let send = if self.held_send().is_some_and(|hold| hold.retry_at.is_some())
+            && self
+                .pending_send
+                .as_ref()
+                .is_some_and(|pending| pending.account_id == account_id)
+        {
+            self.release_held_send()
+        } else {
+            Task::none()
+        };
+        Task::batch([change, send])
     }
 
     pub(crate) fn retry_held_send_if_due(&mut self, now: Instant) -> Task<Message> {
@@ -1181,6 +1268,10 @@ impl State {
     }
 }
 
+fn retry_delay(attempt: usize) -> Duration {
+    MAILBOX_SYNC_RETRY_DELAYS[attempt.min(MAILBOX_SYNC_RETRY_DELAYS.len() - 1)]
+}
+
 impl SendHold {
     // A restart finds only the saved mark: the message went out, or part of
     // it, and nobody knows whether the server took it.
@@ -1196,6 +1287,7 @@ impl SendHold {
                 can_cancel_outbox: true,
             },
             retry_at: None,
+            busy: false,
         }
     }
 }

@@ -409,7 +409,7 @@ impl State {
             && let Some(hold) = self.held_send()
         {
             // The mail worker is still ending what this close cancelled.
-            if hold.retry_at.is_some() && now < deadline {
+            if hold.busy && now < deadline {
                 return self.retry_held_send_if_due(now);
             }
             let reason = format!("{} {}", hold.notice.body, self.unsent_message_note());

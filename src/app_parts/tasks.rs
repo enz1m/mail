@@ -457,7 +457,8 @@ impl State {
                     .map(|(generation, now)| Message::MailboxSyncRetryTick(generation, now)),
             );
         }
-        if let Some(due) = self.held_send().and_then(|hold| hold.retry_at)
+        let send_due = self.held_send().and_then(|hold| hold.retry_at);
+        if let Some(due) = send_due.into_iter().chain(self.mail_retry_at).min()
             && self.close_settlement.is_none()
         {
             let wait = due
@@ -466,7 +467,7 @@ impl State {
             subs.push(
                 iced::time::every(wait)
                     .with(due)
-                    .map(|(_, now)| Message::HeldSendTick(now)),
+                    .map(|(_, now)| Message::MailRetryTick(now)),
             );
         }
         if !self.persistence_retries.is_empty()

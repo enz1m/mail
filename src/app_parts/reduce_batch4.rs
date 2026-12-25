@@ -208,12 +208,20 @@ impl State {
                             self.announce_new_mail(&account_id, mailbox, &before, had_cached);
                         }
                         self.reconcile_selection();
-                        self.mail_notice = None;
+                        let held = self.held_send().is_some();
+                        let retries = self.retry_after_sync(&account_id);
+                        if self.mail_retry.is_none() {
+                            self.mail_notice = None;
+                        }
                         self.attachment_reconcile_needed = true;
                         let cleanup = self.reconcile_attachment_store_task();
                         let next = self.start_next_mail_operation();
-                        let send = self.resume_saved_send();
-                        return Task::batch([cleanup, next, send]);
+                        let send = if held {
+                            Task::none()
+                        } else {
+                            self.resume_saved_send()
+                        };
+                        return Task::batch([retries, cleanup, next, send]);
                     }
                     Err(error) => {
                         self.local_state_error = Some(error);
@@ -364,8 +372,8 @@ impl State {
                             },
                             false,
                         );
-                        if retry_when_owner_drains && let Some(hold) = self.send_hold.as_mut() {
-                            hold.retry_at = Some(Instant::now() + BLOCKING_RETRY_INTERVAL);
+                        if retry_when_owner_drains {
+                            self.retry_send_when_idle();
                         }
                     }
                 }

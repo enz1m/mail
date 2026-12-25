@@ -310,3 +310,67 @@ fn closing_sends_the_waiting_message_first_and_stays_open_when_it_cannot() {
     assert_eq!(submits(), 2);
     assert!(state.pending_send.is_none());
 }
+
+#[test]
+fn a_change_and_a_message_that_failed_offline_go_out_once_the_server_answers() {
+    let mut state = production_state_for_mail_backend();
+    let config = loopback_account_config("acct-offline");
+    let credentials =
+        std::sync::Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
+    let stored = iced::futures::executor::block_on(credentials.set(
+        State::credential_key(&config),
+        Secret::new(b"generated-password".to_vec()),
+    ));
+    assert_eq!(stored, CredentialOutcome::Stored);
+    state.credential_store = CredentialStoreHandle(credentials);
+    state.credential_store_ready = true;
+    state.mail_backend = std::sync::Arc::new(RetryMailBackend::default());
+    let mut message = model::fixture::seed()
+        .messages
+        .into_iter()
+        .next()
+        .expect("generated message");
+    message.id = "imap-acct-offline-archive-71-9".to_owned();
+    message.account_id = config.id.clone();
+    message.location = MessageLocation::Mailbox(MailboxKind::Archive);
+    state.store.messages.push(message.clone());
+    state
+        .store
+        .accounts
+        .push(account_from_config(config.clone()));
+    state.active_account_id = config.id.clone();
+    state.perform_move(&[message.id], MailboxKind::Trash);
+    state.held_mutations.clear();
+    let save = state.save_local_state();
+    apply_task(&mut state, save);
+    assert!(state.mail_retry_at.is_some());
+
+    state.compose.open = true;
+    state.compose.from_account_id = config.id.clone();
+    state.compose.to = "recipient@example.com".to_owned();
+    state.compose.subject = "delivered".to_owned();
+    let queue = state.update(Message::SendCompose);
+    apply_task(&mut state, queue);
+    let toast = state.pending_undo_toast.expect("undo toast");
+    let send = state.update(Message::Toast(ToastEvent::Action(
+        toast.id,
+        SEND_NOW_ACTION.into(),
+    )));
+    apply_task(&mut state, send);
+    assert!(
+        state
+            .held_send()
+            .is_some_and(|hold| hold.retry_at.is_some())
+    );
+
+    let online = std::sync::Arc::new(SuccessfulMailBackend::default());
+    state.mail_backend =
+        std::sync::Arc::<crate::reducer_tests::SuccessfulMailBackend>::clone(&online);
+    let sync = state.queue_mailbox_sync(config, MailboxKind::Inbox);
+    apply_task(&mut state, sync);
+    let calls = online.calls.lock().expect("mail calls lock").clone();
+    let count = |name| calls.iter().filter(|call| **call == name).count();
+    assert_eq!((count("mutate"), count("submit")), (1, 1), "{calls:?}");
+    assert!(state.pending_server_mutations.is_empty());
+    assert!(state.pending_send.is_none());
+}

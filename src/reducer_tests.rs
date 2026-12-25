@@ -115,7 +115,7 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
         &self,
         generation: u64,
         request: backend::curl_backend::SyncRequest,
-        _mailbox: MailboxKind,
+        mailbox: MailboxKind,
     ) -> backend::curl_backend::MailOperation {
         self.assert_secret(&request.secret);
         self.calls.lock().expect("mail calls lock").push("sync");
@@ -129,7 +129,7 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
                 missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: request.config.id,
-                mailbox: MailboxKind::Inbox,
+                mailbox,
                 uid_validity: 1,
                 sync_generation: generation,
                 coverage: backend::curl_backend::SyncCoverage::Complete,
@@ -426,7 +426,7 @@ impl backend::curl_backend::MailBackend for RetryMailBackend {
         backend::curl_backend::ready_operation(
             generation,
             Err(backend::curl_backend::MailFailure::for_test(
-                backend::curl_backend::MailFailureKind::Unavailable,
+                backend::curl_backend::MailFailureKind::Network,
             )),
         )
     }

@@ -319,6 +319,8 @@ pub(crate) struct SendHold {
     pub(crate) pending_id: String,
     pub(crate) notice: MailNotice,
     pub(crate) retry_at: Option<Instant>,
+    // Only Mail's own work is in the way.
+    pub(crate) busy: bool,
 }
 
 #[derive(Clone, Debug)]

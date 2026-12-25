@@ -554,7 +554,9 @@ impl State {
             candidate_state,
             fetched_payloads,
         });
-        self.mail_notice = None;
+        if self.mail_retry.is_none() {
+            self.mail_notice = None;
+        }
         self.save_sync_adoption()
     }
 
@@ -937,6 +939,8 @@ impl State {
                 self.pending_server_mutations
                     .retain(|pending| pending.id != outcome.mutation_id);
                 self.mail_retry = None;
+                self.mail_retry_at = None;
+                self.mail_retry_attempt = 0;
                 self.mail_notice = stale_identity.then(|| MailNotice {
                     title: crate::l10n::tr("Mailbox identity changed"),
                     body: "The saved UIDVALIDITY no longer matches the server. No mutation command was sent; stale local messages were removed for synchronization."
@@ -982,6 +986,7 @@ impl State {
                     return self.start_next_mail_operation();
                 }
                 self.send_attempt = None;
+                self.send_retry_attempt = 0;
                 if self.commit_pending_send() {
                     self.mail_notice = Some(MailNotice {
                         title: crate::l10n::tr("Message sent"),
@@ -1096,6 +1101,13 @@ impl State {
                     backend::curl_backend::MailFailureKind::DeliveryUncertain
                         | backend::curl_backend::MailFailureKind::MutationUncertain
                 );
+                let unreachable = matches!(
+                    error.kind,
+                    backend::curl_backend::MailFailureKind::Network
+                        | backend::curl_backend::MailFailureKind::Timeout
+                );
+                let change_unconfirmed =
+                    error.kind == backend::curl_backend::MailFailureKind::MutationUncertain;
                 let notice = if uncertain {
                     // The durable Outbox or IMAP journal remains authoritative
                     // when cancellation or transport failure races the wire.
@@ -1128,17 +1140,24 @@ impl State {
                             | backend::curl_backend::MailFailureKind::WorkerPanicked
                     );
                     self.hold_send(notice, uncertain);
-                    if retry_when_owner_drains && let Some(hold) = self.send_hold.as_mut() {
-                        hold.retry_at = Some(Instant::now() + BLOCKING_RETRY_INTERVAL);
+                    if retry_when_owner_drains {
+                        self.retry_send_when_idle();
+                    } else if unreachable {
+                        self.retry_send_later(Instant::now());
                     }
                     return self.start_next_mail_operation();
                 }
                 self.mail_notice = Some(notice);
+                let change = matches!(&intent, MailIntent::ReconcileServerMutation { .. });
                 self.mail_retry = Some(intent);
-                // `mail_busy` is the auto-retry gate for `Busy` alone; every
-                // other failure, including uncertain delivery, waits for an
-                // explicit user Retry.
+                if unreachable || change_unconfirmed {
+                    self.retry_change_later(Instant::now());
+                }
+                // `mail_busy` is the auto-retry gate for `Busy` alone.
                 self.mail_busy = retry_when_owner_drains;
+                if change && !retry_when_owner_drains {
+                    return self.start_next_mail_operation();
+                }
                 Task::none()
             }
         }

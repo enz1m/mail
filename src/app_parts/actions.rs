@@ -1082,7 +1082,7 @@ impl State {
             | Message::CancelMailOperation
             | Message::RetryHeldSend
             | Message::CancelHeldSend
-            | Message::HeldSendTick(..)
+            | Message::MailRetryTick(..)
             | Message::PrintMessage(..)
             | Message::PrintFinished(..)
             | Message::DismissMailNotice
