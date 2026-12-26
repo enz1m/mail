@@ -30,6 +30,15 @@
   <icon type="stock">dev.enzim.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.31" date="2026-12-23">
+      <description><p>Adding an account, editing it and mail rules open in their own windows. A message's sender, recipients, subject and preview line up. Recipient suggestions no longer cover the subject. Search on the desktop also finds your messages. Settings has a sidebar with its pages. Everything in the app grows with the text size you choose in Settings. Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining. The new texts are available in all supported languages.</p></description>
+    </release>
+    <release version="0.1.30" date="2026-12-22">
+      <description><p>The Back button is now inside the server setup form when you add an account.</p></description>
+    </release>
+    <release version="0.1.29" date="2026-12-20">
+      <description><p>Add Assistant tools to search, mark read, move, and delete emails.</p></description>
+    </release>
     <release version="0.1.24" date="2026-12-16"><description><p>Screen readers can now see and read the app.</p></description></release>
     <release version="0.1.23" date="2026-12-16"><description><p>The app command is now enzim-mail, and integration with the desktop uses the dev.enzim service names.</p></description></release>
     <release version="0.1.22" date="2026-12-15"><description><p>The app ID is now dev.enzim.Mail.</p></description></release>

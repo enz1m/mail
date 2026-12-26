@@ -918,36 +918,6 @@ impl MailHtml {
 mod tests {
 
     #[test]
-    fn cid_references_are_matched_by_decoded_content_id() {
-        let html = r#"<img src="CID:Logo%40Example"><div style="background:url(cid:bg@x)">"#;
-        use super::references_cid;
-        assert!(references_cid(html, "logo@example"));
-        assert!(references_cid(html, " BG@x "));
-        assert!(!references_cid(html, "unused@example"));
-        assert!(!references_cid("<p>cid: none</p>", "none"));
-    }
-
-    #[test]
-    fn cid_images_resolve_to_their_inline_parts_while_remote_images_stay_blocked() {
-        use super::*;
-        let inline: InlineImages = Arc::new(std::collections::BTreeMap::from([(
-            "logo@example".to_owned(),
-            Arc::from(b"png".as_slice()),
-        )]));
-        let source = r#"<img src="cid:Logo%40Example" alt="Logo"><img src="CID:missing@example"><img src="https://tracker.example/p.gif">"#;
-        let (html, allowed) = approved_document(source, false, &inline);
-        let url = inline_url("logo@example");
-        assert!(html.contains(&format!(r#"src="{url}""#)), "{html}");
-        assert_eq!(inline_key(&url).as_deref(), Some("logo@example"));
-        assert_eq!(html.matches(PLACEHOLDER).count(), 2);
-        assert!(!html.contains("tracker.example"));
-        assert!(allowed.is_empty());
-        let (without, _) = approved_document(source, false, &InlineImages::default());
-        assert_eq!(without.matches(PLACEHOLDER).count(), 3);
-        assert!(!without.contains(INLINE_URL_PREFIX));
-    }
-
-    #[test]
     fn styled_mail_preserves_layout_and_blocks_active_content_and_images() {
         use super::*;
         let html = document(

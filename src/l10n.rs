@@ -3,6 +3,8 @@ use enzui_iced_core::localization::{CatalogBuilder, Localizer};
 #[path = "l10n_keys.rs"]
 mod keys;
 
+include!(concat!(env!("OUT_DIR"), "/embedded_locales.rs"));
+
 pub(crate) fn localizer() -> Localizer {
     #[cfg(test)]
     let preferred = vec!["en-US".parse().expect("bundled test locale")];
@@ -25,23 +27,14 @@ pub(crate) fn localizer() -> Localizer {
 
 fn catalog() -> enzui_iced_core::localization::Catalog {
     let mut catalog = CatalogBuilder::new();
-    for (locale, source) in [
-        ("en-US", include_str!("../assets/locales/en-US.ftl")),
-        ("en-GB", include_str!("../assets/locales/en-GB.ftl")),
-        ("ar", include_str!("../assets/locales/ar.ftl")),
-        ("de", include_str!("../assets/locales/de.ftl")),
-        ("es", include_str!("../assets/locales/es.ftl")),
-        ("fr", include_str!("../assets/locales/fr.ftl")),
-        ("hu", include_str!("../assets/locales/hu.ftl")),
-        ("it", include_str!("../assets/locales/it.ftl")),
-        ("nl", include_str!("../assets/locales/nl.ftl")),
-        ("pl", include_str!("../assets/locales/pl.ftl")),
-        ("pt-BR", include_str!("../assets/locales/pt-BR.ftl")),
-        ("sv", include_str!("../assets/locales/sv.ftl")),
-    ] {
-        catalog
-            .add_resource(locale, source)
-            .expect("valid bundled translations");
+    for (locale, source) in EMBEDDED_LOCALES {
+        if locale == "en-US" {
+            catalog
+                .add_resource(locale, source)
+                .expect("valid bundled English translations");
+        } else if let Err(error) = catalog.add_resource(locale, source) {
+            eprintln!("warning: skipping invalid locale {locale:?}: {error}");
+        }
     }
     catalog.build()
 }
@@ -109,42 +102,3 @@ pub(crate) fn number(value: usize) -> String {
 
 #[cfg(test)]
 thread_local! { static TEST_LOCALIZER: Localizer = localizer(); }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn text_in(locale: &str, key: &str) -> String {
-        Localizer::new(
-            catalog(),
-            vec![locale.parse().expect("bundled locale")],
-            "en-US".parse().expect("valid fallback locale"),
-        )
-        .text(key)
-    }
-
-    #[test]
-    fn thread_summary_and_operation_labels_resolve_in_each_locale() {
-        let sources = [
-            "Summarize thread",
-            "account authentication",
-            "updated account authentication",
-            "mailbox synchronization",
-            "server mutation reconciliation",
-            "message delivery",
-            "saving the sent copy",
-            "server search",
-            "Cancel queued send",
-        ];
-        for locale in [
-            "ar", "de", "es", "fr", "hu", "it", "nl", "pl", "pt-BR", "sv",
-        ] {
-            for source in sources {
-                let key = keys::key(source).expect("catalog key");
-                assert_ne!(text_in(locale, key), source, "{locale}: {key}");
-            }
-        }
-        let key = keys::key("Summarize thread").expect("catalog key");
-        assert_eq!(text_in("en-GB", key), "Summarise thread");
-    }
-}

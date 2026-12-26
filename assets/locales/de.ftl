@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = Ein geladenes Postfach gehört zu einem veralteten Abgleich.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = Am Ziel existiert bereits eine Datei. Wählen Sie ein anderes Ziel.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = Ein Mail-Vorgang wurde vor Ablauf der Schließfrist nicht beendet.
 mail-a-safe-attachment-identity-could-not-be-created = Eine sichere Anhangidentität konnte nicht erstellt werden.
 mail-account-not-added = Account nicht hinzugefügt
 mail-account-not-removed = Account nicht entfernt
@@ -28,7 +27,7 @@ mail-all = Alle
 mail-all-drafts = Alle Entwürfe
 mail-all-flagged = Alle markierten Nachrichten
 mail-all-inbox = Alle Posteingänge
-mail-all-label = alle
+mail-all-label = Alle Bedingungen
 mail-all-mailboxes = Alle Postfächer
 mail-all-sent = Alle gesendeten Nachrichten
 mail-allow-by-default = Standardmäßig erlauben
@@ -36,7 +35,7 @@ mail-allow-once = Einmal erlauben
 mail-always-allow = Immer erlauben
 mail-always-block = Immer blockieren
 mail-always-block-strip-images = Immer blockieren (Bilder entfernen)
-mail-any = beliebige
+mail-any = Eine der Bedingungen
 mail-append-signature-to-new-messages = Signatur an neue Nachrichten anhängen
 mail-apply-rules = Regeln anwenden
 mail-archive = Archiv
@@ -107,7 +106,6 @@ mail-copy-name-and-email = Name und E-Mail kopieren
 mail-copy-seen-by-everyone = Für alle sichtbare Kopie
 mail-could-not-finish-saving-before-close = Speichern konnte vor dem Schließen nicht abgeschlossen werden
 mail-could-not-remove-account-credential = Zugangsdaten des Accounts konnten nicht entfernt werden
-mail-could-not-safely-close = Sicheres Schließen nicht möglich
 mail-could-not-save-privacy-settings = Datenschutzeinstellungen konnten nicht gespeichert werden
 mail-could-not-save-reading-settings = Leseeinstellungen konnten nicht gespeichert werden
 mail-could-not-save-rules = Regeln konnten nicht gespeichert werden
@@ -141,10 +139,10 @@ mail-drafts = Entwürfe
 mail-edit-account = Account bearbeiten
 mail-edit-draft = Entwurf bearbeiten
 mail-edit-rule = Regel bearbeiten
+mail-email = E-Mail
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = E-Mail-Links können ihr tatsächliches Ziel verbergen. Diese Adresse in Ihrer Standardanwendung öffnen?
 mail-ends-with = endet mit
 mail-enter-an-account-password = Geben Sie ein Account-Passwort ein.
-mail-enter-your-email-address = Geben Sie Ihre E-Mail-Adresse ein
 mail-exchange = Exchange
 mail-family-pictures = Familienbilder
 mail-favorites = Favoriten
@@ -215,6 +213,7 @@ mail-mark-as-read-label = Als gelesen markieren
 mail-mark-as-unread = Als ungelesen markieren
 mail-mark-as-unread-label = Als ungelesen markieren
 mail-mark-read-unread = Als gelesen / ungelesen markieren
+mail-match = Übereinstimmung
 mail-message = Nachricht
 mail-message-accepted-local-copy-pending = Nachricht angenommen; lokale Kopie ausstehend
 mail-message-format = Nachrichtenformat: { $format }
@@ -243,7 +242,6 @@ mail-new-rule = Neue Regel
 mail-next-conversation = Nächste Konversation
 mail-next-week = Nächste Woche
 mail-no-account-selected = Kein Account ausgewählt.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Noch keine Accounts. Fügen Sie oben einen hinzu, um Nachrichten zu empfangen.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = Kein Anhang hinzugefügt: Eine Datei ist größer als 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = Kein Anhang hinzugefügt: Die Grenze von 10 Dateien würde überschritten.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = Kein Anhang hinzugefügt: Die Nachricht würde 50 MiB überschreiten.
@@ -301,7 +299,6 @@ mail-reply-ctrl-enter-to-send = Antworten… (Strg+Eingabe zum Senden)
 mail-retry = Erneut versuchen
 mail-retry-or-cancel-the-current-mail-operation-first = Versuchen Sie den aktuellen Mail-Vorgang erneut oder brechen Sie ihn zuerst ab.
 mail-retry-or-cancel-the-queued-message-before-composing-another = Versuchen Sie den Versand erneut oder verwerfen Sie die wartende Nachricht, bevor Sie eine neue verfassen.
-mail-retry-saving = Speichern erneut versuchen
 mail-rich = Formatiert
 mail-rich-text = Formatierter Text
 mail-rule-name = Regelname
@@ -321,7 +318,6 @@ mail-save-draft = Entwurf speichern
 mail-save-file = { $file } speichern
 mail-save-rule = Regel speichern
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Gespeicherte Account-Kennungen sind inkonsistent. Stellen Sie gültige lokale Daten wieder her, bevor Sie einen weiteren Account hinzufügen.
-mail-saving-did-not-finish-before-the-close-deadline = Das Speichern wurde vor Ablauf der Schließfrist nicht abgeschlossen.
 mail-saving-draft-locally = Entwurf wird lokal gespeichert…
 mail-saving-outbox = Postausgang wird gespeichert
 mail-saving-the-credential-transition-before-contacting-the-keyring = Änderung der Zugangsdaten wird vor dem Zugriff auf den Schlüsselbund gespeichert…
@@ -355,6 +351,7 @@ mail-server-search-count = { $count ->
     [one] { $count } weitere Nachricht vom Server.
    *[other] { $count } weitere Nachrichten vom Server.
     }
+mail-server-settings = Servereinstellungen
 mail-settings = Einstellungen
 mail-settling-mail-operations-and-saving-data-before-closing = Mail-Vorgänge werden abgeschlossen und Daten vor dem Schließen gespeichert…
 mail-shortcuts = Tastenkombinationen
@@ -462,8 +459,6 @@ mail-move-count = { $count ->
 mail-remove-account-body = { $name } ({ $email }) entfernen? Lokale Nachrichten, Entwürfe, wartende Ausgangsnachrichten, Kontoeinstellungen und Zugangsdaten im Schlüsselbund werden unwiderruflich gelöscht.
 mail-block-sender-body = { $address } blockieren? Nachrichten dieses Absenders laden niemals externe Inhalte. Sie können dies in den erweiterten Einstellungen aufheben.
 
-mail-settings-for = Einstellungen für { $value }
-
 mail-settings-not-found = Keine Einstellungen für { $value } gefunden. Geben Sie die Server Ihres Anbieters ein.
 
 mail-provider-sign-in-info = { $value } meldet Sie im Browser an. Mail erhält Ihr Passwort niemals.
@@ -547,26 +542,6 @@ mail-rule-accessible-name = Regel { $name }
 mail-from-address = Von: { $address }
 
 mail-sign-in-first = Melden Sie sich zuerst bei { $provider } an.
-
-mail-notice-local-mail-state-summary = Lokaler Mailzustand: { $summary }.
-
-mail-notice-preferences-summary = Einstellungen: { $summary }.
-
-mail-notice-keyboard-shortcuts-summary = Tastenkürzel: { $summary }.
-
-mail-notice-local-mail-state = Lokaler Mailzustand: { $value1 }.
-
-mail-notice-preferences = Einstellungen: { $value1 }.
-
-mail-notice-keyboard-shortcuts-kind = Tastenkürzel: { $kind }.
-
-mail-notice-local-mail-state-was-not-saved = Der lokale Mailzustand wurde nicht gespeichert. { $value1 }.
-
-mail-notice-preferences-were-not-saved = Die Einstellungen wurden nicht gespeichert. { $value1 }.
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = Die Tastenkürzel wurden nicht gespeichert. { $kind }.
-
-mail-notice-could-not-safely-close-error = Sicheres Schließen fehlgeschlagen. { $error }
 
 mail-notice-could-not-complete = Vorgang fehlgeschlagen: { $value1 }
 
@@ -682,11 +657,6 @@ mail-local-read-only = Lokale Nachrichten sind bis zur Reparatur schreibgeschüt
 
 mail-no-subject = (ohne Betreff)
 
-mail-close-pending-operations = { $count ->
-        [one] Ein Hintergrundvorgang lief beim Ablauf der Frist zum Schließen noch.
-       *[other] { $count } Hintergrundvorgänge liefen beim Ablauf der Frist zum Schließen noch.
-    }
-
 mail-search-mail = E-Mails durchsuchen…
 mail-no-matching-messages = Keine passenden Nachrichten
 
@@ -749,7 +719,7 @@ mail-microsoft-sign-in-unavailable = Microsoft-Anmeldung nicht verfügbar
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com-, Hotmail- und Microsoft 365-Konten erlauben nur die Anmeldung bei Microsoft im Browser. Dieser Build von Mail hat keine Microsoft-Anmeldung, daher können diese Konten nicht hinzugefügt werden.
 
-mail-password-storage-notice = Im Systemschlüsselbund gespeichert, nie im lokalen Zustand von Mail.
+mail-password-storage-notice = In Ihrem Schlüsselbund gespeichert.
 
 mail-provider-sign-in-next = Im nächsten Schritt meldet { $value } Sie im Browser an. Mail erhält Ihr Passwort niemals.
 

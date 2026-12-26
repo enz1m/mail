@@ -6,7 +6,6 @@ impl State {
             Message::SetAutoDeclineReadReceipts(on) => {
                 self.privacy.get_mut().auto_decline_read_receipts = on;
             }
-            Message::TogglePrivacyAdvanced(on) => self.settings.privacy_advanced_expanded = on,
             Message::ToggleAllowListExpanded(on) => self.settings.allow_list_expanded = on,
             Message::ToggleBlockListExpanded(on) => self.settings.block_list_expanded = on,
             Message::AllowInputEdited(v) => self.settings.allow_input = v,
@@ -98,6 +97,7 @@ impl State {
                     self.store.mark_dirty();
                 }
             }
+            Message::AccountDialog(event) => return self.reduce_account_dialog(event),
             Message::BeginAddAccount => {
                 self.settings.select_tab(SettingsTab::Accounts);
                 self.settings.add_account.begin();
@@ -163,8 +163,14 @@ impl State {
             Message::AddAccountContinue => {
                 self.end_oauth_sign_in();
                 let add = &mut self.settings.add_account;
-                if add.continue_to_configure() && add.detected_preset().is_none() {
-                    return self.look_up_servers();
+                if add.continue_to_configure() {
+                    let look_up = add.detected_preset().is_none();
+                    let focus = focus_field(crate::settings_view::ADD_ACCOUNT_SERVER_ID);
+                    return if look_up {
+                        Task::batch([self.look_up_servers(), focus])
+                    } else {
+                        focus
+                    };
                 }
             }
             Message::AddAccountServersFound(generation, found) => {
@@ -173,6 +179,7 @@ impl State {
             Message::AddAccountBack => {
                 self.end_oauth_sign_in();
                 self.settings.add_account.back_to_email();
+                return focus_field(crate::settings_view::ADD_ACCOUNT_NAME_ID);
             }
             Message::AddAccountFieldEdited(field, v) => {
                 if matches!(
@@ -485,4 +492,8 @@ impl State {
         }
         Task::none()
     }
+}
+
+fn focus_field(id: &'static str) -> Task<Message> {
+    iced::widget::operation::focus(iced::advanced::widget::Id::new(id))
 }

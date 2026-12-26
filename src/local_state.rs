@@ -56,6 +56,7 @@ pub(crate) struct LocalStateToken {
     store_generation: u64,
     sync_adoption_revision: u64,
     pending_send_id: Option<String>,
+    pending_send_attempted: bool,
     next_message_ordinal: u64,
     next_account_ordinal: u64,
     active_account_id: String,
@@ -125,13 +126,7 @@ impl LocalState {
                     message
                         .body_html
                         .as_deref()
-                        .map(|html| {
-                            let rendered = crate::model::html::sanitize_and_render_html(
-                                html,
-                                crate::model::html::SanitizeOptions::SAFE,
-                            );
-                            crate::model::html::blocks_to_preview(&rendered.blocks)
-                        })
+                        .map(crate::model::html::safe_preview_from_html)
                         .unwrap_or_default()
                 } else {
                     message.body.clone()
@@ -260,6 +255,7 @@ impl LocalState {
             store_generation: store.generation(),
             sync_adoption_revision,
             pending_send_id: pending_send.map(|pending| pending.id.clone()),
+            pending_send_attempted: pending_send.is_some_and(|pending| pending.attempted),
             next_message_ordinal,
             next_account_ordinal,
             active_account_id: active_account_id.to_owned(),

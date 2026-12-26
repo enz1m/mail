@@ -11,6 +11,12 @@ pub(crate) enum RuleDialog {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AccountDialog {
+    Add,
+    Edit,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum MessageDialog {
     Move,
     Snooze,
@@ -100,14 +106,15 @@ impl State {
         iced::widget::operation::focus(crate::compose_view::compose_body_id())
     }
 
+    // Match the dialogs to the state they show.
     // Tear down lifecycles whose host disappeared without a dismissal event,
     // without restoring an invoker.
-    pub(crate) fn close_missing_modal_hosts(&mut self) -> Option<Task<Message>> {
-        let mut closes = Vec::new();
+    pub(crate) fn sync_modal_hosts(&mut self) -> Option<Task<Message>> {
+        let mut tasks = Vec::new();
         if !self.compose.open
             && let Some(lifecycle) = self.compose_focus.take()
         {
-            closes.push(lifecycle.close_for_host::<Message>().into_task());
+            tasks.push(lifecycle.close_for_host::<Message>().into_task());
         }
         if self.pending_move_targets.is_empty() {
             self.message_dialogs.close(&MessageDialog::Move);
@@ -118,12 +125,34 @@ impl State {
         if !self.settings.open
             && let Some(lifecycle) = self.settings_focus.take()
         {
-            closes.push(lifecycle.close_for_host::<Message>().into_task());
+            tasks.push(lifecycle.close_for_host::<Message>().into_task());
         }
         if !self.shortcuts_open
             && let Some(lifecycle) = self.shortcuts_focus.take()
         {
-            closes.push(lifecycle.close_for_host::<Message>().into_task());
+            tasks.push(lifecycle.close_for_host::<Message>().into_task());
+        }
+        for (key, wanted, invoker) in [
+            (
+                AccountDialog::Add,
+                self.settings.add_account.open,
+                crate::settings_view::add_account_invoker_id(),
+            ),
+            (
+                AccountDialog::Edit,
+                self.settings.edit_account.account_id.is_some(),
+                crate::settings_view::edit_account_invoker_id(),
+            ),
+        ] {
+            let wanted = wanted && self.settings.open;
+            if wanted && !self.account_dialogs.is_open(&key) {
+                tasks.push(self.account_dialogs.open(key, Some(invoker)));
+            } else if !wanted && self.account_dialogs.is_open(&key) {
+                let (_, focus) = self
+                    .account_dialogs
+                    .dismiss(&key, DismissCause::CloseButton);
+                tasks.push(focus);
+            }
         }
         if !self.rules_ui.open {
             self.rule_dialogs.close(&RuleDialog::List);
@@ -140,9 +169,9 @@ impl State {
         if self.bulk.pending_empty.is_none()
             && let Some(lifecycle) = self.empty_confirm_focus.take()
         {
-            closes.push(lifecycle.close_for_host::<Message>().into_task());
+            tasks.push(lifecycle.close_for_host::<Message>().into_task());
         }
-        (!closes.is_empty()).then(|| Task::batch(closes))
+        (!tasks.is_empty()).then(|| Task::batch(tasks))
     }
 
     pub(crate) fn toggle_shortcuts_focus(&mut self) -> Task<Message> {
@@ -246,6 +275,19 @@ impl State {
             }
         }
         focus
+    }
+
+    pub(crate) fn reduce_account_dialog(
+        &mut self,
+        event: enzui_iced_widgets::modal_host::DialogEvent<AccountDialog>,
+    ) -> Task<Message> {
+        match (event.key(), event.dismissal()) {
+            // A stray press outside must not discard what was typed.
+            (_, Some(DismissCause::Scrim)) => Task::none(),
+            (Some(AccountDialog::Add), Some(_)) => self.update_impl(Message::CancelAddAccount),
+            (Some(AccountDialog::Edit), Some(_)) => self.update_impl(Message::CancelEditAccount),
+            _ => self.account_dialogs.update(event).1,
+        }
     }
 
     pub(crate) fn arm_settings_focus(&mut self) -> Task<Message> {

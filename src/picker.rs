@@ -3,9 +3,6 @@
 //! The portal backend is session-owned because it is not `Send`; completion is
 //! driven by its event signal rather than frame polling.
 
-#[cfg(test)]
-use enzui_iced_widgets::file_chooser::PortalBackend;
-
 use enzui_iced_widgets::file_chooser::{
     CancelReason, ChooserOptions, ChooserParent, ChooserSession, FileResult, PortalOperation,
     PortalOutcome, PortalWake,
@@ -178,18 +175,6 @@ impl Picker {
         }
     }
 
-    #[cfg(test)]
-    pub(crate) fn with_backend(backend: Box<dyn PortalBackend>) -> Self {
-        Self {
-            session: ChooserSession::with_backend(backend),
-            target: None,
-            generation: 0,
-            parent_request: None,
-            #[cfg(not(test))]
-            exports: export_pool(),
-        }
-    }
-
     /// The in-app (phone) chooser is on screen
     pub(crate) fn fallback_is_open(&self) -> bool {
         self.session.is_fallback_open()
@@ -207,10 +192,6 @@ impl Picker {
         let Some(generation) = self.generation.checked_add(1) else {
             return Err(PortalOutcome::Failed);
         };
-        #[cfg(test)]
-        if tests::backend_construction_is_forced_to_fail() {
-            return Err(PortalOutcome::Unavailable);
-        }
         self.cancel(CancelReason::Application);
         self.session
             .start(target.clone(), target.operation(), target.options())?;
@@ -283,91 +264,5 @@ impl crate::State {
         }
         #[cfg(not(test))]
         self.attach_chooser.request(target)
-    }
-}
-
-#[cfg(test)]
-pub(crate) mod tests {
-
-    use std::sync::atomic::{AtomicBool, Ordering};
-    use std::sync::{Arc, Mutex};
-
-    static FORCE_BACKEND_FAILURE: AtomicBool = AtomicBool::new(false);
-
-    pub(super) fn backend_construction_is_forced_to_fail() -> bool {
-        FORCE_BACKEND_FAILURE.load(Ordering::Relaxed)
-    }
-
-    use enzui_iced_widgets::file_chooser::{
-        BackendError, BackendReply, CancelReason, ChooserOptions, ParentHandle, PortalBackend,
-        PortalOperation, PortalResponse, RequestId,
-    };
-
-    #[derive(Debug, Default)]
-    pub(crate) struct StartLog {
-        pub(crate) started: Vec<PortalOperation>,
-        pub(crate) closes: usize,
-    }
-
-    pub(crate) struct ScriptedBackend {
-        log: Arc<Mutex<StartLog>>,
-
-        reply: Option<BackendReply>,
-        next_id: u64,
-    }
-
-    impl ScriptedBackend {
-        fn silent() -> Self {
-            Self {
-                log: Arc::new(Mutex::new(StartLog::default())),
-                reply: None,
-                next_id: 0,
-            }
-        }
-
-        pub(crate) fn replying(response: PortalResponse, uris: Vec<String>) -> Self {
-            Self {
-                reply: Some(BackendReply { response, uris }),
-                ..Self::silent()
-            }
-        }
-
-        pub(crate) fn completed(uris: Vec<String>) -> Self {
-            Self::replying(PortalResponse::Success, uris)
-        }
-
-        pub(crate) fn log(&self) -> Arc<Mutex<StartLog>> {
-            Arc::clone(&self.log)
-        }
-    }
-
-    impl PortalBackend for ScriptedBackend {
-        fn start(&mut self, operation: PortalOperation) -> Result<RequestId, BackendError> {
-            self.start_with_options(operation, &ChooserOptions::new(), &ParentHandle::none())
-        }
-
-        fn start_with_options(
-            &mut self,
-            operation: PortalOperation,
-            _options: &ChooserOptions,
-            _parent: &ParentHandle,
-        ) -> Result<RequestId, BackendError> {
-            self.next_id += 1;
-            let mut log = self.log.lock().map_err(|_| BackendError::Failed)?;
-            log.started.push(operation);
-            Ok(RequestId::new(self.next_id))
-        }
-
-        fn poll_reply(&mut self, _id: RequestId) -> Option<BackendReply> {
-            self.reply.take()
-        }
-
-        fn close(&mut self, _id: RequestId, _reason: CancelReason) {
-            self.log.lock().unwrap().closes += 1;
-        }
-
-        fn describe(&self) -> String {
-            "scripted (in-process, no D-Bus)".to_owned()
-        }
     }
 }

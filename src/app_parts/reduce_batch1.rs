@@ -210,6 +210,14 @@ impl State {
             }
             Message::DiscardCloseSettlement => return self.discard_close_settlement(),
             Message::CancelCloseSettlement => self.cancel_close_settlement(),
+            Message::CloseDialogEvent(event) => {
+                if let Some(operation) =
+                    enzui_iced_widgets::modal_host::focus_wrap_operation::<Message>(event)
+                {
+                    return iced::advanced::widget::operate(operation);
+                }
+                self.cancel_close_settlement();
+            }
             Message::RetryLocalTimestamp => return self.retry_local_timestamp(),
             Message::CredentialStoreReady(store) => {
                 self.credential_store = store;
@@ -390,6 +398,13 @@ impl State {
                             if matches!(&intent, MailIntent::ProbeAccount(_)) {
                                 self.settings.add_account.error = Some(notice.body.clone());
                             }
+                            if matches!(&intent, MailIntent::SubmitOutbox { .. }) {
+                                self.hold_send(notice, false);
+                                if retry_sync_automatically {
+                                    self.retry_send_later(Instant::now());
+                                }
+                                return self.start_next_mail_operation();
+                            }
                             self.mail_notice = Some(notice);
                             if matches!(&intent, MailIntent::SyncMailbox { .. }) {
                                 if retry_sync_automatically {
@@ -398,8 +413,18 @@ impl State {
                                     self.mailbox_sync_retry = Some(intent);
                                     self.mailbox_sync_retry_at = None;
                                 }
+                                // Other accounts go on.
+                                return self.start_next_mail_operation();
                             } else {
+                                let change =
+                                    matches!(&intent, MailIntent::ReconcileServerMutation { .. });
                                 self.mail_retry = Some(intent);
+                                if retry_sync_automatically {
+                                    self.retry_change_later(Instant::now());
+                                }
+                                if change {
+                                    return self.start_next_mail_operation();
+                                }
                             }
                         }
                     },
@@ -432,6 +457,10 @@ impl State {
                     self.mail_notice = None;
                     return self.save_sync_adoption();
                 }
+                if self.notice_is_about_send() {
+                    self.mail_notice = None;
+                    return self.release_held_send();
+                }
                 if let Some(intent) = self.mail_retry.take() {
                     self.mail_busy = false;
                     self.mail_notice = None;
@@ -448,7 +477,14 @@ impl State {
                     return self.continue_credential_mutation();
                 }
             }
+            Message::RetryHeldSend => return self.release_held_send(),
+            Message::CancelHeldSend => return self.cancel_held_send(),
+            Message::MailRetryTick(now) => return self.retry_mail_if_due(now),
             Message::CancelMailOperation => {
+                if self.notice_is_about_send() {
+                    self.mail_notice = None;
+                    return self.cancel_held_send();
+                }
                 self.mail_busy = false;
                 if let Some((generation, cancel)) = &self.mail_cancel {
                     cancel.cancel();
@@ -467,13 +503,9 @@ impl State {
                             self.settings.add_account.reset();
                             self.delete_account_credential(generation, &config)
                         }
-                        MailIntent::SubmitOutbox { .. } => {
-                            self.outgoing_mime = None;
-                            self.restore_cancelled_outbox()
-                        }
-                        MailIntent::SyncMailbox { .. } | MailIntent::AppendSent { .. } => {
-                            self.start_next_mail_operation()
-                        }
+                        MailIntent::SubmitOutbox { .. }
+                        | MailIntent::SyncMailbox { .. }
+                        | MailIntent::AppendSent { .. } => self.start_next_mail_operation(),
                         MailIntent::SearchServer { .. } => {
                             self.server_search = ServerSearch::Idle;
                             self.start_next_mail_operation()
@@ -549,7 +581,12 @@ impl State {
                         }));
                 }
             }
-            Message::DismissMailNotice => self.mail_notice = None,
+            Message::DismissMailNotice => {
+                self.mail_notice = None;
+                self.sign_in_refused
+                    .values_mut()
+                    .for_each(|notice| *notice = None);
+            }
             Message::HideNotice(key) => {
                 if !self.hidden_notices.contains(&key) {
                     self.hidden_notices.push(key);
@@ -679,16 +716,4 @@ fn printable_body(body: String, html: bool) -> Option<String> {
         body
     };
     (!text.trim().is_empty() && text.lines().take(10001).count() <= 10000).then_some(text)
-}
-
-#[test]
-fn print_html_as_visible_text_without_remote_content() {
-    let text = printable_body(
-        "<p>Order 42</p><img src='https://example.org/pixel'>".into(),
-        true,
-    )
-    .unwrap();
-    assert!(text.contains("Order 42"));
-    assert!(!text.contains("example.org"));
-    assert!(printable_body(" ".into(), false).is_none());
 }

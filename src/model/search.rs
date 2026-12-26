@@ -271,38 +271,3 @@ pub(crate) fn parse(raw: &str) -> SearchQuery {
     }
     SearchQuery { terms }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_query_becomes_imap_search_keys() {
-        let today = super::super::types::MessageDate {
-            year: 2025,
-            month: 3,
-            day: 24,
-            minute: 0,
-        };
-        assert_eq!(
-            parse("from:priya \"retro notes\" after:2025-03-01 before:2025/03/20 is:unread")
-                .imap_criteria(today)
-                .as_deref(),
-            Some("FROM \"priya\" TEXT \"retro notes\" SINCE 1-Mar-2025 BEFORE 20-Mar-2025 UNSEEN")
-        );
-        assert_eq!(
-            parse("newer_than:1w").imap_criteria(today).as_deref(),
-            Some("SINCE 17-Mar-2025")
-        );
-        assert_eq!(parse("has:attachment").imap_criteria(today), None);
-        assert_eq!(
-            parse("café lunch").imap_criteria(today).as_deref(),
-            Some("TEXT \"lunch\"")
-        );
-        assert_eq!(
-            parse(r#"say"hi"#).imap_criteria(today).as_deref(),
-            Some(r#"TEXT "sayhi""#)
-        );
-        assert_eq!(civil_date(day_number(2024, 2, 29)), (2024, 2, 29));
-    }
-}

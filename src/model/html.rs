@@ -77,19 +77,27 @@ impl Default for SanitizeOptions {
 
 pub(crate) fn sanitize_and_render_html(html: &str, opts: SanitizeOptions) -> RenderedHtml {
     let trackers = detect_trackers(html);
-
-    let tokens = tokenize(html);
-    let mut builder = BlockBuilder::new(opts);
-    for token in tokens {
-        builder.consume(token);
-    }
-    let (blocks, blocked_remote_urls) = builder.finish();
+    let (blocks, blocked_remote_urls) = render_blocks(html, opts);
 
     RenderedHtml {
         blocks,
         blocked_remote_urls,
         trackers,
     }
+}
+
+pub(crate) fn safe_preview_from_html(html: &str) -> String {
+    let (blocks, _) = render_blocks(html, SanitizeOptions::SAFE);
+    blocks_to_preview(&blocks)
+}
+
+fn render_blocks(html: &str, opts: SanitizeOptions) -> (Vec<HtmlBlock>, Vec<String>) {
+    let tokens = tokenize(html);
+    let mut builder = BlockBuilder::new(opts);
+    for token in tokens {
+        builder.consume(token);
+    }
+    builder.finish()
 }
 
 #[derive(Clone, Debug)]

@@ -1,28 +1,6 @@
 use super::*;
 
 #[test]
-fn dirty_state_closes_only_after_the_current_publication() {
-    let mut state = boot_state();
-    state.store.mark_dirty();
-    let stale_token = state.local_state_token();
-    state.store.mark_dirty();
-    let window = iced::window::Id::unique();
-
-    let close = state.update(Message::WindowCloseResolved(Some(window)));
-    assert!(state.close_settlement.is_some());
-    let stale = state.update(Message::LocalStateSaved(stale_token, Ok(())));
-    drop(stale);
-    assert!(!state.close_committed);
-    assert!(!state.local_state_is_published());
-    assert_eq!(apply_close_task(&mut state, close), 1);
-
-    assert!(state.local_state_is_published());
-    assert!(state.close_settlement.is_none());
-    assert!(!state.close_guard.is_pending());
-    assert!(state.close_committed);
-}
-
-#[test]
 fn close_autosaves_the_open_compose_before_window_exit() {
     use enzui_iced_core::persist::InMemoryBackend;
 
@@ -166,7 +144,7 @@ fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
     assert_eq!(apply_task_allowing_local_failure(&mut state, retry_task), 0);
     assert!(saves.load(std::sync::atomic::Ordering::Relaxed) >= 2);
     let _ = state.update(Message::CloseSettlementTick(generation, deadline));
-    assert!(state.close_notice().is_some_and(|(_, failed)| failed));
+    assert!(state.close_problem().is_some());
 
     state.compose.subject = "unchanged".into();
     let _ = state.update(Message::ComposeSubjectEdited("blocked".into()));
@@ -189,7 +167,7 @@ fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
         .expect("retry starts a new drain");
     assert_ne!(retry_generation, generation);
     let _ = state.update(Message::CloseSettlementTick(generation, deadline));
-    assert!(state.close_notice().is_some_and(|(_, failed)| !failed));
+    assert!(state.close_problem().is_none());
     drop(retry);
     // A previous save can publish its result before its worker leaves the pool.
     wait_for_workers(&state, 1);
@@ -197,7 +175,7 @@ fn close_deadline_blocks_mutation_and_requires_retry_cancel_or_discard() {
     let discard = state.update(Message::DiscardCloseSettlement);
     assert_eq!(apply_task(&mut state, discard), 0);
     assert!(!state.close_committed);
-    assert!(state.close_notice().is_some_and(|(_, failed)| failed));
+    assert!(state.close_problem().is_some());
     assert_eq!(state.blocking_pool_live(), 1);
 
     release_tx

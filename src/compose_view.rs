@@ -40,7 +40,7 @@ fn recipient_autocomplete_field<'a>(
     on_input: fn(String) -> Msg,
     trailing: Option<Element<'a, Msg>>,
 ) -> Element<'a, Msg> {
-    let options: Vec<AutocompleteOption<String>> = recipients::suggest(contacts, value)
+    let options: Vec<AutocompleteOption<String>> = recipients::offered(contacts, value)
         .into_iter()
         .map(|c| {
             let line = c.address_line();
@@ -99,6 +99,11 @@ pub(crate) fn recipient_menu_model(compose: &crate::model::compose::ComposeState
         );
     }
     MenuModel::new(entries)
+}
+
+// Whether the To field carries the button that adds a CC or BCC line.
+pub(crate) fn offers_more_lines(compose: &crate::model::compose::ComposeState) -> bool {
+    !cc_visible(compose) || !compose.bcc_shown
 }
 
 fn cc_visible(compose: &crate::model::compose::ComposeState) -> bool {
@@ -208,7 +213,8 @@ pub(crate) fn back_button(s: &State) -> Element<'_, Msg> {
             Msg::CloseCompose
         },
     )
-    .label(crate::l10n::tr("Close composer"))
+    .aria_label(crate::l10n::tr("Close composer"))
+    .tooltip("")
     .id(iced::advanced::widget::Id::new("mail-compose-close"))
     .into_element()
 }
@@ -256,23 +262,22 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
     };
     let contacts = recipients::recent_contacts(&s.store);
 
-    let add_line: Option<Element<Msg>> =
-        (!cc_visible(&s.compose) || !s.compose.bcc_shown).then(|| {
-            enz_menu_button(
-                "",
-                &s.compose_recipient_model,
-                &s.compose_recipient_menu,
-                Msg::ComposeRecipientMenuEvent,
-            )
-            .menu_id(iced::advanced::widget::Id::new(
-                "mail-compose-recipient-menu",
-            ))
-            .kind(MenuButtonKind::Toolbar)
-            .trigger_icon("plus")
-            .alignment(enzui_iced_core::placement::Alignment::End)
-            .aria_label(crate::l10n::tr("Add CC or BCC"))
-            .into()
-        });
+    let add_line: Option<Element<Msg>> = offers_more_lines(&s.compose).then(|| {
+        enz_menu_button(
+            "",
+            &s.compose_recipient_model,
+            &s.compose_recipient_menu,
+            Msg::ComposeRecipientMenuEvent,
+        )
+        .menu_id(iced::advanced::widget::Id::new(
+            "mail-compose-recipient-menu",
+        ))
+        .kind(MenuButtonKind::Toolbar)
+        .trigger_icon("plus")
+        .alignment(enzui_iced_core::placement::Alignment::End)
+        .aria_label(crate::l10n::tr("Add CC or BCC"))
+        .into()
+    });
     let to_row = recipient_autocomplete_field(
         "To",
         "email@example.com, other@example.com",
@@ -475,8 +480,12 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
             .into()
     };
 
-    let actions: Element<Msg> = if let Some(_draft_id) = &s.compose.editing_draft_id {
-        let status = if s.local_state_error.is_some() {
+    let actions: Element<Msg> = if let Some(draft_id) = &s.compose.editing_draft_id {
+        let status = if s.local_state_error.is_some()
+            || s.store
+                .message(draft_id)
+                .is_none_or(|draft| !s.compose.matches_draft(draft))
+        {
             "Draft not saved"
         } else if s.draft_save_pending {
             "Saving draft locally…"
@@ -577,6 +586,7 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
                     ),
                     enz_toolbar_icon("x", Msg::DismissAttachmentReminder)
                         .aria_label(crate::l10n::tr("Dismiss attachment reminder"))
+                        .tooltip("")
                         .into_element()
                 ]
                 .mirrored(crate::l10n::rtl())

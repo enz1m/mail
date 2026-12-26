@@ -6,7 +6,11 @@ pub(crate) fn shell_tokens() -> ShellTokens {
         sidebar_header: SidebarHeader::SplitBand,
         ..ShellTokens::flat_page()
     }
-    .sidebar_width(220.0)
+    .sidebar_width(
+        enzui_iced_theme::text_scale::effective()
+            .apply_px(220.0)
+            .clamp(220.0, 256.0),
+    )
     .pane_gutter(0.0)
     .edge_inset(0.0);
     tokens.pane_radius = 0.0;
@@ -23,7 +27,8 @@ fn sidebar_titlebar(_s: &State) -> Element<'_, Msg> {
         .title(crate::l10n::tr(SIDEBAR_HEADER_TITLE))
         .push(
             enz_toolbar_icon("settings", Msg::OpenSettings)
-                .label(crate::l10n::tr("Settings…"))
+                .aria_label(crate::l10n::tr("Settings…"))
+                .tooltip("")
                 .id(settings_button_id()),
         )
         .into_element()
@@ -281,7 +286,8 @@ pub(crate) fn titlebar_overflow_id() -> iced::advanced::widget::Id {
 fn compact_nav_control() -> Element<'static, Msg> {
     enz_toolbar_icon("navigation.back", Msg::NarrowBack)
         .variant(ToolbarIconVariant::Standard)
-        .label(crate::l10n::tr("Back to message list"))
+        .aria_label(crate::l10n::tr("Back to message list"))
+        .tooltip("")
         .id(iced::advanced::widget::Id::new("mail-titlebar-back"))
         .into_element()
 }

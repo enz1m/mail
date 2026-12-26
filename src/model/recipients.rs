@@ -117,6 +117,21 @@ pub(crate) fn suggest(contacts: &[Contact], field: &str) -> Vec<Contact> {
         .collect()
 }
 
+// What to show under the field: nothing before something is typed, nor once a
+// whole known address is there, so the list does not cover the fields below.
+#[must_use]
+pub(crate) fn offered(contacts: &[Contact], field: &str) -> Vec<Contact> {
+    let token = active_token(field).1.trim();
+    if token.is_empty() {
+        return Vec::new();
+    }
+    let offered = suggest(contacts, field);
+    if offered.iter().any(|c| c.email.eq_ignore_ascii_case(token)) {
+        return Vec::new();
+    }
+    offered
+}
+
 #[must_use]
 pub(crate) fn replace_active_token(field: &str, chosen: &str) -> String {
     let (prefix, _token) = active_token(field);

@@ -154,8 +154,8 @@ impl Action {
 
 // The mailbox kinds a `Move to` action can target, in selector-index order.
 //
-// The index is what the view sends the reducer; [`mailbox_for_index`] and
-// [`mailbox_index`] are the only crossing points.
+// The index is what the view sends the reducer; [`mailbox_for_index`] is the
+// only crossing point.
 pub(crate) const ACTION_MAILBOXES: [MailboxKind; 4] = [
     MailboxKind::Archive,
     MailboxKind::Junk,
@@ -166,13 +166,6 @@ pub(crate) const ACTION_MAILBOXES: [MailboxKind; 4] = [
 // The mailbox for combo index `i`, or `None` out of range (never clamped).
 pub(crate) fn mailbox_for_index(i: usize) -> Option<MailboxKind> {
     ACTION_MAILBOXES.get(i).copied()
-}
-
-pub(crate) fn mailbox_index(kind: MailboxKind) -> usize {
-    ACTION_MAILBOXES
-        .iter()
-        .position(|k| *k == kind)
-        .unwrap_or(0)
 }
 
 pub(crate) fn action_for_kind_index(i: usize) -> Action {
@@ -583,6 +576,3 @@ pub(crate) fn next_rule_id_seed(rules: &RuleSet) -> u64 {
         .max()
         .unwrap_or(0)
 }
-
-#[cfg(test)]
-mod tests;

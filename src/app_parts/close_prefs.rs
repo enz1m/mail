@@ -7,28 +7,12 @@ impl State {
                 "Background-work identity was exhausted; restart is required.",
             ));
         }
-        if !self.startup.local_state.publishable()
-            && let Some(summary) = self.local_state_load_error.as_deref()
+        if (!self.startup.local_state.publishable() && self.local_state_load_error.is_some())
+            || (!self.startup.preferences.publishable() && self.preferences_load_error.is_some())
+            || (!self.startup.shortcuts.publishable() && self.shortcut_load_error.is_some())
         {
-            return Some(crate::l10n::message(
-                "mail-notice-local-mail-state-summary",
-                &[("summary", (summary).to_owned())],
-            ));
-        }
-        if !self.startup.preferences.publishable()
-            && let Some(summary) = self.preferences_load_error.as_deref()
-        {
-            return Some(crate::l10n::message(
-                "mail-notice-preferences-summary",
-                &[("summary", (summary).to_owned())],
-            ));
-        }
-        if !self.startup.shortcuts.publishable()
-            && let Some(summary) = self.shortcut_load_error.as_deref()
-        {
-            return Some(crate::l10n::message(
-                "mail-notice-keyboard-shortcuts-summary",
-                &[("summary", (summary).to_owned())],
+            return Some(crate::l10n::tr(
+                "Mail could not read some of its saved data, so changes made since it opened are not saved. They are lost if you close Mail now.",
             ));
         }
         if let Some(failure) = self.local_timestamp_failure {
@@ -38,32 +22,8 @@ impl State {
                 failure.error
             ));
         }
-        if !self.local_state_is_published()
-            && let Some(error) = &self.local_state_error
-            && !Self::persistence_error_is_transient(error.kind())
-        {
-            return Some(crate::l10n::message(
-                "mail-notice-local-mail-state",
-                &[("value1", (error.user_summary()))],
-            ));
-        }
-        if self.preferences_published != self.preferences_token()
-            && let Some(error) = &self.preferences_error
-            && !Self::persistence_error_is_transient(error.kind())
-        {
-            return Some(crate::l10n::message(
-                "mail-notice-preferences",
-                &[("value1", (error.kind()).to_string())],
-            ));
-        }
-        if self.shortcut_published != self.shortcut_revision
-            && let Some(kind) = self.shortcut_error_kind
-            && !Self::persistence_error_is_transient(kind)
-        {
-            return Some(crate::l10n::message(
-                "mail-notice-keyboard-shortcuts-kind",
-                &[("kind", (kind).to_string())],
-            ));
+        if let Some(message) = self.failed_save_message(true) {
+            return Some(message);
         }
         if let Some(error) = self.attachment_cleanup_error
             && !Self::attachment_error_is_transient(error)
@@ -73,62 +33,112 @@ impl State {
         None
     }
 
-    fn close_failure_summary(&self) -> String {
-        if let Some(error) = self.close_permanent_error() {
-            return error;
-        }
-        if let Some(error) = &self.local_state_error
-            && !self.local_state_is_published()
+    // What a failed save leaves unsaved, and why.
+    fn failed_save_message(&self, permanent_only: bool) -> Option<String> {
+        let counts = |kind| !permanent_only || !Self::persistence_error_is_transient(kind);
+        let (key, reason) = if !self.local_state_is_published()
+            && let Some(error) = &self.local_state_error
+            && counts(error.kind())
         {
-            return crate::l10n::message(
-                "mail-notice-local-mail-state-was-not-saved",
-                &[("value1", (error.user_summary()))],
-            );
-        }
-        if let Some(error) = &self.preferences_error
-            && self.preferences_published != self.preferences_token()
+            ("mail-close-unsaved-mail", error.user_summary())
+        } else if self.preferences_published != self.preferences_token()
+            && let Some(error) = &self.preferences_error
+            && counts(error.kind())
         {
-            return crate::l10n::message(
-                "mail-notice-preferences-were-not-saved",
-                &[("value1", (error.kind()).to_string())],
-            );
-        }
-        if let Some(kind) = self.shortcut_error_kind
-            && self.shortcut_published != self.shortcut_revision
+            ("mail-close-unsaved-settings", error.kind().to_string())
+        } else if self.shortcut_published != self.shortcut_revision
+            && let Some(kind) = self.shortcut_error_kind
+            && counts(kind)
         {
-            return crate::l10n::message(
-                "mail-notice-keyboard-shortcuts-were-not-saved-kind",
-                &[("kind", (kind).to_string())],
-            );
+            ("mail-close-unsaved-shortcuts", kind.to_string())
+        } else {
+            return None;
+        };
+        Some(crate::l10n::message(key, &[("reason", reason)]))
+    }
+
+    fn close_loses_changes(&self) -> bool {
+        (!self.startup.pending() && !self.startup.publishable())
+            || self.local_timestamp_failure.is_some()
+            || !self.local_state_is_published()
+            || self.preferences_published != self.preferences_token()
+            || self.shortcut_published != self.shortcut_revision
+    }
+
+    fn save_problem(&self, message: String) -> CloseProblem {
+        let loses_changes = self.close_loses_changes();
+        CloseProblem {
+            title: crate::l10n::tr(if loses_changes {
+                "Mail could not save everything"
+            } else {
+                "Mail is not finished yet"
+            }),
+            message,
+            loses_changes,
+            can_retry: true,
+        }
+    }
+
+    fn close_deadline_problem(&self) -> CloseProblem {
+        if let Some(message) = self
+            .close_permanent_error()
+            .or_else(|| self.failed_save_message(false))
+        {
+            return self.save_problem(message);
+        }
+        if self.close_loses_changes() {
+            return self.save_problem(crate::l10n::tr(
+                "Your latest changes are not saved yet. They are lost if you close Mail now.",
+            ));
         }
         if let Some(error) = self.attachment_cleanup_error {
-            return crate::l10n::tr(error.user_message());
+            return self.save_problem(crate::l10n::tr(error.user_message()));
         }
-        if self.credential_mutations.journal().active().is_some() {
-            return "Credential reconciliation remains durably journaled and was not confirmed before the close deadline."
-                .to_owned();
+        if self.waits_for_send() {
+            return self.unsent_message_problem();
         }
-        if self.pending_sync_adoption.is_some() {
-            return "The synchronized mailbox snapshot was not saved before the close deadline."
-                .to_owned();
+        self.save_problem(crate::l10n::tr(
+            "Mail is still finishing its last task. Wait a moment and try again.",
+        ))
+    }
+
+    // What becomes of the message this close was sending.
+    fn unsent_message_problem(&self) -> CloseProblem {
+        let hold = self.held_send();
+        let (title, message) = match &self.pending_send {
+            Some(pending) if pending.attempted => (
+                crate::l10n::tr("The message may have been sent"),
+                crate::l10n::tr(
+                    "Sending did not finish. Mail keeps the message and asks you about it the next time it opens.",
+                ),
+            ),
+            Some(_) => {
+                let stays = crate::l10n::tr(if hold.is_none_or(|hold| hold.retry_at.is_some()) {
+                    "The message stays in Mail and is sent the next time Mail is open."
+                } else {
+                    "The message stays in Mail."
+                });
+                (
+                    crate::l10n::tr("Message not sent yet"),
+                    hold.map_or_else(
+                        || stays.clone(),
+                        |hold| format!("{} {stays}", hold.notice.body),
+                    ),
+                )
+            }
+            None => {
+                let notice = Self::sent_copy_failure_notice();
+                (notice.title, notice.body)
+            }
+        };
+        CloseProblem {
+            title,
+            message,
+            loses_changes: false,
+            // Closing again would not send a held message that may have
+            // arrived already, or one that needs a change first.
+            can_retry: hold.is_none() || self.can_send_held(),
         }
-        if self.mailbox_sync_retry_pending() {
-            return "Mailbox synchronization remains resumable; retry it or keep the window open."
-                .to_owned();
-        }
-        if !self.credential_store_ready
-            || self.credential_inflight.is_some()
-            || self.mail_cancel.is_some()
-        {
-            return crate::l10n::tr(
-                "A mail service operation did not stop before the close deadline.",
-            );
-        }
-        let pool_live = self.blocking_pool_live();
-        if pool_live > 0 {
-            return crate::l10n::count("mail-close-pending-operations", pool_live);
-        }
-        crate::l10n::tr("Saving did not finish before the close deadline.")
     }
 
     fn schedule_close_saves(&mut self) -> Task<Message> {
@@ -230,8 +240,10 @@ impl State {
             generation: self.close_generation,
             attempt,
             deadline: now + CLOSE_DRAIN_TIMEOUT,
+            send_deadline: now + CLOSE_SEND_TIMEOUT,
             next_retry: now + CLOSE_RETRY_INTERVAL,
             phase: ClosePhase::Draining,
+            sends: false,
         });
         self.schedule_close_saves()
     }
@@ -261,7 +273,7 @@ impl State {
             self.attachment_notice = Some(crate::l10n::tr(error.user_message()));
         }
         self.attachment_open_busy = false;
-        self.mail_queue.clear();
+        self.mail_queue.retain(MailIntent::outlives_window);
         self.mail_busy = false;
         let mut credential_cleanup = Task::none();
         if matches!(self.mail_retry, Some(MailIntent::ProbeAccount(_)))
@@ -270,10 +282,9 @@ impl State {
         {
             credential_cleanup = self.delete_account_credential(generation, &config);
         }
-        if !matches!(
-            self.mail_intent,
-            Some(MailIntent::ReconcileServerMutation { .. })
-        ) {
+        if !self.mail_intent.as_ref().is_some_and(|intent| {
+            intent.outlives_window() || matches!(intent, MailIntent::ReconcileServerMutation { .. })
+        }) {
             if let Some((generation, cancel, _)) = &self.credential_inflight {
                 cancel.cancel();
                 if matches!(
@@ -301,7 +312,8 @@ impl State {
             self.draft_save_pending = true;
             self.queue_server_mutation(local_state::ServerMutationKind::DraftUpserted, vec![id]);
         }
-        let dirty = (!self.durable_state_is_settled()).then(|| {
+        self.end_undo_send();
+        let dirty = (self.can_send_held() || !self.durable_state_is_settled()).then(|| {
             enzui_iced_core::close_guard::UnsavedItem::new(
                 CloseSaveKey::DurableState,
                 "Mail data and settings",
@@ -315,17 +327,58 @@ impl State {
                 Task::batch([credential_cleanup, self.close_action_task(action)])
             }
             enzui_iced_core::close_guard::CloseGuardAction::Hold => {
-                Task::batch([credential_cleanup, self.start_close_attempt(now)])
+                let close = self.start_close_attempt(now);
+                Task::batch([credential_cleanup, close, self.send_before_close()])
             }
             enzui_iced_core::close_guard::CloseGuardAction::Save { .. } => Task::none(),
         }
     }
 
-    fn fail_close_attempt(&mut self, message: String) -> Task<Message> {
+    // Closing ends the time to undo.
+    fn end_undo_send(&mut self) {
+        if !self.fixture_mode
+            && let Some(toast) = self.pending_undo_toast.take()
+        {
+            self.undo_send_toasts.dismiss(toast.id);
+        }
+    }
+
+    // The window stays until the message is out, or the person has read why it
+    // is not. One that may have been delivered already is left alone.
+    fn send_before_close(&mut self) -> Task<Message> {
+        let retry = self.can_send_held();
+        let sends = retry || self.waits_for_send();
+        if let Some(settlement) = self.close_settlement.as_mut() {
+            settlement.sends = sends;
+        }
+        if retry {
+            self.release_held_send()
+        } else if sends
+            && !self.send_in_progress()
+            && self
+                .pending_send
+                .as_ref()
+                .is_some_and(|pending| !pending.attempted)
+        {
+            self.start_pending_send()
+        } else {
+            Task::none()
+        }
+    }
+
+    fn can_send_held(&self) -> bool {
+        self.held_send().is_some_and(|hold| hold.notice.retryable)
+            && self
+                .pending_send
+                .as_ref()
+                .is_some_and(|pending| !pending.attempted)
+    }
+
+    fn fail_close_attempt(&mut self, problem: CloseProblem) -> Task<Message> {
         let Some(settlement) = self.close_settlement.as_mut() else {
             return Task::none();
         };
-        settlement.phase = ClosePhase::Failed(message);
+        settlement.phase = ClosePhase::Failed(problem);
         let attempt = settlement.attempt.clone();
         let _ = self.close_guard.save_finished(
             &CloseSaveKey::DurableState,
@@ -351,6 +404,15 @@ impl State {
         if failed {
             return Task::none();
         }
+        if self.close_settlement.as_ref().is_some_and(|s| s.sends)
+            && let Some(hold) = self.held_send()
+        {
+            // The mail worker is still ending what this close cancelled.
+            if hold.busy && now < deadline {
+                return self.retry_held_send_if_due(now);
+            }
+            return self.fail_close_attempt(self.unsent_message_problem());
+        }
         if self.durable_state_is_settled() {
             match self.close_guard.save_finished(
                 &CloseSaveKey::DurableState,
@@ -365,10 +427,18 @@ impl State {
             }
         }
         if let Some(error) = self.close_permanent_error() {
-            return self.fail_close_attempt(error);
+            return self.fail_close_attempt(self.save_problem(error));
         }
-        if now >= deadline {
-            return self.fail_close_attempt(self.close_failure_summary());
+        // A transfer ends by its own time limits, which are longer. What it
+        // leaves to save gets the usual time once it is done.
+        let sending = self.waits_for_send() && self.local_state_is_published();
+        if let Some(settlement) = self.close_settlement.as_mut()
+            && sending
+            && now < settlement.send_deadline
+        {
+            settlement.deadline = now + CLOSE_DRAIN_TIMEOUT;
+        } else if now >= deadline {
+            return self.fail_close_attempt(self.close_deadline_problem());
         }
         if now >= next_retry {
             if let Some(settlement) = self.close_settlement.as_mut() {
@@ -383,25 +453,30 @@ impl State {
         self.close_committed
     }
 
-    pub(crate) fn close_notice(&self) -> Option<(String, bool)> {
+    pub(crate) fn close_notice(&self) -> Option<String> {
         if self.close_committed {
-            return Some(("Closing…".to_owned(), false));
+            return Some("Closing…".to_owned());
         }
         self.close_settlement
             .as_ref()
-            .map(|settlement| match &settlement.phase {
-                ClosePhase::Draining => (
-                    crate::l10n::tr("Settling mail operations and saving data before closing…"),
-                    false,
-                ),
-                ClosePhase::Failed(error) => (
-                    crate::l10n::message(
-                        "mail-notice-could-not-safely-close-error",
-                        &[("error", (error).clone())],
-                    ),
-                    true,
-                ),
-            })
+            .filter(|settlement| matches!(settlement.phase, ClosePhase::Draining))
+            .map(|_| crate::l10n::tr("Mail is finishing up and closes in a moment…"))
+    }
+
+    pub(crate) fn close_problem(&self) -> Option<CloseProblem> {
+        let ClosePhase::Failed(problem) = &self.close_settlement.as_ref()?.phase else {
+            return None;
+        };
+        // The question about a message must not hide that changes would be lost.
+        if !problem.loses_changes
+            && self.close_loses_changes()
+            && let Some(message) = self
+                .close_permanent_error()
+                .or_else(|| self.failed_save_message(false))
+        {
+            return Some(self.save_problem(message));
+        }
+        Some(problem.clone())
     }
 
     pub(crate) fn cancel_close_settlement(&mut self) {
@@ -417,17 +492,15 @@ impl State {
             || self.credential_secret.is_some()
             || self.credential_inflight.is_some()
             || self.mail_cancel.is_some()
-            || self.mailbox_sync_retry_pending()
             || self.pending_sync_adoption.is_some()
             || self.content_sync_inflight.is_some()
             || self.blocking_pool_live() > 0
             || self.account_edit_has_active_work()
             || self.account_removal.is_some()
         {
-            return self.fail_close_attempt(
-                "Mail or credential reconciliation cannot be discarded; retry or keep the window open."
-                    .to_owned(),
-            );
+            return self.fail_close_attempt(self.save_problem(crate::l10n::tr(
+                "Mail is still finishing its last task. Wait a moment and try again.",
+            )));
         }
         let action = self
             .close_guard
@@ -466,7 +539,7 @@ impl State {
         }
         let loads = self.begin_startup_loads();
         let close = self.start_close_attempt(now);
-        Task::batch([loads, close])
+        Task::batch([loads, close, self.send_before_close()])
     }
 
     pub(crate) fn close_message_allowed(&self, message: &Message) -> bool {
@@ -483,6 +556,7 @@ impl State {
                 | Message::RetryCloseSettlement
                 | Message::DiscardCloseSettlement
                 | Message::CancelCloseSettlement
+                | Message::CloseDialogEvent(..)
                 | Message::LocalStateSaved(..)
                 | Message::SyncAdoptionSaved(..)
                 | Message::PreferencesSaved(..)
@@ -526,7 +600,8 @@ impl State {
                 | Message::RetryCloseSettlement
                 | Message::DiscardCloseSettlement
                 | Message::CancelCloseSettlement
-                                | Message::FrameLoadSettled(..)
+                | Message::CloseDialogEvent(..)
+                | Message::FrameLoadSettled(..)
                 | Message::FrameLoadFailed(..)
                 | Message::FrameCustodySettled(..)
                 // Settlements of work started outside the loading window; dropping one would

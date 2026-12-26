@@ -27,7 +27,7 @@ impl State {
                 body: crate::l10n::tr(
                     "Retry or cancel the queued message before composing another.",
                 ),
-                retryable: self.mail_retry.is_some(),
+                retryable: self.held_send().is_some(),
                 can_cancel_outbox: true,
             });
             return false;

@@ -166,10 +166,22 @@ impl ComposeState {
     // so a seeded signature or quote alone is not saved.
     pub(crate) fn can_save_draft(&self) -> bool {
         self.open
-            && (self.has_recipient()
+            && (self.editing_draft_id.is_some()
+                || self.has_recipient()
                 || !self.subject.trim().is_empty()
                 || !self.body.trim().is_empty()
                 || !self.attachments.is_empty())
+    }
+
+    pub(crate) fn matches_draft(&self, draft: &Message) -> bool {
+        self.from_account_id == draft.account_id
+            && self.subject == draft.subject
+            && self.body == draft.body
+            && self.body_html == draft.body_html
+            && self.attachments == draft.attachments
+            && split_addresses(&self.to) == draft.to
+            && split_addresses(&self.cc) == draft.cc
+            && split_addresses(&self.bcc) == draft.bcc
     }
 
     pub(crate) fn mentions_missing_attachment(&self) -> bool {
@@ -227,6 +239,10 @@ pub(crate) struct PendingSend {
     // The generated `Message-ID`, fixed when the send is queued so a retry
     // repeats it.
     pub(crate) message_id: Option<String>,
+    // Set and saved before the message is handed to the server, and cleared
+    // only when the server certainly did not take it. While set, the message
+    // may have been delivered and only the person may send it again.
+    pub(crate) attempted: bool,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -557,6 +573,7 @@ impl ComposeController<'_> {
             restored_draft_id,
             review_key: self.compose.review_key.take(),
             message_id,
+            attempted: false,
         });
         *self.compose = ComposeState::default();
         Ok(true)
@@ -653,7 +670,7 @@ impl ComposeController<'_> {
     // Save the compose as a draft in the account's Drafts mailbox, updating in
     // place when editing one, and close compose.
     //
-    // A blank compose is a no-op. Returns the draft id when one was written.
+    // A blank new compose is a no-op. Returns the draft id when one was written.
     //
     // # Errors
     // Returns the clock failure before creating a first draft.
@@ -749,7 +766,7 @@ impl ComposeController<'_> {
 
     // Creates or updates a draft without closing compose.
     //
-    // Untouched seeded content and edited-but-blank content are no-ops. A
+    // New drafts require edits and nonempty content. A
     // first draft records its id so later autosaves update it in place.
     //
     // # Errors
@@ -776,16 +793,9 @@ impl ComposeController<'_> {
                     && (m.account_id == from_id || existing_id.starts_with("draft-"))
             })
         {
-            if m.account_id == from_id
-                && m.sender_name == from_name
+            if m.sender_name == from_name
                 && m.sender_email == from_email
-                && m.to == to_list
-                && m.cc == split_addresses(&self.compose.cc)
-                && m.bcc == split_addresses(&self.compose.bcc)
-                && m.subject == self.compose.subject
-                && m.body == self.compose.body
-                && m.body_html == self.compose.body_html
-                && m.attachments == self.compose.attachments
+                && self.compose.matches_draft(m)
             {
                 return Ok(false);
             }

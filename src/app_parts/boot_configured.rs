@@ -280,10 +280,17 @@ impl State {
             .id_prefix("mail-undo-send")
             .max_visible(2)
             .waiting_budget(WaitingBudget::unbounded().max_waiting(Some(0)));
-        let pending_undo_toast = pending_send.as_ref().map(|_| PendingUndoToast {
-            id: undo_send_toasts.push(undo_send_toast_spec()),
-            generation: send_generation,
-        });
+        let pending_undo_toast = pending_send
+            .as_ref()
+            .filter(|pending| !pending.attempted)
+            .map(|_| PendingUndoToast {
+                id: undo_send_toasts.push(undo_send_toast_spec()),
+                generation: send_generation,
+            });
+        let send_hold = pending_send
+            .as_ref()
+            .filter(|pending| pending.attempted)
+            .map(SendHold::unconfirmed);
         let mut undo_send_expiry = ToastExpirySchedule::default();
         let _ = undo_send_toasts.sync_expiry(&mut undo_send_expiry, std::time::Instant::now());
 
@@ -699,11 +706,17 @@ impl State {
             mail_cancel: None,
             mail_discard_generation: None,
             mail_retry: None,
+            mail_retry_at: None,
+            mail_retry_attempt: 0,
+            send_attempt: None,
+            send_hold,
+            send_retry_attempt: 0,
             mailbox_sync_retry: None,
             mailbox_sync_generation: 0,
             mailbox_sync_generation_exhausted: false,
             mailbox_sync_retry_at: None,
             mailbox_sync_retry_attempt: 0,
+            sign_in_refused: HashMap::new(),
             pending_sync_adoption: None,
             content_sync_inflight: None,
             outgoing_mime: None,
@@ -841,6 +854,7 @@ impl State {
             inbox_announce_ready: HashSet::new(),
             new_mail: new_mail_notify::NewMailNotifier::default(),
             snooze_choice: model::snooze::SnoozePreset::Tomorrow,
+            account_dialogs: enzui_iced_widgets::modal_host::DialogStack::new(),
             message_dialogs: enzui_iced_widgets::modal_host::DialogStack::new(),
             compose_focus,
             settings_focus,

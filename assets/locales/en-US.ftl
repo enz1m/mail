@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = A fetched mailbox carried a stale synchronization generation.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = A file already exists at that location. Choose a new destination.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = A mail service operation did not stop before the close deadline.
 mail-a-safe-attachment-identity-could-not-be-created = A safe attachment identity could not be created.
 mail-account-not-added = Account not added
 mail-account-not-removed = Account not removed
@@ -17,8 +16,8 @@ mail-accounts-count = { $count ->
 mail-actions = Actions
 mail-adapt-html-emails-to-dark-mode = Adapt HTML emails to dark mode
 mail-add-a-smart-mailbox = Add a smart mailbox
-mail-add-account = Add Account
-mail-add-account-prompt = Add Account…
+mail-add-account = Add account
+mail-add-account-prompt = Add account…
 mail-add-action = Add action
 mail-add-cc-or-bcc = Add CC or BCC
 mail-add-condition = Add condition
@@ -28,14 +27,14 @@ mail-all = All
 mail-all-drafts = All Drafts
 mail-all-flagged = All Flagged
 mail-all-inbox = All Inbox
-mail-all-label = all
+mail-all-label = All conditions
 mail-all-sent = All Sent
 mail-allow-by-default = Allow by default
 mail-allow-once = Allow once
 mail-always-allow = Always allow
 mail-always-block = Always block
 mail-always-block-strip-images = Always block (strip images)
-mail-any = any
+mail-any = Any condition
 mail-append-signature-to-new-messages = Append signature to new messages
 mail-apply-rules = Apply rules
 mail-archive = Archive
@@ -74,6 +73,17 @@ mail-choose-one-conversation-to-read-it-or-use-the-actions-above = Choose one co
 mail-clear-flag = Clear flag
 mail-close-composer = Close composer
 mail-close-without-saving = Close without saving
+mail-close-mail = Close Mail
+mail-message-not-sent-title = Message not sent yet
+mail-message-stays = The message stays in Mail.
+mail-close-unsaved-title = Mail could not save everything
+mail-close-busy-title = Mail is not finished yet
+mail-close-unsaved-changes = Your latest changes are not saved yet. They are lost if you close Mail now.
+mail-close-busy = Mail is still finishing its last task. Wait a moment and try again.
+mail-close-unread = Mail could not read some of its saved data, so changes made since it opened are not saved. They are lost if you close Mail now.
+mail-close-unsaved-mail = Your latest drafts and changes to mail could not be saved: { $reason }. They are lost if you close Mail now.
+mail-close-unsaved-settings = Your latest settings could not be saved: { $reason }. They are lost if you close Mail now.
+mail-close-unsaved-shortcuts = Your latest keyboard shortcuts could not be saved: { $reason }. They are lost if you close Mail now.
 mail-compose-message = Compose message
 mail-compose-to-sender = Compose to sender
 mail-conditions = Conditions
@@ -94,7 +104,6 @@ mail-copy-name-and-email = Copy name and email
 mail-copy-seen-by-everyone = Copy, seen by everyone
 mail-could-not-finish-saving-before-close = Could not finish saving before close
 mail-could-not-remove-account-credential = Could not remove account credential
-mail-could-not-safely-close = Could not safely close
 mail-could-not-save-privacy-settings = Could not save privacy settings
 mail-could-not-save-reading-settings = Could not save reading settings
 mail-could-not-save-rules = Could not save rules
@@ -112,7 +121,7 @@ mail-default-shortcuts-are-in-use-saved-shortcut-data-is-protected-and-will-not-
 mail-delete = Delete
 mail-delete-move-to-trash = Delete (move to Trash)
 mail-delete-rule = Delete rule
-mail-delivery-not-confirmed = Delivery not confirmed
+mail-delivery-not-confirmed = The message may have been sent
 mail-delivery-will-start-after-the-queued-message-is-durable = Delivery will start after the queued message is durable.
 mail-destination = Destination
 mail-discard-inline-reply = Discard inline reply
@@ -120,13 +129,13 @@ mail-dismiss-attachment-reminder = Dismiss attachment reminder
 mail-draft-not-saved = Draft not saved
 mail-draft-saved-locally = Draft saved locally
 mail-drafts = Drafts
-mail-edit-account = Edit Account
+mail-edit-account = Edit account
 mail-edit-draft = Edit Draft
 mail-edit-rule = Edit rule
+mail-email = Email
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Email links can hide their real destination. Open this address in your default application?
 mail-ends-with = ends with
 mail-enter-an-account-password = Enter an account password.
-mail-enter-your-email-address = Enter your email address
 mail-exchange = Exchange
 mail-family-pictures = Family Pictures
 mail-favorites = Favorites
@@ -154,7 +163,7 @@ mail-ip-privacy-and-read-receipts = IP privacy and read receipts
 mail-is = is
 mail-jmap = JMAP
 mail-junk = Junk
-mail-keep-window-open = Keep window open
+mail-keep-window-open = Keep open
 mail-keyboard-shortcuts = Keyboard Shortcuts
 mail-leave-blank-to-keep-the-current-password = Leave blank to keep the current password
 mail-load-older-messages = Load older messages
@@ -209,7 +218,6 @@ mail-new-password = New password
 mail-new-rule = New rule
 mail-next-week = Next week
 mail-no-account-selected = No account selected.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = No accounts yet. Add one above to start receiving mail.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = No attachment was added because one file exceeds 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = No attachment was added because the 10-file limit would be exceeded.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = No attachment was added because the 50 MiB message limit would be exceeded.
@@ -220,7 +228,7 @@ mail-no-message-selected = No message selected
 mail-no-messages = No messages
 mail-no-more-accounts-can-be-added-edit-an-existing-account-instead = No more accounts can be added. Edit an existing account instead.
 mail-no-rules-yet = No rules yet
-mail-no-server-details-attached-use-add-account-to-configure-a-new-one = No server details attached. Use Add Account to configure a new one.
+mail-no-server-details-attached-use-add-account-to-configure-a-new-one = No server details attached. Use Add account to configure a new one.
 mail-none = None
 mail-nothing-in-this-search-can-be-asked-of-the-server = Nothing in this search can be asked of the server.
 mail-notification-from = { $count ->
@@ -250,7 +258,7 @@ mail-refresh = Refresh
 mail-remote-content = Remote content
 mail-remote-images-stay-blocked-until-a-privacy-proxy-is-available = Remote images stay blocked until a privacy proxy is available.
 mail-remove = Remove
-mail-remove-account = Remove Account
+mail-remove-account = Remove account
 mail-remove-action = Remove action
 mail-remove-condition = Remove condition
 mail-remove-snooze = Remove Snooze
@@ -260,7 +268,6 @@ mail-reply-ctrl-enter-to-send = Reply… (Ctrl+Enter to send)
 mail-retry = Retry
 mail-retry-or-cancel-the-current-mail-operation-first = Retry or cancel the current mail operation first.
 mail-retry-or-cancel-the-queued-message-before-composing-another = Retry or cancel the queued message before composing another.
-mail-retry-saving = Retry saving
 mail-rich = Rich
 mail-rich-text = Rich text
 mail-rule-name = Rule name
@@ -274,12 +281,11 @@ mail-rules-run-top-to-bottom-over-your-mailbox = Rules run top-to-bottom over yo
 mail-safe-defaults-are-in-use-saved-rules-and-sender-decisions-are-protected-and-will-not-be-overwritten = Safe defaults are in use. Saved rules and sender decisions are protected and will not be overwritten.
 mail-save = Save
 mail-save-attachment = Save attachment
-mail-save-changes = Save Changes
+mail-save-changes = Save changes
 mail-save-changes-label = Save changes
 mail-save-draft = Save Draft
 mail-save-rule = Save rule
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Saved account identities are inconsistent. Restore valid local state before adding another account.
-mail-saving-did-not-finish-before-the-close-deadline = Saving did not finish before the close deadline.
 mail-saving-draft-locally = Saving draft locally…
 mail-saving-outbox = Saving Outbox
 mail-saving-the-credential-transition-before-contacting-the-keyring = Saving the credential transition before contacting the keyring…
@@ -304,8 +310,11 @@ mail-server-search-count = { $count ->
     [one] { $count } more message from the server.
    *[other] { $count } more messages from the server.
     }
+mail-server-settings = Server settings
 mail-settings = Settings…
-mail-settling-mail-operations-and-saving-data-before-closing = Settling mail operations and saving data before closing…
+mail-message-may-be-sent = Sending did not finish. Mail keeps the message and asks you about it the next time it opens.
+mail-message-not-sent-yet = The message stays in Mail and is sent the next time Mail is open.
+mail-settling-mail-operations-and-saving-data-before-closing = Mail is finishing up and closes in a moment…
 mail-shortcuts = Shortcuts
 mail-show-html = Show HTML
 mail-sidebar = Sidebar
@@ -326,7 +335,7 @@ mail-summarize-thread = Summarize thread
 mail-that-action-was-not-applied-please-try-again-once-your-saved-mail-preferences-and-shortcuts-have-finished-loading = That action was not applied. Please try again once your saved mail, preferences and shortcuts have finished loading.
 mail-that-location-is-not-a-local-file-nothing-to-attach = That location is not a local file — nothing to attach.
 mail-the-account-changed-after-removal-was-requested = The account changed after removal was requested.
-mail-the-account-changed-reopen-edit-account = The account changed; reopen Edit Account.
+mail-the-account-changed-reopen-edit-account = The account changed; reopen Edit account.
 mail-the-account-changed-while-authentication-was-settling = The account changed while authentication was settling.
 mail-the-account-changed-while-publication-was-settling = The account changed while publication was settling.
 mail-the-account-password-exceeds-the-supported-size = The account password exceeds the supported size.
@@ -347,8 +356,8 @@ mail-the-attachment-worker-is-unavailable = The attachment worker is unavailable
 mail-the-attachment-worker-stopped-unexpectedly = The attachment worker stopped unexpectedly.
 mail-the-conversation-leaves-its-mailbox-and-comes-back-unread-at-this-time = The conversation leaves its mailbox and comes back unread at this time.
 mail-the-current-mailbox-has-no-configured-account-transport = The current mailbox has no configured account transport.
-mail-the-durable-outbox-copy-is-being-encoded-for-submission = The durable Outbox copy is being encoded for submission.
-mail-the-durable-outbox-copy-is-being-submitted = The durable Outbox copy is being submitted.
+mail-the-durable-outbox-copy-is-being-encoded-for-submission = Mail is getting your message ready to send.
+mail-the-durable-outbox-copy-is-being-submitted = Mail is sending your message.
 mail-the-encoded-message-exceeds-the-64-mib-sending-limit = The encoded message exceeds the 64 MiB sending limit.
 mail-the-exact-attachment-descriptor-could-not-be-handed-off-or-its-stored-name-changed = The exact attachment descriptor could not be handed off, or its stored name changed.
 mail-the-link-could-not-be-attached-to-this-window = The link could not be attached to this window.
@@ -404,6 +413,7 @@ mail-triage = Triage
 mail-archive-selected = Archive selected
 mail-delete-selected-move-to-trash = Delete selected (move to Trash)
 mail-mark-read-unread = Mark read / unread
+mail-match = Match
 mail-flag-unflag = Flag / unflag
 mail-compose = Compose
 mail-new-message-label = New message
@@ -462,8 +472,6 @@ mail-move-count = { $count ->
 mail-remove-account-body = Remove { $name } ({ $email })? Its local messages, drafts, queued Outbox message, account preferences, and keyring credential will be deleted. This cannot be undone.
 mail-block-sender-body = Block { $address }? Their messages will never load remote content. You can unblock them in Advanced settings.
 
-mail-settings-for = Settings for { $value }
-
 mail-settings-not-found = No settings were found for { $value }. Enter the servers your provider gives.
 
 mail-provider-sign-in-info = { $value } signs you in in your browser. Mail never sees your password.
@@ -513,14 +521,14 @@ mail-transport-error-3 = The mail operation was cancelled.
 
 mail-transport-error-4 = The mail server settings are not supported.
 
-mail-transport-error-5 = Server acceptance is unknown. The Outbox item is kept with the same Message-ID for an explicit Retry.
+mail-transport-error-5 = Sending was interrupted. Mail keeps the message until you send it again or cancel it.
 
 mail-transport-error-6 = The server mutation outcome is unknown. Its durable identity was kept for reconciliation before retry.
 
 
 mail-transport-error-8 = The outgoing message exceeds the safety limit.
 
-mail-transport-error-9 = The mail server could not be reached.
+mail-transport-error-9 = The mail server can't be reached.
 
 mail-transport-error-10 = This build cannot safely perform the requested mail operation.
 
@@ -547,26 +555,6 @@ mail-rule-accessible-name = { $name } rule
 mail-from-address = From: { $address }
 
 mail-sign-in-first = Sign in with { $provider } first.
-
-mail-notice-local-mail-state-summary = Local mail state: { $summary }.
-
-mail-notice-preferences-summary = Preferences: { $summary }.
-
-mail-notice-keyboard-shortcuts-summary = Keyboard shortcuts: { $summary }.
-
-mail-notice-local-mail-state = Local mail state: { $value1 }.
-
-mail-notice-preferences = Preferences: { $value1 }.
-
-mail-notice-keyboard-shortcuts-kind = Keyboard shortcuts: { $kind }.
-
-mail-notice-local-mail-state-was-not-saved = Local mail state was not saved. { $value1 }.
-
-mail-notice-preferences-were-not-saved = Preferences were not saved. { $value1 }.
-
-mail-notice-keyboard-shortcuts-were-not-saved-kind = Keyboard shortcuts were not saved. { $kind }.
-
-mail-notice-could-not-safely-close-error = Could not safely close. { $error }
 
 mail-notice-could-not-complete = Could not complete { $value1 }
 
@@ -682,11 +670,6 @@ mail-local-read-only = Local mail state is read-only until it is repaired.
 
 mail-no-subject = (no subject)
 
-mail-close-pending-operations = { $count ->
-        [one] One background operation was still running when the close deadline expired.
-       *[other] { $count } background operations were still running when the close deadline expired.
-    }
-
 mail-search-mail = Search mail…
 mail-no-matching-messages = No matching messages
 
@@ -749,13 +732,13 @@ mail-microsoft-sign-in-unavailable = Microsoft sign-in is not available
 
 mail-microsoft-sign-in-unavailable-body = Outlook.com, Hotmail and Microsoft 365 accounts only allow signing in with Microsoft in your browser. This build of Mail has no Microsoft sign-in, so these accounts cannot be added.
 
-mail-password-storage-notice = Stored in the system keyring; never written into Mail's local state.
+mail-password-storage-notice = Saved in your system keyring.
 
 mail-provider-sign-in-next = On the next step, { $value } signs you in in your browser. Mail never sees your password.
 
 mail-oauth-wrong-account = You signed in as { $signed_in }, but this account is { $expected }. Sign in with { $expected }, or go back and change the address.
 
-mail-transport-error-18 = Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit Account and sign in again.
+mail-transport-error-18 = Your sign-in to this account expired or was revoked. In Settings, open Accounts, choose Edit account and sign in again.
 mail-message-sent-server-copy-not-saved = Message sent; server copy not saved
 mail-sent-copy-not-stored-on-server = The message was sent, but the server’s Sent mailbox could not save a copy. It is still in Sent on this device.
 mail-international-address-unsupported = This mail server cannot send to or from addresses with accents or non-Latin letters. Cancel the queued send, change those addresses, and send again.

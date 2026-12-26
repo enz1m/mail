@@ -232,7 +232,7 @@ impl State {
             && self.credential_mutations.journal().active().is_none()
             && self.credential_recovery.is_none()
             && self.mail_cancel.is_none()
-            && !self.mailbox_sync_retry_pending()
+            && !self.waits_for_send()
             && self.pending_sync_adoption.is_none()
             && self.content_sync_inflight.is_none()
             && !self.blocking_generation_exhausted
@@ -455,6 +455,19 @@ impl State {
                 iced::time::every(wait)
                     .with(generation)
                     .map(|(generation, now)| Message::MailboxSyncRetryTick(generation, now)),
+            );
+        }
+        let send_due = self.held_send().and_then(|hold| hold.retry_at);
+        if let Some(due) = send_due.into_iter().chain(self.mail_retry_at).min()
+            && self.close_settlement.is_none()
+        {
+            let wait = due
+                .saturating_duration_since(Instant::now())
+                .max(Duration::from_millis(50));
+            subs.push(
+                iced::time::every(wait)
+                    .with(due)
+                    .map(|(_, now)| Message::MailRetryTick(now)),
             );
         }
         if !self.persistence_retries.is_empty()

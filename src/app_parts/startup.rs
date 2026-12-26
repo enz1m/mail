@@ -217,7 +217,13 @@ impl State {
         self.credential_mutations =
             credential_mutation::CredentialMutationOwner::new(credential_journal);
         self.credential_recovery = None;
-        self.pending_undo_toast = if self.pending_send.is_some() {
+        self.send_attempt = None;
+        self.send_hold = self
+            .pending_send
+            .as_ref()
+            .filter(|pending| pending.attempted)
+            .map(SendHold::unconfirmed);
+        self.pending_undo_toast = if self.pending_send.is_some() && self.send_hold.is_none() {
             let id = self.undo_send_toasts.push(undo_send_toast_spec());
             Some(PendingUndoToast {
                 id,
@@ -375,17 +381,6 @@ impl State {
             )
             .cloned()
             .collect()
-    }
-
-    #[cfg(test)]
-    pub(crate) fn pending_send_attachment_handoff(
-        &self,
-    ) -> Result<Vec<u8>, attachment_store::AttachmentFailure> {
-        let pending = self
-            .pending_send
-            .as_ref()
-            .ok_or(attachment_store::AttachmentFailure::NoPendingSend)?;
-        self.attachment_store.outgoing_mime_bytes(pending)
     }
 
     pub(crate) fn pending_send_targets(&self) -> Option<Vec<String>> {
@@ -737,6 +732,7 @@ impl State {
 
     pub(crate) fn start_credential_load(&mut self, intent: MailIntent) -> Task<Message> {
         if self.close_settlement.is_some()
+            && !intent.outlives_window()
             && !matches!(&intent, MailIntent::ReconcileServerMutation { .. })
         {
             return Task::none();
@@ -749,6 +745,21 @@ impl State {
                 record.kind == credential_mutation::CredentialMutationKind::Add
                     && matches!(&intent, MailIntent::ProbeAccount(config) if config.id == record.account_id)
             });
+        if let MailIntent::SubmitOutbox { pending_id, .. } = &intent {
+            if let Some(pending) = self.pending_send.as_ref().filter(|pending| {
+                pending.attempted
+                    && self
+                        .send_attempt
+                        .as_ref()
+                        .is_none_or(|attempt| attempt.pending_id != *pending_id)
+            }) && self.held_send().is_none()
+            {
+                self.send_hold = Some(SendHold::unconfirmed(pending));
+            }
+            if self.held_send().is_some() {
+                return self.start_next_mail_operation();
+            }
+        }
         if self.credential_mutations.journal().active().is_some() && !belongs_to_active_add {
             self.mail_queue.push_back(intent);
             return Task::none();
@@ -782,7 +793,7 @@ impl State {
             return self.start_next_mail_operation();
         }
         if let Err(error) = availability {
-            self.mail_notice = Some(MailNotice {
+            let notice = MailNotice {
                 title: crate::l10n::message(
                     "mail-notice-could-not-start",
                     &[("value1", crate::l10n::tr(intent.label()))],
@@ -790,8 +801,19 @@ impl State {
                 body: crate::l10n::tr(error.user_message()),
                 retryable: false,
                 can_cancel_outbox: matches!(&intent, MailIntent::SubmitOutbox { .. }),
-            });
-            self.mail_retry = matches!(&intent, MailIntent::SubmitOutbox { .. }).then_some(intent);
+            };
+            self.mail_retry = None;
+            if matches!(&intent, MailIntent::SubmitOutbox { .. }) {
+                self.hold_send(
+                    MailNotice {
+                        retryable: true,
+                        ..notice
+                    },
+                    false,
+                );
+            } else {
+                self.mail_notice = Some(notice);
+            }
             return Task::none();
         }
         if self.credential_inflight.is_some() || self.mail_cancel.is_some() {
@@ -807,6 +829,22 @@ impl State {
                 .is_some_and(|(prepared, _)| prepared == pending_id)
         {
             return self.start_outgoing_mime(pending_id.clone());
+        }
+        // The attempt is on disk before any byte can leave: saving it brings
+        // the send back here.
+        if let MailIntent::SubmitOutbox { pending_id, .. } = &intent
+            && let Some(pending) = self
+                .pending_send
+                .as_mut()
+                .filter(|pending| pending.id == *pending_id)
+            && !pending.attempted
+        {
+            pending.attempted = true;
+            self.send_attempt = Some(SendAttempt {
+                pending_id: pending_id.clone(),
+                unconfirmed: false,
+            });
+            return Task::none();
         }
         let Some(generation) = self.advance_mail_generation() else {
             self.mail_queue.push_front(intent);
@@ -830,7 +868,7 @@ impl State {
         };
         self.mail_notice = Some(MailNotice {
             title: crate::l10n::tr("Preparing message"),
-            body: crate::l10n::tr("The durable Outbox copy is being encoded for submission."),
+            body: crate::l10n::tr("Mail is getting your message ready to send."),
             retryable: false,
             can_cancel_outbox: true,
         });

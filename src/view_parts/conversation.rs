@@ -1,7 +1,11 @@
 use super::*;
 use iced::widget::column;
 
-pub(crate) const CONVERSATION_ROW_HEIGHT: f32 = 72.0;
+/// A row's height: its spacing, and the sender, subject and preview lines.
+pub(crate) fn conversation_row_height() -> f32 {
+    const LINES: f32 = 48.0;
+    24.0 + enzui_iced_theme::text_scale::ui_px(LINES)
+}
 const DIVIDER_THICKNESS: f32 = 1.0;
 
 // The attachment glyph uses the 3:1 non-text contrast floor against its actual row backdrop.
@@ -58,7 +62,7 @@ pub(crate) fn conversation_row(
     // `text_muted` while the date resolves to body `text`.
     let attach: Element<Msg> = if c.has_attachment_any {
         enz_icon("paperclip")
-            .size(11.0)
+            .size(enzui_iced_theme::text_scale::ui_px(11.0))
             .tint(conversation_paperclip_ink(enz, row_backdrop))
             .into()
     } else {
@@ -138,11 +142,7 @@ pub(crate) fn conversation_row(
     .active(c.flagged_any)
     .tokens(flag_tokens)
     .size(24.0, 13.0)
-    .tooltip(crate::l10n::tr(if c.flagged_any {
-        "Unflag"
-    } else {
-        "Flag"
-    }))
+    .tooltip("")
     .into();
     let (inline_flag, persistent_flag) = if c.flagged_any {
         (Space::new().width(24).into(), Some(flag))
@@ -162,7 +162,7 @@ pub(crate) fn conversation_row(
         .variant(ToolbarIconVariant::InkOnly)
         .aria_label(crate::l10n::tr("Delete"))
         .size(24.0, 13.0)
-        .tooltip(crate::l10n::tr("Delete")),
+        .tooltip(""),
     ]
     .spacing(sp.space1);
     let a11y_label = conversation_row_label(c);
@@ -175,7 +175,7 @@ pub(crate) fn conversation_row(
         row_semantics = row_semantics.description(crate::l10n::tr("Unread conversation"));
     }
     let divider_gap = sp.space1;
-    let surface_height = CONVERSATION_ROW_HEIGHT - 2.0 * divider_gap - DIVIDER_THICKNESS;
+    let surface_height = conversation_row_height() - 2.0 * divider_gap - DIVIDER_THICKNESS;
     // The surface holds only the sender line; subject and preview are one
     // overlay block (below), so they span the full row under the hover
     // actions and keep a fixed gap between them.
@@ -248,7 +248,7 @@ pub(crate) fn conversation_row(
             })
             .into(),
     ];
-    // Subject and preview, indented under the sender, anchored to the row's
+    // Subject and preview, lined up with the sender, anchored to the row's
     // bottom edge as one block.
     let row_inset = sp.space5 + enzui_iced_widgets::list_row_surface::DEFAULT_OUTER_GUTTER;
     layers.push(
@@ -257,8 +257,8 @@ pub(crate) fn conversation_row(
             .height(Length::Fill)
             .align_y(Alignment::End)
             .padding(Padding {
-                left: row_inset + if rtl { 0.0 } else { sp.space3 },
-                right: row_inset + if rtl { sp.space3 } else { 0.0 },
+                left: row_inset,
+                right: row_inset,
                 top: 0.0,
                 bottom: sp.space3 + divider_gap,
             })
@@ -306,7 +306,7 @@ pub(crate) fn conversation_row(
         divider,
     ]
     .width(Length::Fill)
-    .height(CONVERSATION_ROW_HEIGHT)
+    .height(conversation_row_height())
     .into()
 }
 

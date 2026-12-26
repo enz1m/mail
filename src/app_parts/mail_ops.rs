@@ -6,14 +6,27 @@ impl State {
             || self.credential_mutations.journal().active().is_some()
             || self.credential_inflight.is_some()
             || self.mail_cancel.is_some()
-            || self.mail_retry.is_some()
-            || self.mailbox_sync_retry.is_some()
             || self.pending_sync_adoption.is_some()
             || self.content_sync_inflight.is_some()
         {
             return Task::none();
         }
-        if self.local_state_is_published()
+        if self.close_settlement.is_some()
+            && let Some(position) = self.mail_queue.iter().position(MailIntent::outlives_window)
+            && let Some(intent) = self.mail_queue.remove(position)
+        {
+            return self.start_credential_load(intent);
+        }
+        let change_failed = matches!(
+            self.mail_retry,
+            Some(MailIntent::ReconcileServerMutation { .. })
+        );
+        if self.mail_retry.is_some() && !change_failed {
+            return Task::none();
+        }
+        // Changes reach the server in the order they were made.
+        if !change_failed
+            && self.local_state_is_published()
             && let Some(mutation) = self.next_dispatchable_mutation()
             && let Some(account_id) = mutation
                 .server_targets
@@ -235,9 +248,8 @@ impl State {
                 let recipients = match pending.smtp_envelope_recipients() {
                     Ok(recipients) => recipients,
                     Err(error) => {
-                        self.mail_retry = None;
                         self.mail_intent = None;
-                        self.mail_notice = Some(Self::envelope_refusal_notice(error));
+                        self.hold_send(Self::envelope_refusal_notice(error), false);
                         return self.start_next_mail_operation();
                     }
                 };
@@ -248,15 +260,17 @@ impl State {
                     .take()
                     .filter(|(prepared, _)| prepared == pending_id);
                 let Some((_, mime)) = prepared else {
-                    self.mail_retry = Some(intent.clone());
                     self.mail_intent = None;
-                    self.mail_notice = Some(MailNotice {
-                        title: crate::l10n::tr("Message remains in Outbox"),
-                        body: crate::l10n::tr("The message was not encoded for submission."),
-                        retryable: true,
-                        can_cancel_outbox: true,
-                    });
-                    return Task::none();
+                    self.hold_send(
+                        MailNotice {
+                            title: crate::l10n::tr("Message remains in Outbox"),
+                            body: crate::l10n::tr("The message was not encoded for submission."),
+                            retryable: true,
+                            can_cancel_outbox: true,
+                        },
+                        false,
+                    );
+                    return self.start_next_mail_operation();
                 };
                 let mime: std::sync::Arc<[u8]> = mime.into();
                 self.sent_copy_mime = Some((pending_id.clone(), std::sync::Arc::clone(&mime)));
@@ -320,18 +334,44 @@ impl State {
         if already_queued {
             return Task::none();
         }
-        if self.mailbox_sync_retry.is_some() {
-            self.mailbox_sync_retry = None;
-            self.mailbox_sync_retry_at = None;
-            self.mailbox_sync_retry_attempt = 0;
-        }
-        self.mail_queue
-            .retain(|intent| !matches!(intent, MailIntent::SyncMailbox { .. }));
+        self.clear_mailbox_sync_retry(&config.id);
+        // Another mailbox the person has left by now is not worth a wait, but
+        // every account's Inbox is.
+        self.mail_queue.retain(|intent| {
+            !matches!(intent, MailIntent::SyncMailbox { config: queued, mailbox: other, .. }
+                if queued.id == config.id && (*other == mailbox || *other != MailboxKind::Inbox))
+        });
         self.start_credential_load(MailIntent::SyncMailbox {
             config,
             mailbox,
             refresh_generation,
         })
+    }
+
+    // Says which account a notice is about when there are several.
+    pub(crate) fn account_notice_title(
+        &self,
+        title: String,
+        config: &backend::AccountConfig,
+    ) -> String {
+        match self.store.account(&config.id) {
+            Some(account) if self.store.accounts.len() > 1 => {
+                format!("{title} · {}", account.email)
+            }
+            _ => title,
+        }
+    }
+
+    pub(crate) fn clear_mailbox_sync_retry(&mut self, account_id: &str) {
+        if self
+            .mailbox_sync_retry
+            .as_ref()
+            .is_some_and(|intent| intent.config().id == account_id)
+        {
+            self.mailbox_sync_retry = None;
+            self.mailbox_sync_retry_at = None;
+            self.mailbox_sync_retry_attempt = 0;
+        }
     }
 
     pub(crate) fn mailbox_sync_running(&self) -> bool {
@@ -486,6 +526,7 @@ impl State {
             return Task::none();
         }
         self.mail_notice = None;
+        self.sign_in_refused.clear();
         self.queue_mailbox_sync(config, mailbox)
     }
 
@@ -500,13 +541,22 @@ impl State {
         {
             return Task::none();
         }
-        let Some((config, mailbox)) = self.selected_mailbox_sync() else {
-            return Task::none();
-        };
-        if self.mailbox_sync_retry.is_some() {
-            return Task::none();
-        }
-        self.queue_mailbox_sync(config, mailbox)
+        // An account with a live watch hears about new mail by itself.
+        let inboxes = self
+            .store
+            .accounts
+            .iter()
+            .filter(|account| !self.inbox_watches.contains_key(&account.id))
+            .filter_map(|account| account.config.clone())
+            .map(|config| (config, MailboxKind::Inbox));
+        // Queueing an Inbox drops the account's other waiting mailbox, so the
+        // open one comes last.
+        let mut due: Vec<_> = inboxes.chain(self.selected_mailbox_sync()).collect();
+        due.retain(|(config, _)| !self.sign_in_refused.contains_key(&config.id));
+        Task::batch(
+            due.into_iter()
+                .map(|(config, mailbox)| self.queue_mailbox_sync(config, mailbox)),
+        )
     }
 
     pub(crate) fn retain_mailbox_sync_retry(&mut self, intent: MailIntent, now: Instant) {
@@ -519,19 +569,13 @@ impl State {
         if *refresh_generation != self.mailbox_sync_generation {
             return;
         }
-        let delay = MAILBOX_SYNC_RETRY_DELAYS[self
-            .mailbox_sync_retry_attempt
-            .min(MAILBOX_SYNC_RETRY_DELAYS.len() - 1)];
+        let delay = retry_delay(self.mailbox_sync_retry_attempt);
         self.mailbox_sync_retry_attempt = self
             .mailbox_sync_retry_attempt
             .saturating_add(1)
             .min(MAILBOX_SYNC_RETRY_DELAYS.len() - 1);
         self.mailbox_sync_retry_at = Some(now + delay);
         self.mailbox_sync_retry = Some(intent);
-    }
-
-    pub(crate) fn mailbox_sync_retry_pending(&self) -> bool {
-        self.mailbox_sync_retry.is_some()
     }
 
     pub(crate) fn retry_mailbox_sync_if_due(
@@ -554,6 +598,203 @@ impl State {
         self.start_credential_load(intent)
     }
 
+    pub(crate) fn held_send(&self) -> Option<&SendHold> {
+        let pending = self.pending_send.as_ref()?;
+        self.send_hold
+            .as_ref()
+            .filter(|hold| hold.pending_id == pending.id)
+    }
+
+    pub(crate) fn send_in_progress(&self) -> bool {
+        self.mail_intent
+            .iter()
+            .chain(&self.mail_queue)
+            .any(|intent| matches!(intent, MailIntent::SubmitOutbox { .. }))
+    }
+
+    // Whether a message is still on its way out. One held back is not.
+    pub(crate) fn waits_for_send(&self) -> bool {
+        (self.pending_send.is_some() && self.held_send().is_none() && !self.fixture_mode)
+            || self
+                .mail_intent
+                .iter()
+                .chain(&self.mail_queue)
+                .any(MailIntent::outlives_window)
+    }
+
+    pub(crate) fn notice_is_about_send(&self) -> bool {
+        self.held_send().is_some()
+            && self
+                .mail_notice
+                .as_ref()
+                .is_some_and(|notice| notice.can_cancel_outbox)
+    }
+
+    // Keeps the Outbox message unsent. `uncertain` when the server may have
+    // taken it already.
+    pub(crate) fn hold_send(&mut self, mut notice: MailNotice, uncertain: bool) {
+        let earlier = self
+            .send_attempt
+            .take()
+            .is_none_or(|attempt| attempt.unconfirmed);
+        let Some(pending) = self.pending_send.as_mut() else {
+            return;
+        };
+        pending.attempted = uncertain || (pending.attempted && earlier);
+        notice.title = crate::l10n::tr(if pending.attempted {
+            "The message may have been sent"
+        } else {
+            "Message not sent yet"
+        });
+        self.send_hold = Some(SendHold {
+            pending_id: pending.id.clone(),
+            notice,
+            retry_at: None,
+            busy: false,
+        });
+        if self
+            .mail_notice
+            .as_ref()
+            .is_some_and(|notice| notice.can_cancel_outbox)
+        {
+            self.mail_notice = None;
+        }
+    }
+
+    // The person, or the hold's own time, sends the message again.
+    pub(crate) fn release_held_send(&mut self) -> Task<Message> {
+        if self.held_send().is_none() {
+            return Task::none();
+        }
+        self.send_hold = None;
+        self.send_attempt = self
+            .pending_send
+            .as_ref()
+            .filter(|pending| pending.attempted)
+            .map(|pending| SendAttempt {
+                pending_id: pending.id.clone(),
+                unconfirmed: true,
+            });
+        self.start_pending_send()
+    }
+
+    pub(crate) fn cancel_held_send(&mut self) -> Task<Message> {
+        if self.held_send().is_none() {
+            return Task::none();
+        }
+        self.send_hold = None;
+        self.outgoing_mime = None;
+        self.restore_cancelled_outbox()
+    }
+
+    pub(crate) fn retry_send_when_idle(&mut self) {
+        if let Some(hold) = self.send_hold.as_mut() {
+            hold.retry_at = Some(Instant::now() + BLOCKING_RETRY_INTERVAL);
+            hold.busy = true;
+        }
+    }
+
+    // Nothing reached the server, so sending again cannot deliver twice.
+    pub(crate) fn retry_send_later(&mut self, now: Instant) {
+        if self
+            .pending_send
+            .as_ref()
+            .is_none_or(|pending| pending.attempted)
+        {
+            return;
+        }
+        if let Some(hold) = self.send_hold.as_mut() {
+            hold.retry_at = Some(now + retry_delay(self.send_retry_attempt));
+            self.send_retry_attempt = self.send_retry_attempt.saturating_add(1);
+        }
+    }
+
+    // The change is still in the journal, and is checked against the server
+    // before it is made again.
+    pub(crate) fn retry_change_later(&mut self, now: Instant) {
+        if matches!(
+            self.mail_retry,
+            Some(MailIntent::ReconcileServerMutation { .. })
+        ) {
+            self.mail_retry_at = Some(now + retry_delay(self.mail_retry_attempt));
+            self.mail_retry_attempt = self.mail_retry_attempt.saturating_add(1);
+        }
+    }
+
+    fn retry_failed_change(&mut self) -> Task<Message> {
+        self.mail_retry_at = None;
+        if !matches!(
+            self.mail_retry,
+            Some(MailIntent::ReconcileServerMutation { .. })
+        ) {
+            return Task::none();
+        }
+        self.mail_retry = None;
+        self.mail_busy = false;
+        self.start_next_mail_operation()
+    }
+
+    pub(crate) fn retry_mail_if_due(&mut self, now: Instant) -> Task<Message> {
+        let change = if self.mail_retry_at.is_some_and(|due| due <= now) {
+            self.retry_failed_change()
+        } else {
+            Task::none()
+        };
+        Task::batch([change, self.retry_held_send_if_due(now)])
+    }
+
+    // The account's server has just answered: what failed without it need not
+    // wait for its time.
+    pub(crate) fn retry_after_sync(&mut self, account_id: &str) -> Task<Message> {
+        let change = if self.mail_retry_at.is_some()
+            && self
+                .mail_retry
+                .as_ref()
+                .is_some_and(|intent| intent.config().id == account_id)
+        {
+            self.retry_failed_change()
+        } else {
+            Task::none()
+        };
+        let send = if self.held_send().is_some_and(|hold| hold.retry_at.is_some())
+            && self
+                .pending_send
+                .as_ref()
+                .is_some_and(|pending| pending.account_id == account_id)
+        {
+            self.release_held_send()
+        } else {
+            Task::none()
+        };
+        Task::batch([change, send])
+    }
+
+    pub(crate) fn retry_held_send_if_due(&mut self, now: Instant) -> Task<Message> {
+        if self
+            .held_send()
+            .and_then(|hold| hold.retry_at)
+            .is_some_and(|due| due <= now)
+        {
+            self.release_held_send()
+        } else {
+            Task::none()
+        }
+    }
+
+    // Goes on with a message that waited for its Outbox record to be saved.
+    pub(crate) fn resume_saved_send(&mut self) -> Task<Message> {
+        if self.pending_send.is_some()
+            && self.pending_undo_toast.is_none()
+            && self.held_send().is_none()
+            && !self.send_in_progress()
+            && !self.account_edit_has_active_work()
+        {
+            self.start_pending_send()
+        } else {
+            Task::none()
+        }
+    }
+
     pub(crate) fn start_pending_send(&mut self) -> Task<Message> {
         let Some(pending) = self.pending_send.as_ref() else {
             return Task::none();
@@ -572,27 +813,29 @@ impl State {
             .account(&pending.account_id)
             .and_then(|account| account.config.clone())
         else {
-            self.mail_notice = Some(MailNotice {
-                title: crate::l10n::tr("Message remains in Outbox"),
-                body: crate::l10n::tr("The selected account has no configured mail transport."),
-                retryable: false,
-                can_cancel_outbox: true,
-            });
+            self.hold_send(
+                MailNotice {
+                    title: crate::l10n::tr("Message remains in Outbox"),
+                    body: crate::l10n::tr("The selected account has no configured mail transport."),
+                    retryable: false,
+                    can_cancel_outbox: true,
+                },
+                false,
+            );
             return Task::none();
         };
         if let Err(error) = pending.smtp_envelope_recipients() {
-            self.mail_retry = None;
-            self.mail_notice = Some(Self::envelope_refusal_notice(error));
+            self.hold_send(Self::envelope_refusal_notice(error), false);
             return Task::none();
         }
         let intent = MailIntent::SubmitOutbox {
             config,
             pending_id: pending.id.clone(),
         };
-        self.mail_retry = None;
+        self.send_hold = None;
         self.mail_notice = Some(MailNotice {
             title: crate::l10n::tr("Sending message"),
-            body: crate::l10n::tr("The durable Outbox copy is being submitted."),
+            body: crate::l10n::tr("Mail is sending your message."),
             retryable: false,
             can_cancel_outbox: true,
         });
@@ -927,15 +1170,7 @@ impl State {
         {
             self.mail_retry = None;
         }
-        if self
-            .mailbox_sync_retry
-            .as_ref()
-            .is_some_and(|intent| intent.config().id == account_id)
-        {
-            self.mailbox_sync_retry = None;
-            self.mailbox_sync_retry_at = None;
-            self.mailbox_sync_retry_attempt = 0;
-        }
+        self.clear_mailbox_sync_retry(&account_id);
         self.collapsed_sections.remove(&account_id);
         self.settings.expanded_account = None;
         self.settings.edit_account.reset();
@@ -1063,5 +1298,29 @@ impl State {
             CredentialStage::RecoverDeleteExact,
             operation,
         )
+    }
+}
+
+fn retry_delay(attempt: usize) -> Duration {
+    MAILBOX_SYNC_RETRY_DELAYS[attempt.min(MAILBOX_SYNC_RETRY_DELAYS.len() - 1)]
+}
+
+impl SendHold {
+    // A restart finds only the saved mark: the message went out, or part of
+    // it, and nobody knows whether the server took it.
+    pub(crate) fn unconfirmed(pending: &PendingSend) -> Self {
+        use backend::curl_backend::{MailFailure, MailFailureKind};
+        let failure = MailFailure::new(MailFailureKind::DeliveryUncertain, "interrupted");
+        Self {
+            pending_id: pending.id.clone(),
+            notice: MailNotice {
+                title: crate::l10n::tr("The message may have been sent"),
+                body: crate::l10n::tr(failure.user_message()),
+                retryable: true,
+                can_cancel_outbox: true,
+            },
+            retry_at: None,
+            busy: false,
+        }
     }
 }

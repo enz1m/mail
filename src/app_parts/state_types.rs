@@ -62,7 +62,16 @@ pub(crate) enum CloseSaveKey {
 #[derive(Clone, Debug)]
 pub(crate) enum ClosePhase {
     Draining,
-    Failed(String),
+    Failed(CloseProblem),
+}
+
+// Why Mail did not close, as the closing question shows it.
+#[derive(Clone, Debug)]
+pub(crate) struct CloseProblem {
+    pub(crate) title: String,
+    pub(crate) message: String,
+    pub(crate) loses_changes: bool,
+    pub(crate) can_retry: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -70,8 +79,11 @@ pub(crate) struct CloseSettlement {
     pub(crate) generation: u64,
     pub(crate) attempt: enzui_iced_core::close_guard::SaveAttemptToken,
     pub(crate) deadline: Instant,
+    pub(crate) send_deadline: Instant,
     pub(crate) next_retry: Instant,
     pub(crate) phase: ClosePhase,
+    // Whether this close sends a message first.
+    pub(crate) sends: bool,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -275,6 +287,12 @@ impl MailIntent {
         }
     }
 
+    // Sending finishes before the window closes; anything else can wait for
+    // the next start.
+    pub(crate) fn outlives_window(&self) -> bool {
+        matches!(self, Self::SubmitOutbox { .. } | Self::AppendSent { .. })
+    }
+
     pub(crate) fn label(&self) -> &'static str {
         match self {
             Self::ProbeAccount(_) => "account authentication",
@@ -294,6 +312,25 @@ pub(crate) struct MailNotice {
     pub(crate) body: String,
     pub(crate) retryable: bool,
     pub(crate) can_cancel_outbox: bool,
+}
+
+// The Outbox entry this session may hand to the server.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct SendAttempt {
+    pub(crate) pending_id: String,
+    // An earlier attempt may have been delivered, whatever happens to this one.
+    pub(crate) unconfirmed: bool,
+}
+
+// The Outbox message stays unsent until the person decides, or until
+// `retry_at`. Its notice shows for as long as that lasts.
+#[derive(Clone, Debug)]
+pub(crate) struct SendHold {
+    pub(crate) pending_id: String,
+    pub(crate) notice: MailNotice,
+    pub(crate) retry_at: Option<Instant>,
+    // Only Mail's own work is in the way.
+    pub(crate) busy: bool,
 }
 
 #[derive(Clone, Debug)]

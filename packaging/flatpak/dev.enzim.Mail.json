@@ -10,6 +10,8 @@
   "command": "enzim-mail",
   "finish-args": [
     "--socket=wayland",
+    "--filesystem=xdg-run/enzui:ro",
+    "--filesystem=~/.local/state/enzui/apps/dev.enzim.Mail.credential.json:ro",
     "--talk-name=org.a11y.Bus",
     "--talk-name=dev.enzim.AI1",
     "--device=dri",
@@ -24,10 +26,14 @@
       "name": "mail",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-mail",
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --features center --bin enzim-mail",
         "install -Dm755 target/release/enzim-mail /app/bin/enzim-mail",
+        "mkdir -p /app/share/enzui/agent-apps",
+        "/app/bin/enzim-mail --export-agent-manifest > /app/share/enzui/agent-apps/dev.enzim.Mail.json",
         "install -Dm644 assets/dev.enzim.Mail.desktop /app/share/applications/dev.enzim.Mail.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Mail.metainfo.xml /app/share/metainfo/dev.enzim.Mail.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Mail.search-provider.ini /app/share/enzui/search-providers/dev.enzim.Mail.ini",
+        "install -Dm644 assets/dev.enzim.Mail.service /app/share/dbus-1/services/dev.enzim.Mail.service",
         "install -Dm644 assets/dev.enzim.Mail.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Mail.svg",
         "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Mail/LICENSE"
       ],
@@ -40,8 +46,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/mail/releases/download/v0.1.23/mail-cargo-vendor-0.1.23.tar.xz",
-          "sha256": "945db359cf6442fa9a9ee59773fb1b3a59b1f6134618d5e5c8c2638b0843b2c2",
+          "url": "https://github.com/enz1m/mail/releases/download/v0.1.31/mail-cargo-vendor-0.1.31.tar.xz",
+          "sha256": "26bd6e23106d07ab91f3f6c00514058a30737fcd0681fe1261a9eafd3109edcd",
           "strip-components": 1
         },
         {

@@ -51,12 +51,12 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "This build cannot safely perform the requested mail operation." => {
             Some("mail-transport-error-10")
         }
-        "The mail server could not be reached." => Some("mail-transport-error-9"),
+        "The mail server can't be reached." => Some("mail-transport-error-9"),
         "The outgoing message exceeds the safety limit." => Some("mail-transport-error-8"),
         "The server mutation outcome is unknown. Its durable identity was kept for reconciliation before retry." => {
             Some("mail-transport-error-6")
         }
-        "Server acceptance is unknown. The Outbox item is kept with the same Message-ID for an explicit Retry." => {
+        "Sending was interrupted. Mail keeps the message until you send it again or cancel it." => {
             Some("mail-transport-error-5")
         }
         "The mail server settings are not supported." => Some("mail-transport-error-4"),
@@ -73,9 +73,6 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         }
         "A file already exists at that location. Choose a new destination." => {
             Some("mail-a-file-already-exists-at-that-location-choose-a-new-destination")
-        }
-        "A mail service operation did not stop before the close deadline." => {
-            Some("mail-a-mail-service-operation-did-not-stop-before-the-close-deadline")
         }
         "A safe attachment identity could not be created." => {
             Some("mail-a-safe-attachment-identity-could-not-be-created")
@@ -176,6 +173,20 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Clear selection" => Some("mail-clear-selection"),
         "Close composer" => Some("mail-close-composer"),
         "Close without saving" => Some("mail-close-without-saving"),
+        "Close Mail" => Some("mail-close-mail"),
+        "Message not sent yet" => Some("mail-message-not-sent-title"),
+        "The message stays in Mail." => Some("mail-message-stays"),
+        "Mail could not save everything" => Some("mail-close-unsaved-title"),
+        "Mail is not finished yet" => Some("mail-close-busy-title"),
+        "Your latest changes are not saved yet. They are lost if you close Mail now." => {
+            Some("mail-close-unsaved-changes")
+        }
+        "Mail is still finishing its last task. Wait a moment and try again." => {
+            Some("mail-close-busy")
+        }
+        "Mail could not read some of its saved data, so changes made since it opened are not saved. They are lost if you close Mail now." => {
+            Some("mail-close-unread")
+        }
         "Compose" => Some("mail-compose"),
         "Compose message" => Some("mail-compose-message"),
         "Compose to recipient" => Some("mail-compose-to-recipient"),
@@ -201,7 +212,6 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Copy, seen by everyone" => Some("mail-copy-seen-by-everyone"),
         "Could not finish saving before close" => Some("mail-could-not-finish-saving-before-close"),
         "Could not remove account credential" => Some("mail-could-not-remove-account-credential"),
-        "Could not safely close" => Some("mail-could-not-safely-close"),
         "Could not save privacy settings" => Some("mail-could-not-save-privacy-settings"),
         "Could not save reading settings" => Some("mail-could-not-save-reading-settings"),
         "Could not save rules" => Some("mail-could-not-save-rules"),
@@ -225,7 +235,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Delete (move to Trash)" => Some("mail-delete-move-to-trash"),
         "Delete rule" => Some("mail-delete-rule"),
         "Delete selected (move to Trash)" => Some("mail-delete-selected-move-to-trash"),
-        "Delivery not confirmed" => Some("mail-delivery-not-confirmed"),
+        "The message may have been sent" => Some("mail-delivery-not-confirmed"),
         "Delivery waits until the undo period ends unless you choose Send now. If submission fails, the message remains in the durable Outbox for Retry or Cancel." => {
             Some(
                 "mail-delivery-waits-until-the-undo-period-ends-if-submission-fails-the-message-remains-in-the-durable-outbox-for-retry-or-cancel",
@@ -250,7 +260,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
             )
         }
         "Enter an account password." => Some("mail-enter-an-account-password"),
-        "Enter your email address" => Some("mail-enter-your-email-address"),
+        "Email" => Some("mail-email"),
         "Exchange" => Some("mail-exchange"),
         "Family Pictures" => Some("mail-family-pictures"),
         "Favorites" => Some("mail-favorites"),
@@ -285,7 +295,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "JMAP" => Some("mail-jmap"),
         "Junk" => Some("mail-junk"),
         "Keep as draft" => Some("mail-keep-as-draft"),
-        "Keep window open" => Some("mail-keep-window-open"),
+        "Keep open" => Some("mail-keep-window-open"),
         "Keyboard Shortcuts" => Some("mail-keyboard-shortcuts"),
         "Keyboard shortcuts" => Some("mail-keyboard-shortcuts-label"),
         "Leave blank to keep the current password" => {
@@ -331,6 +341,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Mark as read" => Some("mail-mark-as-read-label"),
         "Mark as unread" => Some("mail-mark-as-unread-label"),
         "Mark read / unread" => Some("mail-mark-read-unread"),
+        "Match" => Some("mail-match"),
         "Message" => Some("mail-message"),
         "Message accepted; local copy pending" => Some("mail-message-accepted-local-copy-pending"),
         "Message remains in Outbox" => Some("mail-message-remains-in-outbox"),
@@ -367,9 +378,6 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Next conversation" => Some("mail-next-conversation"),
         "Next week" => Some("mail-next-week"),
         "No account selected." => Some("mail-no-account-selected"),
-        "No accounts yet. Add one above to start receiving mail." => {
-            Some("mail-no-accounts-yet-add-one-above-to-start-receiving-mail")
-        }
         "No attachment was added because one file exceeds 25 MiB." => {
             Some("mail-no-attachment-was-added-because-one-file-exceeds-25-mib")
         }
@@ -448,7 +456,6 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Retry or cancel the queued message before composing another." => {
             Some("mail-retry-or-cancel-the-queued-message-before-composing-another")
         }
-        "Retry saving" => Some("mail-retry-saving"),
         "Rich" => Some("mail-rich"),
         "Rich text" => Some("mail-rich-text"),
         "Rule name" => Some("mail-rule-name"),
@@ -467,6 +474,7 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         }
         "Save" => Some("mail-save"),
         "Save Changes" => Some("mail-save-changes"),
+        "Server settings" => Some("mail-server-settings"),
         "Save Draft" => Some("mail-save-draft"),
         "Save attachment" => Some("mail-save-attachment"),
         "Save changes" => Some("mail-save-changes-label"),
@@ -477,9 +485,6 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
             )
         }
         "Saving Outbox" => Some("mail-saving-outbox"),
-        "Saving did not finish before the close deadline." => {
-            Some("mail-saving-did-not-finish-before-the-close-deadline")
-        }
         "Saving draft locally…" => Some("mail-saving-draft-locally"),
         "Saving the credential transition before contacting the keyring…" => {
             Some("mail-saving-the-credential-transition-before-contacting-the-keyring")
@@ -513,7 +518,13 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
             Some("mail-server-mutation-reconciliation-pending")
         }
         "Settings…" => Some("mail-settings"),
-        "Settling mail operations and saving data before closing…" => {
+        "The message stays in Mail and is sent the next time Mail is open." => {
+            Some("mail-message-not-sent-yet")
+        }
+        "Sending did not finish. Mail keeps the message and asks you about it the next time it opens." => {
+            Some("mail-message-may-be-sent")
+        }
+        "Mail is finishing up and closes in a moment…" => {
             Some("mail-settling-mail-operations-and-saving-data-before-closing")
         }
         "Shortcuts" => Some("mail-shortcuts"),
@@ -610,12 +621,10 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "The current mailbox has no configured account transport." => {
             Some("mail-the-current-mailbox-has-no-configured-account-transport")
         }
-        "The durable Outbox copy is being encoded for submission." => {
+        "Mail is getting your message ready to send." => {
             Some("mail-the-durable-outbox-copy-is-being-encoded-for-submission")
         }
-        "The durable Outbox copy is being submitted." => {
-            Some("mail-the-durable-outbox-copy-is-being-submitted")
-        }
+        "Mail is sending your message." => Some("mail-the-durable-outbox-copy-is-being-submitted"),
         "The encoded message exceeds the 64 MiB sending limit." => {
             Some("mail-the-encoded-message-exceeds-the-64-mib-sending-limit")
         }

@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.1.31 — 2026-12-23
+
+- Adding an account, editing it and mail rules open in their own windows.
+- A message's sender, recipients, subject and preview line up.
+- Recipient suggestions no longer cover the subject.
+- Search on the desktop also finds your messages.
+- Settings has a sidebar with its pages.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
+## Unreleased
+
+- The desktop’s Search shows your mail, also when Mail is closed and you choose to search inside it.
+- Settings has its pages in a sidebar, and every setting is in a titled group.
+- The sender and the recipients of a message start at the same edge, with the same labels.
+
+## 0.1.30 — 2026-12-22
+
+- The Back button is now inside the server setup form when you add an account.
+
+## 0.1.29 — 2026-12-20
+
+- Add Assistant tools to search, mark read, move, and delete emails.
+
+## 0.1.28 — 2026-12-20
+
+- Correct Japanese plural forms in Mail.
+
+## 0.1.27 — 2026-12-20
+
+- Let Assistant inspect mailboxes and prepare drafts with your permission.
+
+## 0.1.26 — 2026-12-20
+
+- Open About in Settings to see the app version, licence, website and source code.
+
+## 0.1.25 — 2026-12-20
+
+- This update includes enzUI support for clearing search fields and more even borders around full-width content.
+
 ## 0.1.24 — 2026-12-16
 
 - Screen readers can now see and read the app.

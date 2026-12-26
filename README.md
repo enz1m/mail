@@ -2,26 +2,20 @@
 
 Read and organize IMAP mail in a native desktop interface. Built with [enzUI](https://github.com/enz1m/enzui).
 
+[Mail on enzim.dev](https://enzim.dev/apps/mail)
+
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/basic-dark.png"><img src="docs/screenshots/basic-dark.png" width="390" alt="Inbox and HTML message in dark mode"></a><br><sub>Inbox · Dark</sub></td>
-    <td align="center"><a href="docs/screenshots/basic-light.png"><img src="docs/screenshots/basic-light.png" width="390" alt="Inbox and HTML message in light mode"></a><br><sub>Inbox · Light</sub></td>
+    <td align="center"><a href="docs/screenshots/window-light.png"><img src="docs/screenshots/window-light.png" width="390" alt="Mail showing the inbox and a conversation, light"></a><br><sub>Light</sub></td>
+    <td align="center"><a href="docs/screenshots/window-dark.png"><img src="docs/screenshots/window-dark.png" width="390" alt="Mail showing the inbox and a conversation, dark"></a><br><sub>Dark</sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/lavender.png"><img src="docs/screenshots/lavender.png" width="390" alt="A conversation thread in the lavender theme"></a><br><sub>Conversation thread</sub></td>
-    <td align="center"><a href="docs/screenshots/sage.png"><img src="docs/screenshots/sage.png" width="390" alt="Search results for lunch in the sage theme"></a><br><sub>Search</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/screenshots/ember.png"><img src="docs/screenshots/ember.png" width="390" alt="Rich text reply in the ember theme"></a><br><sub>Compose</sub></td>
-    <td align="center"><a href="docs/screenshots/lagoon.png"><img src="docs/screenshots/lagoon.png" width="390" alt="Privacy settings in the lagoon theme"></a><br><sub>Privacy settings</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/screenshots/precision.png"><img src="docs/screenshots/precision.png" width="390" alt="A mail filtering rule with a condition and two actions"></a><br><sub>Rule editor</sub></td>
-    <td align="center"><a href="docs/screenshots/comfort.png"><img src="docs/screenshots/comfort.png" width="390" alt="A compact Mail window with its mailbox sidebar open"></a><br><sub>Compact sidebar</sub></td>
+    <td align="center"><a href="docs/screenshots/desktop-lavender.webp"><img src="docs/screenshots/desktop-lavender.webp" width="390" alt="Mail and Reader, lavender colours"></a><br><sub>Mail and Reader, lavender colours</sub></td>
+    <td align="center"><a href="docs/screenshots/desktop-moss.webp"><img src="docs/screenshots/desktop-moss.webp" width="390" alt="Mail and Reader, moss colours"></a><br><sub>Mail and Reader, moss colours</sub></td>
   </tr>
 </table>
 
-Click any screenshot to enlarge. The screenshots use fictional messages and shared enzUI themes.
+Click a screenshot to enlarge. The screenshots show example data.
 
 ## Features
 

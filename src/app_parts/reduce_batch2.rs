@@ -375,7 +375,7 @@ impl State {
                         title: crate::l10n::tr("Message remains in Outbox"),
                         body: "Retry or cancel the queued message before sending another."
                             .to_owned(),
-                        retryable: self.mail_retry.is_some(),
+                        retryable: self.held_send().is_some(),
                         can_cancel_outbox: true,
                     });
                     return Task::none();
@@ -593,7 +593,22 @@ impl State {
                 self.checkpoint_compose_draft();
             }
             Message::FocusNext => {
-                return operate(traverse::<Message>(Traversal::Next));
+                let next = || operate(traverse::<Message>(Traversal::Next));
+                if !self.compose.open || !crate::compose_view::offers_more_lines(&self.compose) {
+                    return next();
+                }
+                // Tab from To goes on to the next line, past the button inside the
+                // field; Shift+Tab still reaches it.
+                let to = crate::compose_view::recipient_field_id(RecipientField::To);
+                return operate(iced::advanced::widget::operation::focusable::is_focused(to))
+                    .collect()
+                    .then(move |on_to| {
+                        if on_to == [true] {
+                            next().chain(next())
+                        } else {
+                            next()
+                        }
+                    });
             }
             Message::FocusPrevious => {
                 return operate(traverse::<Message>(Traversal::Previous));
@@ -713,13 +728,13 @@ impl State {
                     self.end_oauth_sign_in();
                 }
             }
+            Message::AboutLink(link) => {
+                link.open();
+            }
             Message::SelectSettingsTab(index) => {
                 if let Some(tab) = SettingsTab::from_index(index) {
                     self.settings.select_tab(tab);
                 }
-            }
-            Message::SettingsStackedBack => {
-                self.settings.stacked_back_to_list();
             }
             Message::SettingsFocusEvent(event) => {
                 return self.reduce_settings_dialog_event(event);

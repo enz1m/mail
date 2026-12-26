@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = حمل صندوق بريد تم جلبه جيل مزامنة قديمًا.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = يوجد ملف بالفعل في هذا الموقع. اختر وجهة جديدة.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = لم تتوقف إحدى عمليات خدمة البريد قبل مهلة الإغلاق.
 mail-a-safe-attachment-identity-could-not-be-created = تعذر إنشاء هوية آمنة للمرفق.
 mail-account-not-added = لم تتم إضافة الحساب
 mail-account-not-removed = لم تتم إزالة الحساب
@@ -63,7 +62,6 @@ mail-copy-name-and-email = نسخ الاسم والبريد الإلكتروني
 mail-copy-seen-by-everyone = نسخة يراها الجميع
 mail-could-not-finish-saving-before-close = تعذر إكمال الحفظ قبل الإغلاق
 mail-could-not-remove-account-credential = تعذرت إزالة بيانات اعتماد الحساب
-mail-could-not-safely-close = تعذر الإغلاق بأمان
 mail-could-not-save-privacy-settings = تعذر حفظ إعدادات الخصوصية
 mail-could-not-save-reading-settings = تعذر حفظ إعدادات القراءة
 mail-could-not-save-rules = تعذر حفظ القواعد
@@ -92,10 +90,10 @@ mail-drafts = المسودات
 mail-edit-account = تعديل الحساب
 mail-edit-draft = تعديل المسودة
 mail-edit-rule = تعديل القاعدة
+mail-email = البريد الإلكتروني
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = قد تخفي روابط البريد الإلكتروني وجهتها الحقيقية. هل تريد فتح هذا العنوان في التطبيق الافتراضي؟
 mail-ends-with = ينتهي بـ
 mail-enter-an-account-password = أدخل كلمة مرور الحساب.
-mail-enter-your-email-address = أدخل عنوان بريدك الإلكتروني
 mail-exchange = Exchange
 mail-family-pictures = صور العائلة
 mail-favorites = المفضلة
@@ -162,7 +160,6 @@ mail-new-password = كلمة المرور الجديدة
 mail-new-rule = قاعدة جديدة
 mail-next-week = الأسبوع القادم
 mail-no-account-selected = لم يُحدد أي حساب.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = لا توجد حسابات بعد. أضف حسابًا أعلاه لبدء تلقي البريد.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = لم يُضف أي مرفق لأن أحد الملفات يتجاوز 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = لم يُضف أي مرفق لأنه سيتم تجاوز حد الملفات العشرة.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = لم يُضف أي مرفق لأنه سيتم تجاوز حد الرسالة البالغ 50 MiB.
@@ -200,7 +197,6 @@ mail-reply-ctrl-enter-to-send = رد… (Ctrl+Enter للإرسال)
 mail-retry = إعادة المحاولة
 mail-retry-or-cancel-the-current-mail-operation-first = أعد محاولة عملية البريد الحالية أو ألغها أولًا.
 mail-retry-or-cancel-the-queued-message-before-composing-another = أعد محاولة الرسالة الموجودة في قائمة الانتظار أو ألغها قبل كتابة رسالة أخرى.
-mail-retry-saving = إعادة محاولة الحفظ
 mail-save = حفظ
 mail-save-attachment = حفظ المرفق
 mail-save-changes = حفظ التغييرات
@@ -216,6 +212,7 @@ mail-local-time-mail-must-be-running-and-connected-to-send-otherwise-it-sends-wh
 mail-quick-choices = اختيارات سريعة
 mail-custom = مخصص
 mail-date = التاريخ
+mail-server-settings = إعدادات الخادم
 mail-time = الوقت
 mail-schedule-without-an-attachment = الجدولة دون مرفق
 mail-schedule = جدولة
@@ -269,7 +266,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = إزالة { $name } ({ $email })؟ ستُحذف رسائله المحلية ومسوداته ورسالته في صندوق الصادر وتفضيلات الحساب وبيانات الاعتماد في حلقة المفاتيح. لا يمكن التراجع عن ذلك.
 mail-block-sender-body = حظر { $address }؟ لن تُحمّل رسائله أي محتوى بعيد أبدًا. يمكنك إلغاء حظره في الإعدادات المتقدمة.
-mail-settings-for = إعدادات { $value }
 mail-settings-not-found = لم يُعثر على إعدادات لـ { $value }. أدخل الخوادم التي يوفرها مزودك.
 mail-provider-sign-in-info = يسجّل { $value } دخولك في المتصفح. لا يرى البريد كلمة مرورك أبدًا.
 mail-sign-in-with = تسجيل الدخول باستخدام { $value }
@@ -323,16 +319,6 @@ mail-rule-delete = حذف “{ $name }”؟ لا يمكن التراجع عن ذ
 mail-rule-accessible-name = قاعدة { $name }
 mail-from-address = من: { $address }
 mail-sign-in-first = سجّل الدخول باستخدام { $provider } أولًا.
-mail-notice-local-mail-state-summary = حالة البريد المحلية: { $summary }.
-mail-notice-preferences-summary = التفضيلات: { $summary }.
-mail-notice-keyboard-shortcuts-summary = اختصارات لوحة المفاتيح: { $summary }.
-mail-notice-local-mail-state = حالة البريد المحلية: { $value1 }.
-mail-notice-preferences = التفضيلات: { $value1 }.
-mail-notice-keyboard-shortcuts-kind = اختصارات لوحة المفاتيح: { $kind }.
-mail-notice-local-mail-state-was-not-saved = لم تُحفظ حالة البريد المحلية. { $value1 }.
-mail-notice-preferences-were-not-saved = لم تُحفظ التفضيلات. { $value1 }.
-mail-notice-keyboard-shortcuts-were-not-saved-kind = لم تُحفظ اختصارات لوحة المفاتيح. { $kind }.
-mail-notice-could-not-safely-close-error = تعذر الإغلاق بأمان. { $error }
 mail-notice-could-not-complete = تعذر إكمال { $value1 }
 mail-notice-removed-display-name-and-its-local-mail = تمت إزالة { $display_name } وبريده المحلي.
 mail-notice-the-last-good-mailbox-remains-visible-a-bounded-retry-is-scheduled = { $value1 } يبقى آخر صندوق بريد سليم ظاهرًا؛ جُدولت إعادة محاولة محدودة.
@@ -421,14 +407,6 @@ mail-local-save-failed = تعذر حفظ تغييرات البريد المحل�
 mail-unreadable-recovery = احتُفظ بالملف غير المقروء كنسخة استرداد، لذا تبدأ هذه الجلسة دون بريد محلي.
 mail-local-read-only = حالة البريد المحلية للقراءة فقط حتى إصلاحها.
 mail-no-subject = (بلا موضوع)
-mail-close-pending-operations = { $count ->
-    [zero] كانت { $count } عملية في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-    [one] كانت عملية واحدة في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-    [two] كانت عمليتان في الخلفية لا تزالان قيد التشغيل عند انتهاء مهلة الإغلاق.
-    [few] كانت { $count } عمليات في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-    [many] كانت { $count } عملية في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-   *[other] كانت { $count } عملية في الخلفية لا تزال قيد التشغيل عند انتهاء مهلة الإغلاق.
-    }
 mail-send = إرسال
 mail-sent = المرسلة
 mail-server = الخادم
@@ -490,6 +468,7 @@ mail-triage = الفرز
 mail-archive-selected = أرشفة المحدد
 mail-delete-selected-move-to-trash = حذف المحدد (نقل إلى المهملات)
 mail-mark-read-unread = وضع علامة مقروءة / غير مقروءة
+mail-match = المطابقة
 mail-flag-unflag = تمييز / إزالة التمييز
 mail-compose = الكتابة
 mail-new-message-label = رسالة جديدة
@@ -597,7 +576,6 @@ mail-safe-defaults-are-in-use-saved-rules-and-sender-decisions-are-protected-and
 mail-save-draft = حفظ المسودة
 mail-save-rule = حفظ القاعدة
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = هويات الحسابات المحفوظة غير متسقة. استعد حالة محلية صالحة قبل إضافة حساب آخر.
-mail-saving-did-not-finish-before-the-close-deadline = لم يكتمل الحفظ قبل مهلة الإغلاق.
 mail-saving-draft-locally = جارٍ حفظ المسودة محليًا…
 mail-saving-outbox = جارٍ حفظ صندوق الصادر
 mail-saving-the-credential-transition-before-contacting-the-keyring = جارٍ حفظ انتقال بيانات الاعتماد قبل الاتصال بحلقة المفاتيح…

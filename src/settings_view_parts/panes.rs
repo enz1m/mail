@@ -2,85 +2,58 @@ use super::*;
 use iced::widget::column;
 
 pub(crate) fn general_pane(s: &State) -> Element<'_, Msg> {
-    let enz = s.theme_ref();
-    let sp = &enz.spacing;
-
     // The signature auto-append toggle for the active account, the only account
     // compose consults.
     let active = s.store.account(&s.active_account_id);
-    let behaviors: Element<Msg> = match active {
-        Some(acct) => {
-            let id = acct.id.clone();
-            enz_checkbox(
-                acct.append_signature,
-                crate::l10n::tr("Append signature to new messages"),
-                move |on| Msg::SetAccountAppendSignature(id.clone(), on),
-            )
+    let signature = active.map(|acct| {
+        let id = acct.id.clone();
+        enz_preferences_row(crate::l10n::tr("Append signature to new messages"))
+            .subtitle(crate::l10n::tr(
+                "When off, the signature is preserved but not auto-inserted.",
+            ))
+            .subtitle_wrap(true)
+            .icon("signature")
+            .switch(acct.append_signature, move |on| {
+                Msg::SetAccountAppendSignature(id.clone(), on)
+            })
             .id(iced::advanced::widget::Id::from(format!(
                 "mail-signature-autoappend-{}",
                 acct.id
             )))
-            .description(crate::l10n::tr(
-                "When off, the signature is preserved but not auto-inserted.",
-            ))
             .into_element()
-        }
-        None => enz_text(crate::l10n::tr("No account selected."))
-            .size(TextSize::Footnote)
-            .color(t::text_secondary(enz))
-            .into(),
-    };
+    });
 
-    // A refused preferences write is reported in the bottom-right corner.
-    let mut items: Vec<Element<Msg>> = Vec::new();
-    items.extend([
-        // Account management lives in Accounts and privacy controls in Advanced.
-        enz_preferences_group(behaviors)
-            .title(&crate::l10n::tr("Behaviors"))
-            .spacing_scale(*sp)
-            .into_element(),
-        enz_preferences_group(
-            enz_preferences_row(crate::l10n::tr("Rules"))
-                .subtitle(crate::l10n::tr("Automatically organize incoming mail"))
-                .icon("list-filter")
-                .action(&s.rules_count_label, Msg::OpenRules)
-                .into_element(),
-        )
-        .spacing_scale(*sp)
-        .into_element(),
-        enz_preferences_group(
-            column![
-                enz_combo_box(
-                    crate::l10n::tr("Default message display"),
-                    vec![crate::l10n::tr("HTML"), crate::l10n::tr("Plain text")],
-                    None,
-                    |_| Msg::SetPreferPlainText(false),
-                )
-                .id(iced::advanced::widget::Id::new(
-                    "mail-default-message-display"
-                ))
-                .selected_index(Some(usize::from(*s.prefer_plain_text.get())))
-                .on_select_index(|index| Msg::SetPreferPlainText(index == 1))
-                .into_element(),
-                enz_checkbox(
-                    *s.dark_html.get(),
-                    crate::l10n::tr("Adapt HTML emails to dark mode"),
-                    Msg::SetDarkHtml
-                )
-                .id(iced::advanced::widget::Id::new("mail-dark-html"))
-                .description(crate::l10n::tr(
-                    "Uses darker colors when Mail is dark. Images keep their original colors."
-                ))
-                .into_element(),
-            ]
-            .spacing(sp.md()),
-        )
-        .title(&crate::l10n::tr("Reading"))
-        .spacing_scale(*sp)
-        .into_element(),
+    // Account management lives in Accounts and privacy controls in Advanced.
+    let rules = enz_preferences_row(crate::l10n::tr("Rules"))
+        .subtitle(crate::l10n::tr("Automatically organize incoming mail"))
+        .icon("list-filter")
+        .action(&s.rules_count_label, Msg::OpenRules)
+        .into_element();
+    let display = choice_row(
+        crate::l10n::tr("Default message display"),
+        "file-text",
+        iced::advanced::widget::Id::new("mail-default-message-display"),
+        vec![crate::l10n::tr("HTML"), crate::l10n::tr("Plain text")],
+        usize::from(*s.prefer_plain_text.get()),
+        |index| Msg::SetPreferPlainText(index == 1),
+    );
+    let dark_html = enz_preferences_row(crate::l10n::tr("Adapt HTML emails to dark mode"))
+        .subtitle(crate::l10n::tr(
+            "Uses darker colors when Mail is dark. Images keep their original colors.",
+        ))
+        .subtitle_wrap(true)
+        .icon("moon")
+        .switch(*s.dark_html.get(), Msg::SetDarkHtml)
+        .id(iced::advanced::widget::Id::new("mail-dark-html"))
+        .into_element();
+    enz_row_page([
+        section(
+            &crate::l10n::tr("Behaviors"),
+            card(signature.into_iter().chain([rules]).collect()),
+        ),
+        section(&crate::l10n::tr("Reading"), card(vec![display, dark_html])),
         sidebar_sections_group(s),
-    ]);
-    column(items).spacing(sp.md()).into()
+    ])
 }
 
 pub(crate) fn favorite_remove_button_id(
@@ -118,26 +91,32 @@ fn sidebar_sections_group(s: &State) -> Element<'_, Msg> {
     let accounts = &s.store.accounts;
     let layout = s.sidebar_layout.get();
 
-    let mut body = column![
+    let row_inset = enzui_iced_widgets::preferences_row::PreferencesRowTokens::default().padding_x;
+    let inset = move |content: Element<'static, Msg>| -> Element<'_, Msg> {
+        iced::widget::container(content)
+            .padding([8.0, row_inset])
+            .into()
+    };
+    let mut body: Vec<Element<'_, Msg>> = vec![
         enz_preferences_row(crate::l10n::tr("Favorites"))
             .subtitle(crate::l10n::tr(
-                "Pin mailboxes you use most to the top of the sidebar"
+                "Pin mailboxes you use most to the top of the sidebar",
             ))
             .icon("star")
+            .subtitle_wrap(true)
             .switch(layout.favorites_visible(), Msg::SetFavoritesVisible)
             .into_element(),
-    ]
-    .spacing(sp.sm());
+    ];
 
     if layout.favorites().is_empty() {
-        body = body.push(
+        body.push(inset(
             enz_text(crate::l10n::tr(
                 "No favorites yet. Right-click a mailbox in the sidebar to add one.",
             ))
             .size(TextSize::Footnote)
             .color(t::text_secondary(enz))
             .into_element(),
-        );
+        ));
     } else {
         let rows = layout.favorites().iter().map(|target| {
             let key = target.key();
@@ -161,7 +140,7 @@ fn sidebar_sections_group(s: &State) -> Element<'_, Msg> {
                 .into_element();
             (key, row)
         });
-        body = body.push(
+        body.push(
             // Child buttons require drag-through for the surrounding row to
             // remain draggable.
             enz_reorder_list(rows, Msg::ReorderFavorite)
@@ -172,11 +151,12 @@ fn sidebar_sections_group(s: &State) -> Element<'_, Msg> {
         );
     }
 
-    body = body.push(
+    body.push(
         enz_preferences_row(crate::l10n::tr("Smart Mailboxes"))
             .subtitle(crate::l10n::tr(
                 "Scheduled and Snoozed stay visible while mail is waiting.",
             ))
+            .subtitle_wrap(true)
             .icon("sparkles")
             .switch(layout.smart_visible(), Msg::SetSmartMailboxesVisible)
             .into_element(),
@@ -207,7 +187,7 @@ fn sidebar_sections_group(s: &State) -> Element<'_, Msg> {
                 .into_element();
             (key, row)
         });
-        body = body.push(
+        body.push(
             enz_reorder_list(rows, Msg::ReorderSmartMailbox)
                 .collection_id(crate::model::sidebar_layout::SMART_COLLECTION_ID)
                 .drag_through_children(true)
@@ -221,12 +201,6 @@ fn sidebar_sections_group(s: &State) -> Element<'_, Msg> {
         .filter(|kind| !layout.smart().contains(kind))
         .collect();
     if !available.is_empty() {
-        body = body.push(
-            enz_text(crate::l10n::tr("Add a smart mailbox"))
-                .size(TextSize::Footnote)
-                .color(t::text_secondary(enz))
-                .into_element(),
-        );
         let mut add_smart = enz_flow()
             .gap(SpaceToken::Sm)
             .cross_gap(SpaceToken::Sm)
@@ -252,13 +226,19 @@ fn sidebar_sections_group(s: &State) -> Element<'_, Msg> {
                 .into_element(),
             );
         }
-        body = body.push(add_smart.into_element());
+        body.push(inset(
+            column![
+                enz_text(crate::l10n::tr("Add a smart mailbox"))
+                    .size(TextSize::Footnote)
+                    .color(t::text_secondary(enz)),
+                add_smart.into_element(),
+            ]
+            .spacing(sp.sm())
+            .into(),
+        ));
     }
 
-    enz_preferences_group(body)
-        .title(&crate::l10n::tr("Sidebar"))
-        .spacing_scale(*sp)
-        .into_element()
+    section(&crate::l10n::tr("Sidebar"), card(body))
 }
 
 // The editable keyboard-shortcut pane.
@@ -269,18 +249,14 @@ fn sidebar_sections_group(s: &State) -> Element<'_, Msg> {
 // unmodified so reserved and invalid chords read differently.
 pub(crate) fn shortcuts_pane(s: &State) -> Element<'_, Msg> {
     // A shortcut load failure is reported in the bottom-right corner.
-    column![]
-        .spacing(s.theme_ref().spacing.md())
-        .push(
-            enz_editable_shortcuts(&s.shortcuts, s.shortcut_armed.as_deref(), Msg::Shortcuts)
-                .feedback(
-                    s.shortcut_feedback
-                        .as_ref()
-                        .map(|(action, message)| (action.as_str(), message.as_str())),
-                )
-                .into_element(),
+    enz_editable_shortcuts(&s.shortcuts, s.shortcut_armed.as_deref(), Msg::Shortcuts)
+        .feedback(
+            s.shortcut_feedback
+                .as_ref()
+                .map(|(action, message)| (action.as_str(), message.as_str())),
         )
-        .into()
+        .card()
+        .into_element()
 }
 
 // Returns the published Rules-row id used for modal focus restoration.
@@ -298,9 +274,6 @@ pub(crate) fn rules_count_label(n: usize) -> String {
 }
 
 pub(crate) fn advanced_pane(s: &State) -> Element<'_, Msg> {
-    let enz = s.theme_ref();
-    let sp = &enz.spacing;
-
     let policy = enz_radio_group_keyed(
         crate::l10n::tr("When a message references remote images or tracking pixels:"),
         &s.privacy_choices,
@@ -310,43 +283,33 @@ pub(crate) fn advanced_pane(s: &State) -> Element<'_, Msg> {
     .size(RadioGroupSize::Md)
     .id(iced::advanced::widget::Id::new("mail-privacy-policy"));
 
-    let advanced = enz_expander(
-        crate::l10n::tr("Advanced"),
-        s.settings.privacy_advanced_expanded,
-        Msg::TogglePrivacyAdvanced,
-    )
-    .subtitle(crate::l10n::tr("IP privacy and read receipts"))
-    .icon("settings")
-    .content(
-        column![
-            enz_checkbox(
-                s.privacy.proxy_remote_content,
-                crate::l10n::tr("Hide my IP address (privacy proxy)"),
-                Msg::SetProxyRemoteContent,
-            )
-            .id(iced::advanced::widget::Id::new("mail-privacy-proxy"))
-            .description(crate::l10n::tr(
-                "Remote images stay blocked until a privacy proxy is available."
+    let privacy = card(vec![
+        enz_preferences_row(crate::l10n::tr("Hide my IP address (privacy proxy)"))
+            .subtitle(crate::l10n::tr(
+                "Remote images stay blocked until a privacy proxy is available.",
             ))
+            .subtitle_wrap(true)
+            .icon("globe-lock")
+            .switch(s.privacy.proxy_remote_content, Msg::SetProxyRemoteContent)
+            .id(iced::advanced::widget::Id::new("mail-privacy-proxy"))
             .into_element(),
-            enz_checkbox(
+        enz_preferences_row(crate::l10n::tr("Never automatically send read receipts"))
+            .subtitle(crate::l10n::tr(
+                "Not yet in effect \u{2014} saved for when read-receipt handling is available.",
+            ))
+            .subtitle_wrap(true)
+            .icon("mail-check")
+            .switch(
                 s.privacy.auto_decline_read_receipts,
-                crate::l10n::tr("Never automatically send read receipts"),
                 Msg::SetAutoDeclineReadReceipts,
             )
             .id(iced::advanced::widget::Id::new(
-                "mail-decline-read-receipts"
-            ))
-            .description(crate::l10n::tr(
-                "Not yet in effect \u{2014} saved for when read-receipt handling is available."
+                "mail-decline-read-receipts",
             ))
             .into_element(),
-        ]
-        .spacing(sp.sm())
-        .into(),
-    );
+    ]);
 
-    let allow = sender_list_expander(
+    let allow = sender_list(
         s,
         "Allowlisted senders",
         "shield-check",
@@ -362,7 +325,7 @@ pub(crate) fn advanced_pane(s: &State) -> Element<'_, Msg> {
         "Allowlisted senders override the policy above (except when explicitly blocked).",
     );
 
-    let block = sender_list_expander(
+    let block = sender_list(
         s,
         "Blocked senders",
         "shield-ban",
@@ -380,24 +343,26 @@ pub(crate) fn advanced_pane(s: &State) -> Element<'_, Msg> {
 
     // A failed preferences load or write (the remote-content policy did not
     // reach disk) is reported in the bottom-right corner, not in this pane.
-    let items: Vec<Element<Msg>> = vec![
-        enz_preferences_group(policy.into_element())
-            .title(&crate::l10n::tr("Remote content"))
-            .spacing_scale(*sp)
-            .into_element(),
-        advanced.into_element(),
-        allow,
-        block,
-    ];
-
-    column(items).spacing(sp.md()).into()
+    enz_row_page([
+        section(
+            &crate::l10n::tr("Remote content"),
+            enzui_iced_widgets::surface::enz_surface(policy.into_element())
+                .tone(enzui_iced_widgets::surface::SurfaceTone::SurfaceAlt)
+                .fill_width()
+                .padding(12.0)
+                .radius(10.0)
+                .into_element(),
+        ),
+        section(&crate::l10n::tr("IP privacy and read receipts"), privacy),
+        card(allow.into_iter().chain(block).collect()),
+    ])
 }
 
 #[allow(
     clippy::too_many_arguments,
     reason = "Mail operation inputs retain their distinct identities at this boundary."
 )]
-fn sender_list_expander<'a>(
+fn sender_list<'a>(
     s: &'a State,
     title: &'a str,
     icon: &'a str,
@@ -411,7 +376,7 @@ fn sender_list_expander<'a>(
     tone: BadgeTone,
     on_remove: fn(String) -> Msg,
     blurb: &'a str,
-) -> Element<'a, Msg> {
+) -> Vec<Element<'a, Msg>> {
     let enz = s.theme_ref();
     let sp = &enz.spacing;
 
@@ -458,9 +423,18 @@ fn sender_list_expander<'a>(
         .into(),
     );
 
-    enz_expander(title, expanded, on_toggle)
+    let header = enz_preferences_row(title)
         .subtitle(subtitle)
         .icon(icon)
-        .content(column(items).spacing(sp.sm()).into())
-        .into_element()
+        .disclosure(expanded, on_toggle(!expanded))
+        .into_element();
+    let mut rows = vec![header];
+    if expanded {
+        rows.push(
+            iced::widget::container(column(items).spacing(sp.sm()))
+                .padding([8.0, 12.0])
+                .into(),
+        );
+    }
+    rows
 }

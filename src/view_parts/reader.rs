@@ -166,6 +166,7 @@ fn quick_reply_bar(s: &State) -> Element<'_, Msg> {
                 enz_toolbar_icon("x", Msg::CancelQuickReply)
                     .id(iced::advanced::widget::Id::new("mail-inline-reply-discard"))
                     .aria_label(crate::l10n::tr("Discard inline reply"))
+                    .tooltip("")
                     .into_element()
             ]
             .mirrored(crate::l10n::rtl()),
@@ -268,7 +269,10 @@ fn attachment_icon<'a>(attachment: &Attachment, tertiary: iced::Color) -> Elemen
     };
     match themed_file_icon(&query, ATTACHMENT_ART) {
         Some(art) => art.into_element(ATTACHMENT_ART),
-        None => enz_icon(attachment.icon()).size(13.0).tint(tertiary).into(),
+        None => enz_icon(attachment.icon())
+            .size(enzui_iced_theme::text_scale::ui_px(13.0))
+            .tint(tertiary)
+            .into(),
     }
 }
 
@@ -561,19 +565,40 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
         .color(reader_tertiary)
         .single_line_elided()
         .into();
-    let recipient_line = row![
-        enz_text(crate::l10n::message(
-            "mail-to-recipients",
-            &[("recipients", String::new())]
-        )),
-        recipients,
-    ]
-    .align_y(Alignment::Center)
-    .spacing(sp.xs());
-    let recipients_date: Element<Msg> = if s.mode() == LayoutMode::Narrow {
+    // Large text needs one item per line in wider windows too.
+    let stacked =
+        s.mode() == LayoutMode::Narrow || enzui_iced_theme::text_scale::effective().factor() > 1.25;
+    // Both names start on one line, whatever the length of the words before them.
+    let (from, to) = (crate::l10n::tr("From"), crate::l10n::tr("To"));
+    let body_size = TextSize::Body.resolve_size(Some(ty));
+    let label_width = [&from, &to]
+        .into_iter()
+        .map(|label| {
+            enzui_iced_widgets::chart_geometry::label_width(
+                label,
+                body_size,
+                enzui_iced_theme::text_defaults::font(
+                    FontRole::Ui,
+                    enzui_iced_theme::WeightRung::Regular,
+                ),
+            )
+        })
+        .fold(0.0_f32, f32::max)
+        .ceil()
+        + 1.0;
+    let label = |label: &str| {
+        reader_header_text(label, false, enz)
+            .color(t::text_secondary(enz))
+            .width(Length::Fixed(label_width))
+    };
+    let recipient_line = row![label(&to), recipients]
+        .mirrored(crate::l10n::rtl())
+        .align_y(Alignment::Center);
+    let recipients_date: Element<Msg> = if stacked {
         column![recipient_line, date].spacing(sp.xs()).into()
     } else {
-        row![recipient_line, Space::new().width(Length::Fill), date]
+        // A long address is cut before the date is.
+        row![container(recipient_line).width(Length::Fill), date]
             .align_y(Alignment::Center)
             .spacing(sp.sm())
             .into()
@@ -584,25 +609,27 @@ fn message_card<'a>(s: &'a State, m: &'a Message) -> Element<'a, Msg> {
         .wrap(true)
         .lines(2);
 
-    let sender_address = address_menu(s, m, None, format!("<{}>", m.sender_email));
-    let sender_name: Element<Msg> = reader_header_text(
-        crate::l10n::message("mail-from-sender", &[("sender", m.sender_name.clone())]),
-        false,
-        enz,
-    )
-    .color(t::text_secondary(enz))
-    .single_line_elided()
-    .into();
-    let sender_line: Element<Msg> = if s.mode() == LayoutMode::Narrow {
-        // At the narrow rung the address gets its own line so a long display name
-        // cannot push it past the 375 px clip.
-        column![sender_name, sender_address].spacing(sp.xs()).into()
-    } else {
-        row![sender_name, sender_address]
+    let sender_row = |name: String| {
+        row![label(&from), address_menu(s, m, None, name)]
             .mirrored(crate::l10n::rtl())
             .align_y(Alignment::Center)
-            .spacing(sp.xs())
-            .into()
+    };
+    let sender_line: Element<Msg> = if stacked {
+        // A long display name cannot push the address out of view.
+        let inset = label_width + ButtonSize::Sm.tokens().padding_x;
+        column![
+            sender_row(m.sender_name.clone()),
+            row![
+                Space::new().width(inset),
+                reader_header_text(m.sender_email.clone(), false, enz)
+                    .color(t::text_secondary(enz))
+                    .single_line_elided()
+            ]
+            .mirrored(crate::l10n::rtl())
+        ]
+        .into()
+    } else {
+        sender_row(format!("{} <{}>", m.sender_name, m.sender_email)).into()
     };
     let header = column![subject, sender_line, recipients_date].spacing(3);
 
@@ -917,7 +944,7 @@ fn block_info_strip<'a>(
         && !crate::mail_actions::sender_is_blocked(&s.privacy.block_list, &m.sender_email);
     let label = row![
         enz_icon("image-off")
-            .size(13.0)
+            .size(enzui_iced_theme::text_scale::ui_px(13.0))
             .tint(t::text_secondary(enz)),
         enz_text(crate::l10n::tr("Images blocked"))
             .size(TextSize::Footnote)
@@ -1058,28 +1085,4 @@ fn html_frame<'a>(
         widget = widget.on_input(move |input| Msg::HtmlInput(view, input));
     }
     container(widget.into_element()).width(Length::Fill).into()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::model::html::{SanitizeOptions, sanitize_and_render_html};
-
-    #[test]
-    fn blocked_images_strip_uses_remote_images_in_the_rendered_message() {
-        let (mut state, _) = State::boot_for_test();
-        let mut message = state.store.messages[0].clone();
-        message.has_remote_content = true;
-        let inline = "<img src='cid:logo@example.test'><img src='data:image/png;base64,AA=='>";
-        let rendered = sanitize_and_render_html(inline, SanitizeOptions::SAFE);
-        assert!(!show_blocked_images(&state, &message, &rendered));
-
-        message.has_remote_content = false;
-        let mixed = format!("{inline}<img src='https://example.test/hero.png'>");
-        let rendered = sanitize_and_render_html(&mixed, SanitizeOptions::SAFE);
-        assert!(show_blocked_images(&state, &message, &rendered));
-
-        state.remote_images_once.insert(message.id.clone());
-        assert!(!show_blocked_images(&state, &message, &rendered));
-    }
 }

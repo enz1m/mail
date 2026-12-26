@@ -2,6 +2,7 @@
 
 #![deny(unconditional_recursion)]
 
+mod about;
 #[path = "app_parts/account_edit.rs"]
 mod account_edit;
 #[path = "app_parts/actions.rs"]
@@ -16,10 +17,11 @@ mod compose_persist;
 mod message_types;
 pub(crate) use message_types::{
     AccountEdit, AccountEditPhase, AccountRemoval, AccountRemovalPhase, AddressMenuTarget,
-    AttachmentPreview, ClosePhase, CloseSaveKey, CloseSettlement, CredentialRecovery,
+    AttachmentPreview, ClosePhase, CloseProblem, CloseSaveKey, CloseSettlement, CredentialRecovery,
     FrameCompletion, FrameLoad, FrameLoadHandoff, FrameStatus, LocalTimestampFailure,
     LocalTimestampRetry, MailIntent, MailNotice, PendingSyncAdoption, PendingUndoToast,
-    PersistedFrames, ServerSearch, StartupLoads, UndoMove, UnsubscribeProgress,
+    PersistedFrames, SendAttempt, SendHold, ServerSearch, StartupLoads, UndoMove,
+    UnsubscribeProgress,
 };
 pub(crate) use message_types::{
     AttachmentRetry, CredentialCompletion, CredentialStage, CredentialStoreHandle, FrameKind,
@@ -176,6 +178,8 @@ fn undo_send_toast_spec() -> ToastSpec {
 
 const AUTOSAVE_INTERVAL: Duration = Duration::from_secs(30);
 const CLOSE_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
+// The longest a message on its way out keeps the window open.
+const CLOSE_SEND_TIMEOUT: Duration = Duration::from_mins(2);
 const CLOSE_RETRY_INTERVAL: Duration = Duration::from_millis(200);
 const BLOCKING_RETRY_INTERVAL: Duration = Duration::from_millis(200);
 const MAILBOX_SYNC_INTERVAL: Duration = Duration::from_secs(5 * 60);
@@ -258,11 +262,16 @@ pub(crate) struct State {
     mail_cancel: Option<(u64, backend::curl_backend::OperationCancel)>,
     mail_discard_generation: Option<u64>,
     mail_retry: Option<MailIntent>,
+    mail_retry_at: Option<Instant>,
+    mail_retry_attempt: usize,
     mailbox_sync_retry: Option<MailIntent>,
     mailbox_sync_generation: u64,
     mailbox_sync_generation_exhausted: bool,
     mailbox_sync_retry_at: Option<Instant>,
     mailbox_sync_retry_attempt: usize,
+    // Accounts whose sign-in the server refused: they wait for the person.
+    // Each keeps its notice until it is dismissed.
+    sign_in_refused: HashMap<String, Option<MailNotice>>,
     pending_sync_adoption: Option<PendingSyncAdoption>,
     content_sync_inflight: Option<(u64, u64)>,
     // The encoded submission for the named durable Outbox entry.
@@ -271,6 +280,9 @@ pub(crate) struct State {
     // blocking owner before any credential is acquired and consumed when the
     // transfer starts.
     outgoing_mime: Option<(String, Vec<u8>)>,
+    send_attempt: Option<SendAttempt>,
+    send_hold: Option<SendHold>,
+    send_retry_attempt: usize,
     pub(crate) mail_notice: Option<MailNotice>,
     close_guard: enzui_iced_core::close_guard::CloseGuard<CloseSaveKey>,
     close_generation: u64,
@@ -448,6 +460,8 @@ pub(crate) struct State {
     // Move confirmation retains exactly the message IDs armed by its originating surface.
     pub(crate) pending_move_targets: Vec<String>,
     pub(crate) message_move_destination: MailboxKind,
+    pub(crate) account_dialogs:
+        enzui_iced_widgets::modal_host::DialogStack<modal_focus::AccountDialog>,
     pub(crate) message_dialogs:
         enzui_iced_widgets::modal_host::DialogStack<modal_focus::MessageDialog>,
     pub(crate) pending_snooze_targets: Vec<String>,
@@ -649,14 +663,11 @@ fn run_gui(presented: Option<State>) -> std::process::ExitCode {
 }
 
 #[cfg(test)]
-mod reducer_tests;
-
-#[cfg(test)]
 #[allow(
     clippy::items_after_test_module,
     reason = "Test module declarations stay beside the modules they exercise."
 )]
-mod composer_document_tests;
+mod reducer_tests;
 
 // Window and desktop-entry identities must agree for grouping, icons and activation.
 const DESKTOP_APP_ID: &str = "dev.enzim.Mail";

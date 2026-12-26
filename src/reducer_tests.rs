@@ -115,7 +115,7 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
         &self,
         generation: u64,
         request: backend::curl_backend::SyncRequest,
-        _mailbox: MailboxKind,
+        mailbox: MailboxKind,
     ) -> backend::curl_backend::MailOperation {
         self.assert_secret(&request.secret);
         self.calls.lock().expect("mail calls lock").push("sync");
@@ -129,7 +129,7 @@ impl backend::curl_backend::MailBackend for SuccessfulMailBackend {
                 missing_older_uids: Default::default(),
                 retained: Vec::new(),
                 account_id: request.config.id,
-                mailbox: MailboxKind::Inbox,
+                mailbox,
                 uid_validity: 1,
                 sync_generation: generation,
                 coverage: backend::curl_backend::SyncCoverage::Complete,
@@ -426,7 +426,7 @@ impl backend::curl_backend::MailBackend for RetryMailBackend {
         backend::curl_backend::ready_operation(
             generation,
             Err(backend::curl_backend::MailFailure::for_test(
-                backend::curl_backend::MailFailureKind::Unavailable,
+                backend::curl_backend::MailFailureKind::Network,
             )),
         )
     }
@@ -499,26 +499,6 @@ fn loopback_account_config(id: &str) -> backend::AccountConfig {
         },
         auth: backend::AuthMethod::Plain,
     }
-}
-
-fn prepare_generated_account_add(state: &mut State) {
-    let config = loopback_account_config("unused");
-    let _ = state.update(Message::BeginAddAccount);
-    state.settings.add_account.draft = crate::backend::config::AccountConfigDraft {
-        display_name: config.display_name,
-        email: config.email,
-        protocol: config.protocol,
-        imap_server: config.incoming.server,
-        imap_port: config.incoming.port.to_string(),
-        imap_username: config.incoming.username,
-        imap_encryption: config.incoming.encryption,
-        smtp_server: config.smtp.server,
-        smtp_port: config.smtp.port.to_string(),
-        smtp_username: config.smtp.username,
-        smtp_encryption: config.smtp.encryption,
-        auth: config.auth,
-    };
-    state.settings.add_account.password = "generated-password".to_owned();
 }
 
 #[derive(Debug)]

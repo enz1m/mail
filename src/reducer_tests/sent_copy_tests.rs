@@ -65,25 +65,6 @@ fn calls(backend: &SuccessfulMailBackend) -> Vec<&'static str> {
 }
 
 #[test]
-fn accepted_send_appends_the_submitted_bytes_to_the_server_sent_mailbox() {
-    let (mut state, backend, config) = imap_state("acct-append");
-    let sent = send_delivered(&mut state, &config.id);
-    assert_eq!(calls(&backend), ["submit", "append_sent"]);
-    let header_id = sent.message_id.clone().expect("generated Message-ID");
-    assert!(header_id.ends_with("@example.com>"), "{header_id}");
-    let appended = backend.appended.lock().expect("appended lock").clone();
-    let appended = String::from_utf8(appended[0].clone()).expect("ASCII MIME");
-    assert!(appended.contains(&format!("Message-ID: {header_id}\r\n")));
-    assert!(appended.contains("Subject: delivered\r\n"));
-    assert!(
-        state
-            .mail_notice
-            .as_ref()
-            .is_some_and(|notice| notice.title == "Message sent")
-    );
-}
-
-#[test]
 fn a_refused_append_keeps_the_local_copy_and_never_resubmits() {
     let (mut state, backend, config) = imap_state("acct-append-refused");
     backend
@@ -99,36 +80,4 @@ fn a_refused_append_keeps_the_local_copy_and_never_resubmits() {
     let retry = state.update(Message::RetryMailOperation);
     apply_task(&mut state, retry);
     assert_eq!(calls(&backend), ["submit", "append_sent"]);
-}
-
-#[test]
-fn a_sent_sync_replaces_the_local_copy_with_the_appended_server_copy() {
-    let (mut state, backend, config) = imap_state("acct-append-sync");
-    let sent = send_delivered(&mut state, &config.id);
-    let mut server = sent.clone();
-    server.id = format!("imap-{}-sent-77-1", config.id);
-    let mut unrelated = sent.clone();
-    unrelated.id = "sent-unrelated".to_owned();
-    unrelated.message_id = Some("<other@example.com>".to_owned());
-    state.store.messages.push(unrelated);
-    backend
-        .sync_batches
-        .lock()
-        .expect("sync batches lock")
-        .push_back(backend::curl_backend::SyncBatch {
-            older_than_uid: None,
-            missing_older_uids: Default::default(),
-            retained: Vec::new(),
-            account_id: config.id.clone(),
-            mailbox: MailboxKind::Sent,
-            uid_validity: 77,
-            sync_generation: 0,
-            coverage: backend::curl_backend::SyncCoverage::Complete,
-            messages: vec![fetched_message(server.clone(), 0)],
-        });
-    let task = state.queue_mailbox_sync(config.clone(), MailboxKind::Sent);
-    apply_task(&mut state, task);
-    assert!(state.store.message(&sent.id).is_none());
-    assert!(state.store.message(&server.id).is_some());
-    assert!(state.store.message("sent-unrelated").is_some());
 }

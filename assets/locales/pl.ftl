@@ -1,6 +1,5 @@
 mail-a-fetched-mailbox-carried-a-stale-synchronization-generation = Pobrana skrzynka ma nieaktualny numer synchronizacji.
 mail-a-file-already-exists-at-that-location-choose-a-new-destination = W tym położeniu już istnieje plik. Wybierz inne miejsce docelowe.
-mail-a-mail-service-operation-did-not-stop-before-the-close-deadline = Operacja usługi pocztowej nie zakończyła się w czasie przewidzianym na zamknięcie.
 mail-a-safe-attachment-identity-could-not-be-created = Nie udało się utworzyć bezpiecznego identyfikatora załącznika.
 mail-account-not-added = Nie dodano konta
 mail-account-not-removed = Nie usunięto konta
@@ -30,14 +29,14 @@ mail-all = Wszystkie
 mail-all-drafts = Wszystkie wersje robocze
 mail-all-flagged = Wszystkie oznaczone
 mail-all-inbox = Wszystkie odebrane
-mail-all-label = wszystkie
+mail-all-label = Wszystkie warunki
 mail-all-sent = Wszystkie wysłane
 mail-allow-by-default = Zezwalaj domyślnie
 mail-allow-once = Zezwól raz
 mail-always-allow = Zawsze zezwalaj
 mail-always-block = Zawsze blokuj
 mail-always-block-strip-images = Zawsze blokuj (usuwaj obrazy)
-mail-any = dowolne
+mail-any = Dowolny warunek
 mail-append-signature-to-new-messages = Dodawaj podpis do nowych wiadomości
 mail-apply-rules = Zastosuj reguły
 mail-archive = Archiwum
@@ -98,7 +97,6 @@ mail-copy-name-and-email = Kopiuj nazwę i adres e-mail
 mail-copy-seen-by-everyone = Kopia widoczna dla wszystkich
 mail-could-not-finish-saving-before-close = Nie udało się zakończyć zapisywania przed zamknięciem
 mail-could-not-remove-account-credential = Nie udało się usunąć danych uwierzytelniających konta
-mail-could-not-safely-close = Nie udało się bezpiecznie zamknąć
 mail-could-not-save-privacy-settings = Nie udało się zapisać ustawień prywatności
 mail-could-not-save-reading-settings = Nie udało się zapisać ustawień czytania
 mail-could-not-save-rules = Nie udało się zapisać reguł
@@ -127,10 +125,10 @@ mail-drafts = Wersje robocze
 mail-edit-account = Edytuj konto
 mail-edit-draft = Edytuj wersję roboczą
 mail-edit-rule = Edytuj regułę
+mail-email = E-mail
 mail-email-links-can-hide-their-real-destination-open-this-address-in-your-default-application = Łącza w wiadomościach mogą ukrywać prawdziwy adres. Otworzyć ten adres w domyślnej aplikacji?
 mail-ends-with = kończy się na
 mail-enter-an-account-password = Wpisz hasło do konta.
-mail-enter-your-email-address = Wpisz swój adres e-mail
 mail-exchange = Exchange
 mail-family-pictures = Zdjęcia rodzinne
 mail-favorites = Ulubione
@@ -217,7 +215,6 @@ mail-new-password = Nowe hasło
 mail-new-rule = Nowa reguła
 mail-next-week = W następnym tygodniu
 mail-no-account-selected = Nie wybrano konta.
-mail-no-accounts-yet-add-one-above-to-start-receiving-mail = Nie dodano jeszcze kont. Dodaj konto powyżej, aby zacząć odbierać pocztę.
 mail-no-attachment-was-added-because-one-file-exceeds-25-mib = Nie dodano żadnego załącznika, ponieważ jeden plik przekracza 25 MiB.
 mail-no-attachment-was-added-because-the-10-file-limit-would-be-exceeded = Nie dodano żadnego załącznika, ponieważ zostałby przekroczony limit 10 plików.
 mail-no-attachment-was-added-because-the-50-mib-message-limit-would-be-exceeded = Nie dodano żadnego załącznika, ponieważ zostałby przekroczony limit 50 MiB na wiadomość.
@@ -270,7 +267,6 @@ mail-reply-ctrl-enter-to-send = Odpowiedz… (Ctrl+Enter, aby wysłać)
 mail-retry = Spróbuj ponownie
 mail-retry-or-cancel-the-current-mail-operation-first = Najpierw ponów lub anuluj bieżącą operację pocztową.
 mail-retry-or-cancel-the-queued-message-before-composing-another = Ponów wysyłanie wiadomości z kolejki lub ją anuluj, zanim napiszesz następną.
-mail-retry-saving = Ponów zapisywanie
 mail-rich = Formatowany
 mail-rich-text = Tekst formatowany
 mail-rule-name = Nazwa reguły
@@ -291,7 +287,6 @@ mail-save-changes-label = Zapisz zmiany
 mail-save-draft = Zapisz wersję roboczą
 mail-save-rule = Zapisz regułę
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Identyfikatory zapisanych kont są niespójne. Przywróć prawidłowe dane lokalne przed dodaniem kolejnego konta.
-mail-saving-did-not-finish-before-the-close-deadline = Zapisywanie nie zakończyło się w czasie przewidzianym na zamknięcie.
 mail-saving-draft-locally = Zapisywanie wersji roboczej lokalnie…
 mail-saving-outbox = Zapisywanie skrzynki nadawczej
 mail-saving-the-credential-transition-before-contacting-the-keyring = Zapisywanie zmiany danych uwierzytelniających przed połączeniem z pękiem kluczy…
@@ -318,6 +313,7 @@ mail-server-search-count = { $count ->
     [many] { $count } kolejnych wiadomości z serwera.
    *[other] { $count } kolejnej wiadomości z serwera.
     }
+mail-server-settings = Ustawienia serwera
 mail-settings = Ustawienia…
 mail-settling-mail-operations-and-saving-data-before-closing = Kończenie operacji pocztowych i zapisywanie danych przed zamknięciem…
 mail-shortcuts = Skróty
@@ -418,6 +414,7 @@ mail-triage = Porządkowanie poczty
 mail-archive-selected = Archiwizuj zaznaczone
 mail-delete-selected-move-to-trash = Usuń zaznaczone (przenieś do kosza)
 mail-mark-read-unread = Oznacz jako przeczytane lub nieprzeczytane
+mail-match = Dopasowanie
 mail-flag-unflag = Dodaj lub usuń flagę
 mail-compose = Tworzenie wiadomości
 mail-new-message-label = Nowa wiadomość
@@ -480,7 +477,6 @@ mail-move-count = { $count ->
     }
 mail-remove-account-body = Usunąć konto { $name } ({ $email })? Lokalna poczta, wersje robocze, oczekująca wiadomość w skrzynce nadawczej, ustawienia konta i dane uwierzytelniające z pęku kluczy zostaną usunięte. Tej czynności nie można cofnąć.
 mail-block-sender-body = Zablokować { $address }? Wiadomości od tego nadawcy nie będą wczytywać treści zdalnych. Możesz go odblokować w ustawieniach zaawansowanych.
-mail-settings-for = Ustawienia dla { $value }
 mail-settings-not-found = Nie znaleziono ustawień dla { $value }. Wpisz serwery podane przez dostawcę.
 mail-provider-sign-in-info = Zalogujesz się do { $value } w przeglądarce. Poczta nie otrzyma hasła.
 mail-sign-in-with = Zaloguj się przez { $value }
@@ -530,16 +526,6 @@ mail-rule-delete = Usunąć „{ $name }”? Tej czynności nie można cofnąć.
 mail-rule-accessible-name = Reguła { $name }
 mail-from-address = Od: { $address }
 mail-sign-in-first = Najpierw zaloguj się przez { $provider }.
-mail-notice-local-mail-state-summary = Stan poczty lokalnej: { $summary }.
-mail-notice-preferences-summary = Ustawienia: { $summary }.
-mail-notice-keyboard-shortcuts-summary = Skróty klawiszowe: { $summary }.
-mail-notice-local-mail-state = Stan poczty lokalnej: { $value1 }.
-mail-notice-preferences = Ustawienia: { $value1 }.
-mail-notice-keyboard-shortcuts-kind = Skróty klawiszowe: { $kind }.
-mail-notice-local-mail-state-was-not-saved = Nie zapisano stanu poczty lokalnej. { $value1 }.
-mail-notice-preferences-were-not-saved = Nie zapisano ustawień. { $value1 }.
-mail-notice-keyboard-shortcuts-were-not-saved-kind = Nie zapisano skrótów klawiszowych. { $kind }.
-mail-notice-could-not-safely-close-error = Nie udało się bezpiecznie zamknąć. { $error }
 mail-notice-could-not-complete = Nie udało się ukończyć: { $value1 }
 mail-notice-removed-display-name-and-its-local-mail = Usunięto konto { $display_name } i jego lokalną pocztę.
 mail-notice-the-last-good-mailbox-remains-visible-a-bounded-retry-is-scheduled = { $value1 } Nadal wyświetlany jest ostatni poprawny stan skrzynki. Zaplanowano ograniczoną ponowną próbę.
@@ -616,12 +602,6 @@ mail-local-save-failed = Nie udało się zapisać zmian w lokalnej poczcie. { $e
 mail-unreadable-recovery = Nieczytelny plik zachowano jako kopię do odzyskania, więc ta sesja zaczyna się bez lokalnej poczty.
 mail-local-read-only = Lokalna poczta jest tylko do odczytu do czasu naprawy.
 mail-no-subject = (bez tematu)
-mail-close-pending-operations = { $count ->
-    [one] Po upływie czasu na zamknięcie nadal trwała { $count } operacja w tle.
-    [few] Po upływie czasu na zamknięcie nadal trwały { $count } operacje w tle.
-    [many] Po upływie czasu na zamknięcie nadal trwało { $count } operacji w tle.
-   *[other] Po upływie czasu na zamknięcie nadal trwało { $count } operacji w tle.
-    }
 mail-search-mail = Szukaj w poczcie…
 mail-no-matching-messages = Brak pasujących wiadomości
 mail-done = Gotowe
@@ -679,7 +659,7 @@ mail-microsoft-sign-in-unavailable = Logowanie przez Microsoft jest niedostępne
 
 mail-microsoft-sign-in-unavailable-body = Konta Outlook.com, Hotmail i Microsoft 365 pozwalają logować się tylko przez Microsoft w przeglądarce. Ta wersja Mail nie ma logowania przez Microsoft, więc nie można dodać tych kont.
 
-mail-password-storage-notice = Przechowywane w systemowym pęku kluczy; nigdy w lokalnym stanie Mail.
+mail-password-storage-notice = Przechowywane w systemowej bazie kluczy.
 
 mail-provider-sign-in-next = W następnym kroku { $value } zaloguje Cię w przeglądarce. Mail nigdy nie widzi Twojego hasła.
 

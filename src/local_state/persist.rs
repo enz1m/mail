@@ -301,6 +301,7 @@ impl Persistable for LocalState {
                     mode_id,
                     bool_token(pending.restored_draft_id.is_some()),
                     pending.restored_draft_id.clone().unwrap_or_default(),
+                    if pending.attempted { "" } else { "unsent" }.to_owned(),
                 ],
             );
             for attachment in &pending.attachments {
@@ -337,6 +338,12 @@ impl Persistable for LocalState {
                         pending.id.clone(),
                         header_id.clone(),
                     ],
+                );
+            }
+            if pending.attempted {
+                write_record(
+                    &mut out,
+                    &["pending-attempted".to_owned(), pending.id.clone()],
                 );
             }
             for reference in &pending.references {
@@ -841,7 +848,20 @@ impl Persistable for LocalState {
                         // entry belongs to no review.
                         review_key: None,
                         message_id: None,
+                        // Older versions could submit a message without recording the attempt.
+                        attempted: fields.get(20).is_none_or(|value| value != "unsent"),
                     });
+                }
+                "pending-attempted" => {
+                    let pending_id = field(&fields, 1, line, "pending id")?;
+                    let pending = state
+                        .pending_send
+                        .as_mut()
+                        .filter(|pending| pending.id == pending_id)
+                        .ok_or_else(|| {
+                            format!("line {line}: attempt mark targets unknown pending send")
+                        })?;
+                    pending.attempted = true;
                 }
                 "pending-message-id" => {
                     let pending_id = field(&fields, 1, line, "pending id")?;

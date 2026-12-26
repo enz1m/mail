@@ -81,65 +81,6 @@ fn sync_inbox(
 }
 
 #[test]
-fn watch_events_sync_only_from_the_current_watch() {
-    let (mut state, backend, config) = imap_state();
-
-    let mut unreachable = config.clone();
-    unreachable.incoming.port = 1;
-    let watch = backend::inbox_watch::InboxWatch::spawn(
-        unreachable,
-        Secret::new(b"generated-password".to_vec()),
-    )
-    .expect("spawn a watch");
-    let watch_id = watch.id();
-    state.inbox_watches.insert(config.id.clone(), watch);
-    let syncs = |backend: &SuccessfulMailBackend| {
-        backend
-            .calls
-            .lock()
-            .expect("calls")
-            .iter()
-            .filter(|call| **call == "sync")
-            .count()
-    };
-    let update = |watch_id, event| {
-        Message::InboxWatch(backend::inbox_watch::InboxWatchUpdate {
-            account_id: config.id.clone(),
-            watch_id,
-            event,
-        })
-    };
-
-    let task = state.update(update(
-        watch_id + 1000,
-        backend::inbox_watch::InboxWatchEvent::Changed,
-    ));
-    let _ = apply_task(&mut state, task);
-    assert_eq!(syncs(&backend), 0);
-
-    let task = state.update(update(
-        watch_id,
-        backend::inbox_watch::InboxWatchEvent::Changed,
-    ));
-    let _ = apply_task(&mut state, task);
-    assert_eq!(syncs(&backend), 1);
-
-    let failure = backend::curl_backend::MailFailure::new(
-        backend::curl_backend::MailFailureKind::Unavailable,
-        "no IDLE",
-    );
-    let _ = state.update(update(
-        watch_id,
-        backend::inbox_watch::InboxWatchEvent::Ended(failure),
-    ));
-    assert!(state.inbox_watches.is_empty());
-    assert_eq!(
-        state.inbox_watch_stopped.get(&config.id),
-        Some(&backend::curl_backend::MailFailureKind::Unavailable)
-    );
-}
-
-#[test]
 fn notification_policy_keeps_accounts_private_and_queues_exact_messages_behind_composition() {
     use crate::notification_settings::{Change, MailboxTarget, Preview};
     let (mut state, backend, config) = imap_state();

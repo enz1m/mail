@@ -20,15 +20,17 @@ pub(crate) enum SettingsTab {
     // The Shortcuts page ID must match the framework settings page’s stable ID.
     Shortcuts,
     Notifications,
+    About,
 }
 
 impl SettingsTab {
-    pub(crate) const ALL: [SettingsTab; 5] = [
+    pub(crate) const ALL: [SettingsTab; 6] = [
         SettingsTab::General,
         SettingsTab::Advanced,
         SettingsTab::Accounts,
         SettingsTab::Shortcuts,
         SettingsTab::Notifications,
+        SettingsTab::About,
     ];
 
     pub(crate) fn id(self) -> &'static str {
@@ -39,6 +41,7 @@ impl SettingsTab {
             // Must equal `shortcuts_settings_page().id()`.
             SettingsTab::Shortcuts => "shortcuts",
             SettingsTab::Notifications => "notifications",
+            SettingsTab::About => "about",
         }
     }
 
@@ -49,6 +52,7 @@ impl SettingsTab {
             SettingsTab::Accounts => "Accounts",
             SettingsTab::Shortcuts => "Shortcuts",
             SettingsTab::Notifications => "Notifications",
+            SettingsTab::About => "About",
         }
     }
 
@@ -59,6 +63,7 @@ impl SettingsTab {
             SettingsTab::Accounts => "user",
             SettingsTab::Shortcuts => "keyboard",
             SettingsTab::Notifications => "bell",
+            SettingsTab::About => "info",
         }
     }
 
@@ -69,6 +74,7 @@ impl SettingsTab {
             SettingsTab::Accounts => 2,
             SettingsTab::Shortcuts => 3,
             SettingsTab::Notifications => 4,
+            SettingsTab::About => 5,
         }
     }
 
@@ -660,18 +666,11 @@ pub(crate) struct SettingsState {
     // the outgoing sheet; they are torn down only by [`Self::finish_exit`].
     presentation: ModalPresentation<()>,
     pub(crate) tab: SettingsTab,
-    // Stacked-rung drill state: `false` is the page list, `true` shows the picked
-    // page's pane with Back.
-    //
-    // Meaningful only when the dialog resolves to `SettingsNav::Stacked`;
-    // `with_settings` folds it into `drilled_in` only then.
-    pub(crate) stacked_tab_open: bool,
     pub(crate) add_account: AddAccountState,
     pub(crate) edit_account: EditAccountState,
     // The open per-account expander on the Accounts pane. Single-open because the
     // one signature editor buffer follows it.
     pub(crate) expanded_account: Option<String>,
-    pub(crate) privacy_advanced_expanded: bool,
     pub(crate) allow_list_expanded: bool,
     pub(crate) block_list_expanded: bool,
     pub(crate) allow_input: String,
@@ -681,15 +680,13 @@ pub(crate) struct SettingsState {
 // Which page the Settings dialog is showing: the modelled navigation depth.
 //
 // [`SettingsState::page`] derives it once, in the order
-// `settings_view::accounts_pane` renders (`add_account.open` before
-// `expanded_account`), so the header cannot offer Done on a subpage or Back
+// `settings_view::accounts_pane` renders, so the header cannot offer Done on a subpage or Back
 // on the root.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum SettingsPage {
     // The tab strip and one of the panes; the only page carrying `Done`.
     Root,
     AccountDetail { account_id: String },
-    AddAccount { step: AddAccountStep },
 }
 
 impl SettingsState {
@@ -703,11 +700,6 @@ impl SettingsState {
         if self.tab != SettingsTab::Accounts {
             return SettingsPage::Root;
         }
-        if self.add_account.open {
-            return SettingsPage::AddAccount {
-                step: self.add_account.step,
-            };
-        }
         match self.expanded_account.as_deref() {
             Some(id) if store.account(id).is_some() => SettingsPage::AccountDetail {
                 account_id: id.to_owned(),
@@ -719,8 +711,6 @@ impl SettingsState {
     pub(crate) fn open(&mut self) {
         self.presentation.present(());
         self.open = true;
-        // A Stacked presentation lands on its page list, not a stale pane.
-        self.stacked_tab_open = false;
     }
 
     // Begin dismissal without destroying the model needed to paint the exit.
@@ -747,17 +737,11 @@ impl SettingsState {
             return false;
         }
         self.add_account.reset();
-        self.stacked_tab_open = false;
         true
     }
 
     pub(crate) fn select_tab(&mut self, tab: SettingsTab) {
         self.tab = tab;
-        self.stacked_tab_open = true;
-    }
-
-    pub(crate) fn stacked_back_to_list(&mut self) {
-        self.stacked_tab_open = false;
     }
 
     pub(crate) fn toggle_account(&mut self, account_id: &str) -> Option<String> {

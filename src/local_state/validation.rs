@@ -270,6 +270,9 @@ pub(super) fn validate_local_state_domain(state: &LocalState) -> Result<(), Stri
         if let Some(reply) = &pending.in_reply_to {
             budget.identity(reply, "pending reply identity")?;
         }
+        if pending.attempted {
+            budget.records(1)?;
+        }
         if let Some(header_id) = &pending.message_id {
             budget.records(1)?;
             budget.identity(header_id, "pending header identity")?;

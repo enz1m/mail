@@ -304,7 +304,7 @@ impl State {
         }
     }
 
-    fn perform_set_unread(&mut self, ids: &[String], unread: bool) {
+    pub(crate) fn perform_set_unread(&mut self, ids: &[String], unread: bool) {
         let changed = ids
             .iter()
             .filter(|id| {
@@ -686,7 +686,7 @@ impl State {
             .remove_deleted(|id| store.message(id).is_some());
         let previews = self.request_attachment_previews();
         let task = Task::batch([task, released, previews]);
-        let task = match self.close_missing_modal_hosts() {
+        let task = match self.sync_modal_hosts() {
             Some(close) => Task::batch([task, close]),
             None => task,
         };
@@ -934,7 +934,6 @@ impl State {
             | Message::OpenAttachment(..)
             | Message::AttachmentPathResolved(..) => self.reduce_batch4(msg),
             Message::SetAutoDeclineReadReceipts(..)
-            | Message::TogglePrivacyAdvanced(..)
             | Message::ToggleAllowListExpanded(..)
             | Message::ToggleBlockListExpanded(..)
             | Message::AllowInputEdited(..)
@@ -946,6 +945,7 @@ impl State {
             | Message::ToggleAccountExpanded(..)
             | Message::AccountSignatureAction(..)
             | Message::SetAccountAppendSignature(..)
+            | Message::AccountDialog(..)
             | Message::BeginAddAccount
             | Message::CancelAddAccount
             | Message::AddAccountEmailEdited(..)
@@ -1049,8 +1049,8 @@ impl State {
             | Message::WelcomeAddAccount
             | Message::CloseSettings
             | Message::SettingsExitSettled(..)
+            | Message::AboutLink(_)
             | Message::SelectSettingsTab(..)
-            | Message::SettingsStackedBack
             | Message::SettingsFocusEvent(..)
             | Message::SetRemoteContentPolicy(..)
             | Message::SetProxyRemoteContent(..) => self.reduce_batch2(msg),
@@ -1075,12 +1075,16 @@ impl State {
             | Message::RetryCloseSettlement
             | Message::DiscardCloseSettlement
             | Message::CancelCloseSettlement
+            | Message::CloseDialogEvent(..)
             | Message::RetryLocalTimestamp
             | Message::CredentialStoreReady(..)
             | Message::CredentialFinished(..)
             | Message::MailOperationFinished(..)
             | Message::RetryMailOperation
             | Message::CancelMailOperation
+            | Message::RetryHeldSend
+            | Message::CancelHeldSend
+            | Message::MailRetryTick(..)
             | Message::PrintMessage(..)
             | Message::PrintFinished(..)
             | Message::DismissMailNotice

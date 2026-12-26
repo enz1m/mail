@@ -44,7 +44,7 @@ StartupWMClass=dev.enzim.Mail
 MimeType=x-scheme-handler/mailto;
 
 [Desktop Action new-message]
-Name=New Message
+Name=New message
 Name[de]=Neue Nachricht
 Name[es]=Nuevo mensaje
 Name[fr]=Nouveau message
