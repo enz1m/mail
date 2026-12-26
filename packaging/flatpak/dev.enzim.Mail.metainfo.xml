@@ -40,6 +40,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.33" date="2026-12-26">
+      <description><p>In full screen, the app reaches every edge of the screen.</p></description>
+    </release>
     <release version="0.1.32" date="2026-12-26">
       <description><p>Mail never sends a message twice: it asks before it resends one that was not confirmed, or an old one from the Outbox. Failed messages and changes are tried again when the server answers. A waiting message is sent before the window closes, and Mail asks in a normal dialog when it can't finish. All other accounts are still checked when one can't be reached. Drafts show edits that are not saved yet, and a draft you emptied is saved as empty.</p></description>
     </release>
