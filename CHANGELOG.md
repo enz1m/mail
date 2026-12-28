@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.34 — 2026-12-28
+
+- Mail explains how to correct an invalid email address during setup.
+
 ## 0.1.33 — 2026-12-26
 
 - In full screen, the app reaches every edge of the screen.
