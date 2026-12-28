@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.35 — 2026-12-28
+
+- Save rule stays off until you enter a condition value and choose an action.
+
 ## 0.1.34 — 2026-12-28
 
 - Mail explains how to correct an invalid email address during setup.
