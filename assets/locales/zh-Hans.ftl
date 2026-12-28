@@ -273,6 +273,7 @@ mail-save-attachment = 保存附件
 mail-save-changes = 保存更改
 mail-save-changes-label = 保存更改
 mail-save-draft = 保存草稿
+mail-rule-requirements = 规则需要一个条件值和一项操作。
 mail-save-rule = 保存规则
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = 保存的账户身份不一致。添加另一个账户之前恢复有效的本地状态。
 mail-saving-draft-locally = 在本地保存草稿…

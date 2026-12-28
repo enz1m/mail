@@ -68,7 +68,13 @@ impl State {
     }
 
     pub(crate) fn save_rule_from_editor(&mut self) -> Task<Message> {
-        let Some(draft) = self.rules_ui.draft.clone() else {
+        let Some(draft) = self
+            .rules_ui
+            .draft
+            .as_ref()
+            .filter(|draft| draft.rule.is_complete())
+            .cloned()
+        else {
             return Task::none();
         };
         let mut updated = self.rules.get().clone();

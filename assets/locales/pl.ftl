@@ -285,6 +285,7 @@ mail-save-attachment = Zapisz załącznik
 mail-save-changes = Zapisz zmiany
 mail-save-changes-label = Zapisz zmiany
 mail-save-draft = Zapisz wersję roboczą
+mail-rule-requirements = Reguła wymaga wartości warunku i działania.
 mail-save-rule = Zapisz regułę
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Identyfikatory zapisanych kont są niespójne. Przywróć prawidłowe dane lokalne przed dodaniem kolejnego konta.
 mail-saving-draft-locally = Zapisywanie wersji roboczej lokalnie…

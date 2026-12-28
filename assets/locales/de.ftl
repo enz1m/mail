@@ -316,6 +316,7 @@ mail-save-changes = Änderungen speichern
 mail-save-changes-label = Änderungen speichern
 mail-save-draft = Entwurf speichern
 mail-save-file = { $file } speichern
+mail-rule-requirements = Eine Regel braucht einen Bedingungswert und eine Aktion.
 mail-save-rule = Regel speichern
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Gespeicherte Account-Kennungen sind inkonsistent. Stellen Sie gültige lokale Daten wieder her, bevor Sie einen weiteren Account hinzufügen.
 mail-saving-draft-locally = Entwurf wird lokal gespeichert…

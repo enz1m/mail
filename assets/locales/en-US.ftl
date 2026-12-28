@@ -284,6 +284,7 @@ mail-save-attachment = Save attachment
 mail-save-changes = Save changes
 mail-save-changes-label = Save changes
 mail-save-draft = Save Draft
+mail-rule-requirements = A rule needs a condition value and an action.
 mail-save-rule = Save rule
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Saved account identities are inconsistent. Restore valid local state before adding another account.
 mail-saving-draft-locally = Saving draft locally…

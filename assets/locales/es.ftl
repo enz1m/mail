@@ -273,6 +273,7 @@ mail-save-attachment = Guardar adjunto
 mail-save-changes = Guardar cambios
 mail-save-changes-label = Guardar cambios
 mail-save-draft = Guardar borrador
+mail-rule-requirements = Una regla necesita un valor para la condición y una acción.
 mail-save-rule = Guardar regla
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Las identidades de las cuentas guardadas no son coherentes. Restaura un estado local válido antes de añadir otra cuenta.
 mail-saving-draft-locally = Guardando el borrador localmente…

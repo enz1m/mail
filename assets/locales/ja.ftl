@@ -273,6 +273,7 @@ mail-save-attachment = 添付ファイルを保存する
 mail-save-changes = 変更を保存
 mail-save-changes-label = 変更を保存する
 mail-save-draft = ドラフトの保存
+mail-rule-requirements = ルールには条件の値とアクションが必要です。
 mail-save-rule = ルールの保存
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = 保存されたアカウント ID が矛盾しています。別のアカウントを追加する前に、有効なローカル状態を復元してください。
 mail-saving-draft-locally = 下書きをローカルに保存しています…

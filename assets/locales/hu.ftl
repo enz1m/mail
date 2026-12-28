@@ -273,6 +273,7 @@ mail-save-attachment = Melléklet mentése
 mail-save-changes = Módosítások mentése
 mail-save-changes-label = Módosítások mentése
 mail-save-draft = Piszkozat mentése
+mail-rule-requirements = A szabályhoz feltételérték és művelet szükséges.
 mail-save-rule = Szabály mentése
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = A mentett fiókazonosítók ellentmondásosak. Új fiók hozzáadása előtt állítsa vissza az érvényes helyi adatokat.
 mail-saving-draft-locally = Piszkozat mentése helyben…

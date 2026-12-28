@@ -251,14 +251,14 @@ impl Rule {
             .collect()
     }
 
-    // Whether `m` matches this rule.
-    //
-    // Zero meaningful conditions means match all, as in Apple Mail and
-    // Thunderbird; otherwise a conditionless rule would never run.
+    pub(crate) fn is_complete(&self) -> bool {
+        !self.actions.is_empty() && self.conditions.iter().any(Condition::is_meaningful)
+    }
+
     pub(crate) fn matches(&self, m: &Message) -> bool {
         let conds = self.compiled_conditions();
         if conds.is_empty() {
-            return true;
+            return false;
         }
         match self.combinator {
             ConditionCombinator::All => conds.iter().all(|c| c.matches(m)),
@@ -266,10 +266,8 @@ impl Rule {
         }
     }
 
-    // Whether the rule has actions. A rule without actions is valid but inert and
-    // never counts as affecting a message.
     pub(crate) fn is_actionable(&self) -> bool {
-        self.enabled && !self.actions.is_empty()
+        self.enabled && self.is_complete()
     }
 
     pub(crate) fn summary(&self) -> String {
@@ -575,4 +573,19 @@ pub(crate) fn next_rule_id_seed(rules: &RuleSet) -> u64 {
         .filter_map(|rule| persisted_rule_sequence(&rule.id))
         .max()
         .unwrap_or(0)
+}
+
+#[test]
+fn incomplete_rules_cannot_be_saved_and_blank_conditions_never_match() {
+    let store = crate::model::fixture::seed();
+    let mut rule = RuleDraft::new_rule("rule-1").rule;
+    rule.conditions[0].value = "  ".into();
+    assert!(!rule.is_complete());
+    assert!(!rule.matches(&store.messages[0]));
+    rule.conditions[0].value = "example".into();
+    assert!(rule.is_complete());
+    rule.actions.clear();
+    assert!(!rule.is_complete());
+    rule.conditions.clear();
+    assert!(!rule.matches(&store.messages[0]));
 }

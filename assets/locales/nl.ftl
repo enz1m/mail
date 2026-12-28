@@ -273,6 +273,7 @@ mail-save-attachment = Bijlage opslaan
 mail-save-changes = Wijzigingen opslaan
 mail-save-changes-label = Wijzigingen opslaan
 mail-save-draft = Concept opslaan
+mail-rule-requirements = Een regel vereist een waarde voor de voorwaarde en een actie.
 mail-save-rule = Regel opslaan
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = De opgeslagen accountidentiteiten komen niet overeen. Herstel geldige lokale gegevens voordat u een account toevoegt.
 mail-saving-draft-locally = Concept lokaal opslaan…

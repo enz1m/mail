@@ -273,6 +273,7 @@ mail-save-attachment = Salvar anexo
 mail-save-changes = Salvar alterações
 mail-save-changes-label = Salvar alterações
 mail-save-draft = Salvar rascunho
+mail-rule-requirements = Uma regra precisa de um valor para a condição e de uma ação.
 mail-save-rule = Salvar regra
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = As identidades das contas salvas estão inconsistentes. Restaure dados locais válidos antes de adicionar outra conta.
 mail-saving-draft-locally = Salvando rascunho neste dispositivo…

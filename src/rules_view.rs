@@ -257,6 +257,9 @@ fn rule_editor_dialog<'a>(s: &'a State, draft: &'a RuleDraft) -> Element<'a, Msg
         "mail-rule-add-action",
         Msg::RuleAddAction,
     )));
+    rows.push(form_row(
+        enz_text(crate::l10n::current().text("mail-rule-requirements")).size(TextSize::Footnote),
+    ));
     enz_task_dialog(crate::l10n::tr(draft.title()))
         .width(DIALOG_WIDTH)
         .content(enz_form(rows).inset(SpaceToken::None))
@@ -266,6 +269,7 @@ fn rule_editor_dialog<'a>(s: &'a State, draft: &'a RuleDraft) -> Element<'a, Msg
         )
         .action(
             dialog_action(crate::l10n::tr("Save rule"), Msg::SaveRule)
+                .enabled(draft.rule.is_complete())
                 .kind(ButtonKind::Accent)
                 .id(Id::new("mail-rule-save")),
         )

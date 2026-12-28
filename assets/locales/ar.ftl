@@ -574,6 +574,7 @@ mail-rules-not-applied = لم تُطبق القواعد
 mail-rules-run-top-to-bottom-over-your-mailbox = تعمل القواعد من الأعلى إلى الأسفل على صندوق بريدك.
 mail-safe-defaults-are-in-use-saved-rules-and-sender-decisions-are-protected-and-will-not-be-overwritten = تُستخدم الإعدادات الافتراضية الآمنة. القواعد المحفوظة وقرارات المرسلين محمية ولن تُستبدل.
 mail-save-draft = حفظ المسودة
+mail-rule-requirements = تحتاج القاعدة إلى قيمة للشرط وإجراء.
 mail-save-rule = حفظ القاعدة
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = هويات الحسابات المحفوظة غير متسقة. استعد حالة محلية صالحة قبل إضافة حساب آخر.
 mail-saving-draft-locally = جارٍ حفظ المسودة محليًا…

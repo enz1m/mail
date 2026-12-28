@@ -273,6 +273,7 @@ mail-save-attachment = अनुलग्नक सहेजें
 mail-save-changes = परिवर्तनों को सुरक्षित करें
 mail-save-changes-label = परिवर्तनों को सुरक्षित करें
 mail-save-draft = मसौदा सेव करें
+mail-rule-requirements = नियम के लिए शर्त का मान और एक कार्रवाई ज़रूरी है।
 mail-save-rule = नियम सहेजें
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = सहेजे गए खाते की पहचान असंगत हैं. दूसरा खाता जोड़ने से पहले वैध स्थानीय स्थिति पुनर्स्थापित करें।
 mail-saving-draft-locally = स्थानीय स्तर पर ड्राफ्ट सहेजा जा रहा है...

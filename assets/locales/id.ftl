@@ -273,6 +273,7 @@ mail-save-attachment = Simpan lampiran
 mail-save-changes = Simpan Perubahan
 mail-save-changes-label = Simpan perubahan
 mail-save-draft = Simpan Draf
+mail-rule-requirements = Aturan memerlukan nilai kondisi dan tindakan.
 mail-save-rule = Simpan aturan
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Identitas akun yang disimpan tidak konsisten. Pulihkan status lokal yang valid sebelum menambahkan akun lain.
 mail-saving-draft-locally = Menyimpan draf secara lokal…

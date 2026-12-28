@@ -273,6 +273,7 @@ mail-save-attachment = Enregistrer la pièce jointe
 mail-save-changes = Enregistrer les modifications
 mail-save-changes-label = Enregistrer les modifications
 mail-save-draft = Enregistrer le brouillon
+mail-rule-requirements = Une règle nécessite une valeur de condition et une action.
 mail-save-rule = Enregistrer la règle
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Les identifiants locaux des comptes sont incohérents. Restaurez des données locales valides avant d’ajouter un autre compte.
 mail-saving-draft-locally = Enregistrement local du brouillon…

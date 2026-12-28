@@ -273,6 +273,7 @@ mail-save-attachment = সংযুক্তি সংরক্ষণ করু�
 mail-save-changes = পরিবর্তনগুলি সংরক্ষণ করুন
 mail-save-changes-label = পরিবর্তনগুলি সংরক্ষণ করুন
 mail-save-draft = খসড়া সংরক্ষণ করুন
+mail-rule-requirements = নিয়মের জন্য শর্তের মান ও একটি কাজ প্রয়োজন।
 mail-save-rule = নিয়ম সংরক্ষণ করুন
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = সংরক্ষিত অ্যাকাউন্টের পরিচয়গুলি অসামঞ্জস্যপূর্ণ। অন্য অ্যাকাউন্ট যোগ করার আগে বৈধ স্থানীয় অবস্থা পুনরুদ্ধার করুন।
 mail-saving-draft-locally = স্থানীয়ভাবে খসড়া সংরক্ষণ করা হচ্ছে...

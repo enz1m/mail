@@ -273,6 +273,7 @@ mail-save-attachment = Сохранить вложение
 mail-save-changes = Сохранить изменения
 mail-save-changes-label = Сохранить изменения
 mail-save-draft = Сохранить черновик
+mail-rule-requirements = Для правила нужны значение условия и действие.
 mail-save-rule = Сохранить правило
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = Идентификаторы сохраненных учетных записей несовместимы. Восстановите допустимое локальное состояние перед добавлением другой учетной записи.
 mail-saving-draft-locally = Сохранение черновика локально…

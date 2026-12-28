@@ -273,6 +273,7 @@ mail-save-attachment = Spara bilaga
 mail-save-changes = Spara ändringar
 mail-save-changes-label = Spara ändringar
 mail-save-draft = Spara utkast
+mail-rule-requirements = En regel behöver ett villkorsvärde och en åtgärd.
 mail-save-rule = Spara regel
 mail-saved-account-identities-are-inconsistent-restore-valid-local-state-before-adding-another-account = De sparade kontoidentiteterna stämmer inte överens. Återställ giltiga lokala data innan du lägger till ett konto.
 mail-saving-draft-locally = Sparar utkastet lokalt …
