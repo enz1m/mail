@@ -642,3 +642,4 @@ mail-operation-saving-the-sent-copy = o salvamento da cópia enviada
 mail-operation-server-search = a pesquisa no servidor
 mail-cancel-queued-send = Cancelar envio na fila
 mail-print-message = Imprimir mensagem…
+mail-account-email-example = Digite um endereço de e-mail como { $example }.

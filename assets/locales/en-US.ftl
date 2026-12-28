@@ -751,3 +751,4 @@ mail-operation-saving-the-sent-copy = saving the sent copy
 mail-operation-server-search = server search
 mail-cancel-queued-send = Cancel queued send
 mail-print-message = Print message…
+mail-account-email-example = Enter an email address like { $example }.

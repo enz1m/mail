@@ -738,3 +738,4 @@ mail-operation-saving-the-sent-copy = Speichern der gesendeten Kopie
 mail-operation-server-search = Serversuche
 mail-cancel-queued-send = Versand abbrechen
 mail-print-message = Nachricht drucken…
+mail-account-email-example = Gib eine E-Mail-Adresse wie { $example } ein.

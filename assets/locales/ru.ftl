@@ -740,3 +740,4 @@ mail-operation-saving-the-sent-copy = сохранение отправленн�
 mail-operation-server-search = поиск сервера
 mail-cancel-queued-send = Отменить отправку в очереди
 mail-print-message = Распечатать сообщение…
+mail-account-email-example = Введите адрес электронной почты, например { $example }.

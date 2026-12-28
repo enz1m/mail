@@ -740,3 +740,4 @@ mail-operation-saving-the-sent-copy = 保存发送的副本
 mail-operation-server-search = 服务器搜索
 mail-cancel-queued-send = 取消排队发送
 mail-print-message = 打印消息…
+mail-account-email-example = 请输入电子邮件地址，例如 { $example }。

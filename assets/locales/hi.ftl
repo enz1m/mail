@@ -740,3 +740,4 @@ mail-operation-saving-the-sent-copy = भेजी गई प्रति सह
 mail-operation-server-search = सर्वर खोज
 mail-cancel-queued-send = कतारबद्ध प्रेषण रद्द करें
 mail-print-message = संदेश प्रिंट करें...
+mail-account-email-example = { $example } जैसा ईमेल पता डालें।

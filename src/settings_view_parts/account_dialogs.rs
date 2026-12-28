@@ -33,6 +33,7 @@ pub(crate) fn add_account_dialog(s: &State) -> Element<'_, Msg> {
 
 fn address_step(s: &State) -> Element<'_, Msg> {
     let add = &s.settings.add_account;
+    let invalid = !add.email.trim().is_empty() && add.parsed().is_none();
     let mut rows = fixture_warning(s, "mail-add-account-connection");
     rows.push(field(
         "Your name",
@@ -42,18 +43,22 @@ fn address_step(s: &State) -> Element<'_, Msg> {
         true,
         Msg::AddAccountNameEdited,
     ));
-    rows.push(form_field(
-        crate::l10n::tr("Email"),
-        enz_text_field(
-            "",
-            "you@example.com",
-            &add.email,
-            Msg::AddAccountEmailEdited,
-        )
-        .aria_label(crate::l10n::tr("Email"))
-        .id(Id::new("mail-add-account-email"))
-        .input_purpose(Purpose::Email),
-    ));
+    let mut email = enz_text_field(
+        "",
+        "you@example.com",
+        &add.email,
+        Msg::AddAccountEmailEdited,
+    )
+    .aria_label(crate::l10n::tr("Email"))
+    .id(Id::new("mail-add-account-email"))
+    .input_purpose(Purpose::Email);
+    if invalid {
+        email = email.error(crate::l10n::message(
+            "mail-account-email-example",
+            &[("example", "you@example.com".to_owned())],
+        ));
+    }
+    rows.push(form_field(crate::l10n::tr("Email"), email));
     if let Some(label) = add.detected_label() {
         rows.push(form_field(
             "",

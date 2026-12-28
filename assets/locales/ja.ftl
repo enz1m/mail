@@ -734,3 +734,4 @@ mail-operation-saving-the-sent-copy = 送信されたコピーを保存する
 mail-operation-server-search = サーバー検索
 mail-cancel-queued-send = キューに入れられた送信をキャンセルする
 mail-print-message = メッセージを印刷…
+mail-account-email-example = { $example } のようなメールアドレスを入力してください。

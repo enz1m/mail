@@ -642,3 +642,4 @@ mail-operation-saving-the-sent-copy = sparandet av den skickade kopian
 mail-operation-server-search = sökningen på servern
 mail-cancel-queued-send = Avbryt köad sändning
 mail-print-message = Skriv ut meddelande…
+mail-account-email-example = Ange en e-postadress som { $example }.

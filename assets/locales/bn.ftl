@@ -740,3 +740,4 @@ mail-operation-saving-the-sent-copy = প্রেরিত অনুলিপ�
 mail-operation-server-search = সার্ভার অনুসন্ধান
 mail-cancel-queued-send = সারিবদ্ধ পাঠানো বাতিল করুন
 mail-print-message = বার্তা প্রিন্ট করুন...
+mail-account-email-example = { $example }-এর মতো একটি ইমেল ঠিকানা লিখুন।

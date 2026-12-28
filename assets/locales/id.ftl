@@ -740,3 +740,4 @@ mail-operation-saving-the-sent-copy = menyimpan salinan yang dikirim
 mail-operation-server-search = pencarian server
 mail-cancel-queued-send = Batalkan pengiriman yang antri
 mail-print-message = Cetak pesan…
+mail-account-email-example = Masukkan alamat email seperti { $example }.
