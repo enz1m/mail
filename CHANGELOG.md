@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.38
+
+- The Assistant finds email by any word, including the names of attachments.
+
 ## 0.1.37
 
 - Assistant can use the read_message tool to read a downloaded email without marking it as read.
