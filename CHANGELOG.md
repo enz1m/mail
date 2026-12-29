@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.36
+
+- Cancel adding your first account to return to Welcome. Mail also skips a technical notice.
+
 ## 0.1.35 — 2026-12-28
 
 - Save rule stays off until you enter a condition value and choose an action.
