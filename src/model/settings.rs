@@ -193,6 +193,8 @@ pub(crate) enum ServerLookup {
 #[derive(Clone, Default, Eq, PartialEq)]
 pub(crate) struct AddAccountState {
     pub(crate) open: bool,
+    // Started from the first-run page, so Cancel goes back there.
+    pub(crate) from_welcome: bool,
     pub(crate) name: String,
     // The server lookup for the address; a result from an earlier run is dropped.
     pub(crate) lookup: ServerLookup,

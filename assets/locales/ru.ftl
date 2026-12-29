@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = Не удалось сохранить 
 mail-credential-cleanup-incomplete = Очистка учетных данных не завершена
 mail-credential-cleanup-pending = Ожидается очистка учетных данных
 mail-credential-reconciliation-pending = Ожидается сверка учетных данных
-mail-credential-state-reconciled = Состояние учетных данных согласовано
 mail-credential-state-uncertain = Состояние учетных данных неопределенное
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Отображение сообщений по умолчанию

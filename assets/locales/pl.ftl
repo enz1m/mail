@@ -106,7 +106,6 @@ mail-could-not-save-the-message-format = Nie udało się zapisać formatu wiadom
 mail-credential-cleanup-incomplete = Porządkowanie danych uwierzytelniających nie zostało ukończone
 mail-credential-cleanup-pending = Oczekuje porządkowanie danych uwierzytelniających
 mail-credential-reconciliation-pending = Oczekuje uzgadnianie danych uwierzytelniających
-mail-credential-state-reconciled = Uzgodniono stan danych uwierzytelniających
 mail-credential-state-uncertain = Stan danych uwierzytelniających jest niepewny
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Domyślny widok wiadomości

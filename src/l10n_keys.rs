@@ -221,7 +221,6 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Credential cleanup incomplete" => Some("mail-credential-cleanup-incomplete"),
         "Credential cleanup pending" => Some("mail-credential-cleanup-pending"),
         "Credential reconciliation pending" => Some("mail-credential-reconciliation-pending"),
-        "Credential state reconciled" => Some("mail-credential-state-reconciled"),
         "Credential state uncertain" => Some("mail-credential-state-uncertain"),
         "Custom" => Some("mail-custom"),
         "Date" => Some("mail-date"),

@@ -115,7 +115,6 @@ mail-could-not-save-the-message-format = Nachrichtenformat konnte nicht gespeich
 mail-credential-cleanup-incomplete = Bereinigung der Zugangsdaten unvollständig
 mail-credential-cleanup-pending = Bereinigung der Zugangsdaten ausstehend
 mail-credential-reconciliation-pending = Abgleich der Zugangsdaten ausstehend
-mail-credential-state-reconciled = Zugangsdaten abgeglichen
 mail-credential-state-uncertain = Status der Zugangsdaten ungewiss
 mail-custom = Benutzerdefiniert
 mail-date = Datum

@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = No se pudo guardar el formato del mensa
 mail-credential-cleanup-incomplete = Limpieza de credenciales incompleta
 mail-credential-cleanup-pending = Limpieza de credenciales pendiente
 mail-credential-reconciliation-pending = Conciliación de credenciales pendiente
-mail-credential-state-reconciled = Estado de las credenciales conciliado
 mail-credential-state-uncertain = Estado de las credenciales incierto
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Visualización predeterminada de los mensajes

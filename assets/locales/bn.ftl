@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = বার্তা বিন্যা�
 mail-credential-cleanup-incomplete = শংসাপত্র পরিষ্কার অসম্পূর্ণ
 mail-credential-cleanup-pending = শংসাপত্র পরিচ্ছন্নতার মুলতুবি৷
 mail-credential-reconciliation-pending = শংসাপত্র পুনর্মিলন মুলতুবি৷
-mail-credential-state-reconciled = শংসাপত্রের অবস্থা মিলিত হয়েছে
 mail-credential-state-uncertain = শংসাপত্রের অবস্থা অনিশ্চিত
 mail-date-time = { $date }, { $time }
 mail-default-message-display = ডিফল্ট বার্তা প্রদর্শন

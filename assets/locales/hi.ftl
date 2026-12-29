@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = संदेश स्वरूप स�
 mail-credential-cleanup-incomplete = क्रेडेंशियल क्लीनअप अधूरा
 mail-credential-cleanup-pending = क्रेडेंशियल क्लीनअप लंबित है
 mail-credential-reconciliation-pending = क्रेडेंशियल मिलान लंबित है
-mail-credential-state-reconciled = क्रेडेंशियल स्थिति का समाधान किया गया
 mail-credential-state-uncertain = क्रेडेंशियल स्थिति अनिश्चित
 mail-date-time = { $date }, { $time }
 mail-default-message-display = डिफ़ॉल्ट संदेश प्रदर्शन

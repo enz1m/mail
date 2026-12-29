@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = Kon de berichtindeling niet opslaan
 mail-credential-cleanup-incomplete = Opruimen van aanmeldgegevens niet voltooid
 mail-credential-cleanup-pending = Aanmeldgegevens moeten nog worden opgeruimd
 mail-credential-reconciliation-pending = Aanmeldgegevens moeten nog worden gecontroleerd
-mail-credential-state-reconciled = Aanmeldgegevens gecontroleerd
 mail-credential-state-uncertain = Status van aanmeldgegevens onzeker
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Standaardweergave van berichten

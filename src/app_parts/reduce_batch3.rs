@@ -118,6 +118,12 @@ impl State {
                 return self.finish_oauth_sign_in(generation, &handoff);
             }
             Message::OpenProviderHelp(help) => return self.open_provider_help(help),
+            Message::CancelAddAccount if self.settings.add_account.from_welcome => {
+                self.settings.add_account.from_welcome = false;
+                let cancelled = self.update_impl(Message::CancelAddAccount);
+                let closed = self.update_impl(Message::CloseSettings);
+                return Task::batch([cancelled, closed]);
+            }
             Message::CancelAddAccount => {
                 self.settings.add_account.reset();
                 self.end_oauth_sign_in();

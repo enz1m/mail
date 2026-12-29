@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = Det gick inte att spara meddelandeforma
 mail-credential-cleanup-incomplete = Rensningen av inloggningsuppgifter är ofullständig
 mail-credential-cleanup-pending = Inloggningsuppgifterna väntar på att rensas
 mail-credential-reconciliation-pending = Inloggningsuppgifterna väntar på att kontrolleras
-mail-credential-state-reconciled = Inloggningsuppgifterna stämdes av
 mail-credential-state-uncertain = Inloggningsuppgifternas tillstånd är osäkert
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Standardvisning av meddelanden

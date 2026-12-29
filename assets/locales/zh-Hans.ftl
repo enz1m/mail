@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = 无法保存消息格式
 mail-credential-cleanup-incomplete = 凭据清理不完整
 mail-credential-cleanup-pending = 凭据清理待处理
 mail-credential-reconciliation-pending = 凭据核对待决
-mail-credential-state-reconciled = 凭据状态已协调
 mail-credential-state-uncertain = 凭据状态不确定
 mail-date-time = { $date }，{ $time }
 mail-default-message-display = 默认邮件显示

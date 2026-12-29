@@ -714,6 +714,7 @@ impl State {
             Message::WelcomeAddAccount => {
                 let opened = self.update_impl(Message::OpenSettings);
                 let begun = self.update_impl(Message::BeginAddAccount);
+                self.settings.add_account.from_welcome = true;
                 return Task::batch([opened, begun]);
             }
             Message::CloseSettings => {

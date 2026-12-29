@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = Impossibile salvare il formato del mess
 mail-credential-cleanup-incomplete = Pulizia delle credenziali incompleta
 mail-credential-cleanup-pending = Pulizia delle credenziali in attesa
 mail-credential-reconciliation-pending = Riconciliazione delle credenziali in attesa
-mail-credential-state-reconciled = Stato delle credenziali riconciliato
 mail-credential-state-uncertain = Stato delle credenziali incerto
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Visualizzazione predefinita dei messaggi

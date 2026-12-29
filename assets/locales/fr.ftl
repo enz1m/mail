@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = Impossible d’enregistrer le format du
 mail-credential-cleanup-incomplete = Suppression des anciens identifiants incomplète
 mail-credential-cleanup-pending = Suppression des anciens identifiants en attente
 mail-credential-reconciliation-pending = Vérification des identifiants en attente
-mail-credential-state-reconciled = État des identifiants vérifié
 mail-credential-state-uncertain = État des identifiants incertain
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Affichage par défaut des messages

@@ -71,7 +71,6 @@ mail-could-not-save-the-message-format = تعذر حفظ تنسيق الرسال
 mail-credential-cleanup-incomplete = تنظيف بيانات الاعتماد غير مكتمل
 mail-credential-cleanup-pending = تنظيف بيانات الاعتماد معلق
 mail-credential-reconciliation-pending = مطابقة بيانات الاعتماد معلقة
-mail-credential-state-reconciled = تمت مطابقة حالة بيانات الاعتماد
 mail-credential-state-uncertain = حالة بيانات الاعتماد غير مؤكدة
 mail-date-time = { $date }، { $time }
 mail-default-message-display = عرض الرسائل الافتراضي

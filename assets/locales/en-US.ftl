@@ -113,7 +113,6 @@ mail-could-not-save-the-message-format = Could not save the message format
 mail-credential-cleanup-incomplete = Credential cleanup incomplete
 mail-credential-cleanup-pending = Credential cleanup pending
 mail-credential-reconciliation-pending = Credential reconciliation pending
-mail-credential-state-reconciled = Credential state reconciled
 mail-credential-state-uncertain = Credential state uncertain
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Default message display

@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = Az üzenetformátum nem menthető
 mail-credential-cleanup-incomplete = A hitelesítő adatok törlése nem fejeződött be
 mail-credential-cleanup-pending = A hitelesítő adatok törlésre várnak
 mail-credential-reconciliation-pending = A hitelesítő adatok egyeztetésre várnak
-mail-credential-state-reconciled = A hitelesítő adatok egyeztetve
 mail-credential-state-uncertain = A hitelesítő adatok állapota bizonytalan
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Alapértelmezett üzenetnézet

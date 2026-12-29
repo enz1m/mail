@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = メッセージ形式を保存できま
 mail-credential-cleanup-incomplete = 資格情報のクリーンアップが不完全
 mail-credential-cleanup-pending = 資格情報のクリーンアップが保留中です
 mail-credential-reconciliation-pending = 資格情報の調整が保留中です
-mail-credential-state-reconciled = 認証情報の状態が調整されました
 mail-credential-state-uncertain = 資格状態が不確かです
 mail-date-time = { $date }, { $time }
 mail-default-message-display = デフォルトのメッセージ表示

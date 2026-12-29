@@ -102,7 +102,6 @@ mail-could-not-save-the-message-format = Tidak dapat menyimpan format pesan
 mail-credential-cleanup-incomplete = Pembersihan kredensial tidak lengkap
 mail-credential-cleanup-pending = Pembersihan kredensial tertunda
 mail-credential-reconciliation-pending = Rekonsiliasi kredensial tertunda
-mail-credential-state-reconciled = Status kredensial direkonsiliasi
 mail-credential-state-uncertain = Status kredensial tidak pasti
 mail-date-time = { $date }, { $time }
 mail-default-message-display = Tampilan pesan bawaan

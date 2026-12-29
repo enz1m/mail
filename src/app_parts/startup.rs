@@ -490,14 +490,9 @@ impl State {
         if !self.credential_mutations.finish(generation) {
             return Task::none();
         }
-        self.credential_recovery = None;
-        self.mail_notice = Some(MailNotice {
-            title: crate::l10n::tr("Credential state reconciled"),
-            body: "The account configuration and its exact credential keys are reconciled; the journal update is being saved."
-                .to_owned(),
-            retryable: false,
-            can_cancel_outbox: false,
-        });
+        if self.credential_recovery.take().is_some() {
+            self.mail_notice = None;
+        }
         let save = self.save_local_state();
         let sync = sync.map_or_else(Task::none, |config| self.queue_inbox_sync(config));
         Task::batch([save, sync])
