@@ -77,7 +77,7 @@ impl Default for SanitizeOptions {
 
 pub(crate) fn sanitize_and_render_html(html: &str, opts: SanitizeOptions) -> RenderedHtml {
     let trackers = detect_trackers(html);
-    let (blocks, blocked_remote_urls) = render_blocks(html, opts);
+    let (blocks, blocked_remote_urls) = render_blocks(html, opts, false);
 
     RenderedHtml {
         blocks,
@@ -87,13 +87,17 @@ pub(crate) fn sanitize_and_render_html(html: &str, opts: SanitizeOptions) -> Ren
 }
 
 pub(crate) fn safe_preview_from_html(html: &str) -> String {
-    let (blocks, _) = render_blocks(html, SanitizeOptions::SAFE);
+    let (blocks, _) = render_blocks(html, SanitizeOptions::SAFE, false);
     blocks_to_preview(&blocks)
 }
 
-fn render_blocks(html: &str, opts: SanitizeOptions) -> (Vec<HtmlBlock>, Vec<String>) {
+fn render_blocks(
+    html: &str,
+    opts: SanitizeOptions,
+    omit_history: bool,
+) -> (Vec<HtmlBlock>, Vec<String>) {
     let tokens = tokenize(html);
-    let mut builder = BlockBuilder::new(opts);
+    let mut builder = BlockBuilder::new(opts, omit_history);
     for token in tokens {
         builder.consume(token);
     }
@@ -217,6 +221,21 @@ fn tokenize(input: &str) -> Vec<Token<'_>> {
     out
 }
 
+fn is_history(name: &str, attrs: &str) -> bool {
+    (name == "blockquote" && attr(attrs, "type").is_some_and(|v| v == "cite"))
+        || attr(attrs, "class").is_some_and(|classes| {
+            classes
+                .split_ascii_whitespace()
+                .any(|class| matches!(class, "gmail_quote" | "yahoo_quoted"))
+        })
+}
+
+#[cfg(feature = "center")]
+pub(crate) fn message_text(source: &str, include_quotes: bool) -> String {
+    let (blocks, _) = render_blocks(source, SanitizeOptions::SAFE, !include_quotes);
+    blocks_to_plain_text(&blocks)
+}
+
 pub(crate) fn has_quoted_history(source: &str) -> bool {
     let mut stack: Vec<(String, bool)> = Vec::new();
     let mut quoted = false;
@@ -228,13 +247,7 @@ pub(crate) fn has_quoted_history(source: &str) -> bool {
                 attrs,
                 self_closing,
             } => {
-                let history = (name == "blockquote"
-                    && attr(attrs, "type").is_some_and(|v| v == "cite"))
-                    || attr(attrs, "class").is_some_and(|classes| {
-                        classes
-                            .split_ascii_whitespace()
-                            .any(|class| matches!(class, "gmail_quote" | "yahoo_quoted"))
-                    });
+                let history = is_history(&name, attrs);
                 quoted |= history;
                 let hidden = history
                     || matches!(name.as_str(), "head" | "script" | "style")
@@ -459,6 +472,7 @@ fn is_remote_image_src(src: &str) -> bool {
 // Holds the open block container and appends inline runs to it. Drop tags push
 // a drop depth that swallows every token until the matching close.
 struct BlockBuilder {
+    omit_history: bool,
     opts: SanitizeOptions,
     blocks: Vec<HtmlBlock>,
     blocked_remote_urls: Vec<String>,
@@ -500,9 +514,10 @@ enum OpenBlock {
 }
 
 impl BlockBuilder {
-    fn new(opts: SanitizeOptions) -> Self {
+    fn new(opts: SanitizeOptions, omit_history: bool) -> Self {
         Self {
             opts,
+            omit_history,
             blocks: Vec::new(),
             blocked_remote_urls: Vec::new(),
             bold: 0,
@@ -604,7 +619,10 @@ impl BlockBuilder {
 
     fn on_open(&mut self, name: &str, attrs: &str, self_closing: bool) {
         // Void drop tags never close, so they push no drop scope.
-        if DROP_TAGS.contains(&name) || (is_hidden(attrs) && name != "img") {
+        if (self.omit_history && is_history(name, attrs))
+            || DROP_TAGS.contains(&name)
+            || (is_hidden(attrs) && name != "img")
+        {
             if self_closing || is_void(name) {
                 return;
             }

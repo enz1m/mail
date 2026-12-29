@@ -1,5 +1,5 @@
-//! Approved-agent mailbox navigation and bounded header queries.
-//! Header access requires consent. Prepared mail opens an unsent composer and
+//! Mailbox navigation and bounded message queries.
+//! Message access requires consent. Prepared mail opens an unsent composer and
 //! remains bound to its source account and review identity. No API sends mail.
 
 use enzui_iced_agent::center::{
@@ -9,6 +9,8 @@ use enzui_iced_agent::center::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
+
+mod read;
 
 use super::*;
 use crate::model::{FavoriteKind, MailboxKind, MessageLocation, SidebarSelection};
@@ -36,6 +38,7 @@ pub(crate) enum CenterCall {
         limit: usize,
         offset: usize,
     },
+    ReadMessage(read::ReadArgs),
     MarkRead {
         message_id: String,
         read: bool,
@@ -419,6 +422,7 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
             offset: args.offset,
         })
         .expect("search_messages spec"),
+        read::function(),
         AppFunction::typed(mark_read, |args: MarkReadArgs| CenterCall::MarkRead {
             message_id: args.message_id,
             read: args.read,
@@ -617,6 +621,7 @@ impl State {
                     })),
                 )
             }
+            CenterCall::ReadMessage(args) => (Task::none(), read::message(&self.store, args)),
             CenterCall::MarkRead { message_id, read } => {
                 let Some(already) = self.store.message(&message_id).map(|m| m.unread == !read)
                 else {
@@ -946,6 +951,7 @@ mod tests {
         for id in [
             "list_mailboxes",
             "search_messages",
+            "read_message",
             "mark_read",
             "move_message",
             "delete_message",
