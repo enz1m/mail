@@ -90,6 +90,46 @@ fn ancestor_ids(m: &Message) -> Vec<&str> {
     ids
 }
 
+/// The messages that can share a conversation with `seed`, in their given order,
+/// so one thread is found without grouping the whole account.
+pub(crate) fn thread_candidates<'a>(
+    messages: &[&'a Message],
+    seed: &'a Message,
+) -> Vec<&'a Message> {
+    let mut found = Vec::new();
+    let mut ids: std::collections::HashSet<&str> = std::collections::HashSet::new();
+    let mut subjects: Vec<String> = Vec::new();
+    let add =
+        |ids: &mut std::collections::HashSet<&'a str>, keys: &mut Vec<String>, m: &'a Message| {
+            ids.insert(&m.id);
+            ids.extend(m.message_id.as_deref());
+            ids.extend(ancestor_ids(m));
+            if let Some(key) = subject_key(&m.subject).filter(|key| !keys.contains(key)) {
+                keys.push(key);
+            }
+        };
+    add(&mut ids, &mut subjects, seed);
+    // Replies carry the whole ancestry or the subject, so one pass finds them in any order.
+    for &m in messages {
+        let subject = m.subject.trim_end().as_bytes();
+        let same_subject = subjects.iter().any(|key| {
+            subject.len() >= key.len()
+                && subject[subject.len() - key.len()..].eq_ignore_ascii_case(key.as_bytes())
+                && subject_key(&m.subject).as_ref() == Some(key)
+        });
+        if same_subject
+            || ids.contains(m.id.as_str())
+            || m.message_id.as_deref().is_some_and(|id| ids.contains(id))
+            || m.in_reply_to.as_deref().is_some_and(|id| ids.contains(id))
+            || m.references.iter().any(|id| ids.contains(id.as_str()))
+        {
+            found.push(m);
+            add(&mut ids, &mut subjects, m);
+        }
+    }
+    found
+}
+
 pub(crate) fn thread_messages(messages: &[&Message]) -> Vec<Conversation> {
     if messages.is_empty() {
         return Vec::new();
