@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.37
+
+- Assistant can use the read_message tool to read a downloaded email without marking it as read.
+
 ## 0.1.36
 
 - Cancel adding your first account to return to Welcome. Mail also skips a technical notice.
