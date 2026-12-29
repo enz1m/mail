@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.39
+
+- Attachments from a server folder are complete, even when the file has just grown.
+
 ## 0.1.38
 
 - The Assistant finds email by any word, including the names of attachments.

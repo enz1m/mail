@@ -30,6 +30,9 @@
   <icon type="stock">dev.enzim.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.39" date="2026-12-29">
+      <description><p>Attachments from a server folder are complete, even when the file has just grown.</p></description>
+    </release>
     <release version="0.1.38" date="2026-12-29">
       <description><p>The Assistant finds email by any word, including the names of attachments.</p></description>
     </release>
