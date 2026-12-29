@@ -99,6 +99,9 @@ impl AttachmentStore {
     fn stage_one(&self, path: &Path, existing_bytes: u64) -> Result<Attachment, AttachmentFailure> {
         let mut source = File::open(path)
             .map_err(|error| AttachmentFailure::Read(IoFailureCategory::classify(&error)))?;
+        // The kernel's SMB client fills what a file gained since its folder was
+        // listed with zeros, unless its name is looked up after opening it.
+        let _ = std::fs::symlink_metadata(path);
         let source_identity = payload_identity(&source)?;
         if existing_bytes
             .checked_add(source_identity.size)
