@@ -288,7 +288,8 @@ fn button(label: &str, action: Action) -> Element<'static, Message> {
         .into()
 }
 
-fn preview(request: &Request, is_draft: bool) -> Element<'_, Message> {
+/// `inset` lines the text up with what is below it; the buttons bring their own.
+fn preview(request: &Request, is_draft: bool, inset: f32) -> Element<'_, Message> {
     let (label, text) = match &request.result {
         Some(Ok(text)) => (
             if is_draft {
@@ -301,11 +302,12 @@ fn preview(request: &Request, is_draft: bool) -> Element<'_, Message> {
         Some(Err(error)) => ("Writing Tools", Some(error.as_str())),
         None => ("Working…", None),
     };
-    let mut panel = column![enz_text(crate::l10n::tr(label))].spacing(6);
+    let mut words = column![enz_text(crate::l10n::tr(label))].spacing(6);
     if let Some(text) = text {
-        panel = panel
+        words = words
             .push(enz_scroll_view(enz_text(text.to_owned())).height(iced::Length::Fixed(110.0)));
     }
+    let panel = column![iced::widget::container(words).padding([0.0, inset])].spacing(6);
     let mut actions = iced::widget::row![button(
         if request.task.is_some() {
             "Cancel"
@@ -324,7 +326,7 @@ pub(crate) fn composer(mail: &Mail) -> Element<'_, Message> {
     if let Some(request) = &mail.writing_tools.request
         && matches!(request.target, Target::Draft { .. })
     {
-        return preview(request, true);
+        return preview(request, true, 0.0);
     }
     let toggle = button("Writing Tools", Action::Toggle);
     if !mail.writing_tools.expanded {
@@ -346,7 +348,7 @@ pub(crate) fn reader(mail: &Mail) -> Element<'_, Message> {
     if let Some(request) = &mail.writing_tools.request
         && matches!(request.target, Target::Thread(_))
     {
-        return preview(request, false);
+        return preview(request, false, mail.themes.theme().spacing.space5);
     }
     button("Summarize thread", Action::Summarize)
 }
