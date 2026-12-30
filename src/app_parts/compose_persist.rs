@@ -362,7 +362,7 @@ impl State {
     // Background keyboard ownership follows the scrimmed presentations, not
     // widget capture: a focused dialog button can leave bare keys uncaptured.
     pub(crate) fn modal_owns_keyboard(&self) -> bool {
-        self.compose.open || self.blocking_presentation_open()
+        self.compose.open || self.quick_reply_mode.is_some() || self.blocking_presentation_open()
     }
 
     pub(crate) fn blocking_presentation_open(&self) -> bool {

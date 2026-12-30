@@ -21,6 +21,19 @@ fn type_reply(state: &mut State, text: &str) {
 }
 
 #[test]
+fn switching_windows_keeps_the_inline_reply_and_blocks_mailbox_shortcuts() {
+    let (mut state, _) = State::boot_for_test();
+    let conversation = open_first(&mut state);
+    let source = state.newest_message_of(&conversation).unwrap();
+    let _ = state.update(Message::StartQuickReply(ComposeMode::Reply(source)));
+    type_reply(&mut state, "Hello");
+    let _ = state.update(Message::DraftWindowBlur);
+    assert!(state.modal_owns_keyboard());
+    type_reply(&mut state, "eee");
+    assert_eq!(state.quick_reply_text().as_deref(), Some("Helloeee"));
+}
+
+#[test]
 fn html_replies_keep_the_original_and_receiving_account_when_expanded_or_queued() {
     for send in [false, true] {
         let (mut state, _) = State::boot_for_test();

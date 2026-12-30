@@ -799,7 +799,10 @@ impl State {
                 if self.compose.open {
                     return self.update(Message::AutosaveDraftTick);
                 }
-                if self.quick_reply_mode.is_some() && self.quick_reply_text().is_some() {
+                if matches!(msg, Message::DraftClickAway)
+                    && self.quick_reply_mode.is_some()
+                    && self.quick_reply_text().is_some()
+                {
                     return self.save_inline_reply();
                 }
                 Task::none()
