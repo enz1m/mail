@@ -429,7 +429,7 @@ fn notices(s: &State) -> Vec<Notice> {
         notices.push(Notice {
             id: "mail-backend-status",
             title: notice.title.clone(),
-            body: Some(notice.body.clone()),
+            body: (!notice.body.is_empty()).then(|| notice.body.clone()),
             tone: if notice.retryable {
                 ToastTone::Error
             } else {
@@ -445,7 +445,11 @@ fn notices(s: &State) -> Vec<Notice> {
             id: "mail-send-status",
             title: hold.notice.title.clone(),
             body: Some(hold.notice.body.clone()),
-            tone: ToastTone::Error,
+            tone: if hold.retry_at.is_some() {
+                ToastTone::Info
+            } else {
+                ToastTone::Error
+            },
             dismiss: None,
             action: hold
                 .notice

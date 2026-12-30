@@ -508,6 +508,8 @@ pub(super) fn key(source: &str) -> Option<&'static str> {
         "Send now" => Some("mail-send-now"),
         "Send without attachment" => Some("mail-send-without-attachment"),
         "Sending message" => Some("mail-sending-message"),
+        "Could not send" => Some("mail-could-not-send"),
+        "Waiting to send" => Some("mail-waiting-to-send"),
         "Sent" => Some("mail-sent"),
         "Server" => Some("mail-server"),
         "Server action not started" => Some("mail-server-action-not-started"),

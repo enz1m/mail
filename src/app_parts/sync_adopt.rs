@@ -988,8 +988,8 @@ impl State {
                 self.send_retry_attempt = 0;
                 if self.commit_pending_send() {
                     self.mail_notice = Some(MailNotice {
-                        title: crate::l10n::tr("Message sent"),
-                        body: crate::l10n::tr("The SMTP server accepted the message."),
+                        title: crate::l10n::tr("Sent"),
+                        body: String::new(),
                         retryable: false,
                         can_cancel_outbox: false,
                     });

@@ -644,7 +644,7 @@ impl State {
         notice.title = crate::l10n::tr(if pending.attempted {
             "The message may have been sent"
         } else {
-            "Message not sent yet"
+            "Could not send"
         });
         self.send_hold = Some(SendHold {
             pending_id: pending.id.clone(),
@@ -704,6 +704,7 @@ impl State {
             return;
         }
         if let Some(hold) = self.send_hold.as_mut() {
+            hold.notice.title = crate::l10n::tr("Waiting to send");
             hold.retry_at = Some(now + retry_delay(self.send_retry_attempt));
             self.send_retry_attempt = self.send_retry_attempt.saturating_add(1);
         }

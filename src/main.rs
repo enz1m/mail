@@ -166,10 +166,9 @@ fn undo_move_toast_spec(mailbox: MailboxKind, conversations: usize) -> ToastSpec
 }
 
 fn undo_send_toast_spec() -> ToastSpec {
-    ToastSpec::new(crate::l10n::tr(compose_view::PENDING_SEND_HEADLINE))
-        .description(crate::l10n::tr(compose_view::PENDING_SEND_DESCRIPTION))
+    ToastSpec::new(crate::l10n::tr("Sent"))
         .tone(ToastTone::Info)
-        .action_label(crate::l10n::tr(compose_view::DISCARD_LOCAL_SAVE_LABEL))
+        .action_label(crate::l10n::tr("Undo"))
         .duration(UNDO_SEND_WINDOW)
         .coalesce_key(UNDO_SEND_COALESCE_KEY)
 }

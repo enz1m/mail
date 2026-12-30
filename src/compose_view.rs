@@ -27,10 +27,6 @@ use crate::theme as t;
 use crate::{Message as Msg, RecipientField, State};
 use enzui_iced_widgets::toolbar_icon::enz_toolbar_icon;
 
-pub(crate) const PENDING_SEND_HEADLINE: &str = "Pending send — Undo available";
-pub(crate) const PENDING_SEND_DESCRIPTION: &str = "Delivery waits until the undo period ends unless you choose Send now. If submission fails, the message remains in the durable Outbox for Retry or Cancel.";
-pub(crate) const DISCARD_LOCAL_SAVE_LABEL: &str = "Discard";
-
 fn recipient_autocomplete_field<'a>(
     label: &'a str,
     placeholder: &'a str,
