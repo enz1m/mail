@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.41
+
+- Your reply stays open when you switch windows. Send and retry messages are shorter.
+
 ## 0.1.40
 
 - The summary lines up with the message text. The first window uses your chosen light or dark colors immediately. The app also redraws more reliably with software rendering.
