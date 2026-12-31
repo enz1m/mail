@@ -30,6 +30,9 @@
   <icon type="stock">dev.enzim.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.42" date="2026-12-31">
+      <description><p>Paste pictures into an email. Pasted text lands where the caret is in a formatted reply. The Assistant shows which email it wants to change.</p></description>
+    </release>
     <release version="0.1.41" date="2026-12-30">
       <description><p>Your reply stays open when you switch windows. Send and retry messages are shorter.</p></description>
     </release>

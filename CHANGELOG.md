@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.42
+
+- Paste pictures into an email. Pasted text lands where the caret is in a formatted reply. The Assistant shows which email it wants to change.
+
 ## 0.1.41
 
 - Your reply stays open when you switch windows. Send and retry messages are shorter.
