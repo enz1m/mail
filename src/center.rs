@@ -4,8 +4,8 @@
 
 use enzui_iced_agent::center::{
     AppFunction, AppFunctionRegistry, AppMetadata, CenterFailure, CenterHost, CenterOutcome,
-    CenterProvision, CenterTurn, ConnectorEvent, ConsentScope, FunctionRisk, FunctionSpec,
-    object_schema,
+    CenterProvision, CenterTurn, ConnectorEvent, ConsentScope, FunctionRisk, FunctionSpec, Subject,
+    SubjectLabel, object_schema,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -58,6 +58,7 @@ pub(crate) enum CenterCall {
         review_id: String,
         account: String,
     },
+    Describe(Box<CenterCall>),
 }
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
@@ -431,7 +432,7 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
         FunctionRisk::Destructive,
         vec![ConsentScope::Once],
     );
-    AppFunctionRegistry::from_functions(vec![
+    let mut registry = AppFunctionRegistry::from_functions(vec![
         AppFunction::new(mailboxes, |_| CenterCall::ListMailboxes).expect("list_mailboxes spec"),
         AppFunction::typed(search, |args: SearchArgs| CenterCall::SearchMessages {
             query: args.query.filter(|q| !q.trim().is_empty()),
@@ -464,7 +465,14 @@ pub(crate) fn registry() -> AppFunctionRegistry<CenterCall> {
         })
         .expect("review_status spec"),
     ])
-    .expect("the mail registry is valid")
+    .expect("the mail registry is valid");
+    registry
+        .describe_subjects(
+            &["mark_read", "move_message", "delete_message"],
+            CenterCall::Describe,
+        )
+        .expect("approval subjects");
+    registry
 }
 
 pub(crate) fn metadata() -> AppMetadata {
@@ -678,15 +686,82 @@ impl State {
             host.fail(call, "unavailable", "mail is closing");
             return Task::none();
         }
-        let (task, outcome) = self.apply_center_call(request);
+        self.answer_center_call(call, request)
+    }
+
+    fn answer_center_call(
+        &mut self,
+        call: enzui_iced_agent::center::CenterCall,
+        request: CenterCall,
+    ) -> Task<Message> {
+        let (task, outcome) = match call.confirm(|| self.subject(&request)) {
+            Ok(()) => self.apply_center_call(request),
+            Err(failure) => (Task::none(), Err(failure)),
+        };
         if let Some(host) = self.center.as_mut() {
             host.answer(call, outcome);
         }
         task
     }
 
+    fn subject(&self, request: &CenterCall) -> Result<Subject, CenterFailure> {
+        let (id, row) = match request {
+            CenterCall::MarkRead { message_id, read } => {
+                let after = if *read { "Read" } else { "Unread" };
+                (message_id, (SubjectLabel::After, after))
+            }
+            CenterCall::MoveMessage {
+                message_id,
+                destination,
+            } => (message_id, (SubjectLabel::MoveTo, destination.label())),
+            CenterCall::DeleteMessage { message_id } => (
+                message_id,
+                (SubjectLabel::MoveTo, MailboxKind::Trash.label()),
+            ),
+            _ => return Err(CenterFailure::new("not_found", "no such item")),
+        };
+        let message = self
+            .store
+            .message(id)
+            .ok_or_else(|| CenterFailure::new("not_found", "no message has that id"))?;
+        let account = self.store.account(&message.account_id);
+        let folder = match &message.location {
+            MessageLocation::Mailbox(kind) => kind.label(),
+            MessageLocation::Folder(id) => account
+                .and_then(|account| account.folders.iter().find(|folder| folder.id == *id))
+                .map_or(id.as_str(), |folder| folder.name.as_str()),
+        };
+        let mut subject = Subject::new(format!(
+            "{:?}",
+            (&message.id, &message.account_id, &message.location)
+        ))
+        .title(SubjectLabel::Mail, &message.subject, "No subject");
+        if !message.sender_name.trim().is_empty() {
+            subject = subject.quote(SubjectLabel::From, &message.sender_name);
+        }
+        subject = subject
+            .quote(SubjectLabel::Address, &message.sender_email)
+            .row(SubjectLabel::When, message.date.detail_label())
+            .row(
+                SubjectLabel::Folder,
+                account.map_or_else(
+                    || folder.to_owned(),
+                    |account| format!("{folder} · {}", account.email),
+                ),
+            );
+        if matches!(request, CenterCall::MarkRead { .. }) {
+            let now = if message.unread { "Unread" } else { "Read" };
+            subject = subject.row(SubjectLabel::Now, now);
+        }
+        Ok(subject.row(row.0, row.1))
+    }
+
     fn apply_center_call(&mut self, request: CenterCall) -> (Task<Message>, CenterOutcome) {
         match request {
+            CenterCall::Describe(call) => (
+                Task::none(),
+                self.subject(&call).map(|subject| subject.answer()),
+            ),
             CenterCall::ListMailboxes => {
                 let mailboxes: Vec<Value> = MAILBOXES
                     .iter()
@@ -916,11 +991,7 @@ impl State {
                 }
                 continue;
             }
-            let (task, outcome) = self.apply_center_call(request);
-            if let Some(host) = self.center.as_mut() {
-                host.answer(call, outcome);
-            }
-            tasks.push(task);
+            tasks.push(self.answer_center_call(call, request));
         }
         Task::batch(tasks)
     }
@@ -1127,5 +1198,38 @@ mod tests {
         let del = reg.descriptor("delete_message").expect("delete_message");
         assert_eq!(del.risk, FunctionRisk::Destructive);
         assert_eq!(del.allowed_consent, vec![ConsentScope::Once]);
+    }
+
+    #[test]
+    fn a_delete_is_described_from_the_mailbox_and_goes_stale_when_the_mail_moves() {
+        let mut state = State::boot_for_test().0;
+        let mail = &mut state.store.messages[0];
+        mail.subject = "Invoice 12".into();
+        mail.sender_name = "Zoltan Quill".into();
+        mail.sender_email = "zq@example.invalid".into();
+        mail.location = MessageLocation::Mailbox(MailboxKind::Inbox);
+        let delete = |message_id: &str| CenterCall::DeleteMessage {
+            message_id: message_id.into(),
+        };
+        let request = delete(&mail.id);
+        let asked = state.subject(&request).expect("described");
+        let rows = asked.answer()["rows"].to_string();
+        for part in [
+            "Invoice 12",
+            "Zoltan Quill\"",
+            "\"zq@example.invalid\"",
+            "Trash",
+        ] {
+            assert!(rows.contains(part), "{rows}");
+        }
+        assert!(asked.confirm(Some(&asked.version())).is_ok());
+
+        state.store.messages[0].location = MessageLocation::Mailbox(MailboxKind::Archive);
+        let now = state.subject(&request).expect("described");
+        assert!(now.confirm(Some(&asked.version())).is_err());
+        assert_eq!(
+            state.subject(&delete("gone")).expect_err("gone").code,
+            "not_found"
+        );
     }
 }
