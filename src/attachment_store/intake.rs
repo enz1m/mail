@@ -142,6 +142,36 @@ impl AttachmentStore {
         })
     }
 
+    /// Stores a picture from the clipboard as a PNG file.
+    pub(crate) fn stage_picture(
+        &self,
+        picture: &iced::advanced::clipboard::Image,
+        existing_count: usize,
+        existing_bytes: u64,
+    ) -> Result<Attachment, AttachmentFailure> {
+        use image::ImageEncoder;
+        if existing_count >= MAX_ATTACHMENT_COUNT {
+            return Err(AttachmentFailure::TooMany);
+        }
+        let mut png = Vec::new();
+        image::codecs::png::PngEncoder::new(&mut png)
+            .write_image(
+                &picture.rgba,
+                picture.size.width,
+                picture.size.height,
+                image::ExtendedColorType::Rgba8,
+            )
+            .map_err(|_| AttachmentFailure::InvalidPayload)?;
+        let size = png.len() as u64;
+        if size > MAX_ATTACHMENT_BYTES {
+            return Err(AttachmentFailure::FileTooLarge);
+        }
+        if existing_bytes.saturating_add(size) > MAX_TOTAL_ATTACHMENT_BYTES {
+            return Err(AttachmentFailure::TotalTooLarge);
+        }
+        self.stage_inbound("Picture.png", "image/png", &png)
+    }
+
     pub(crate) fn stage_inbound(
         &self,
         name: &str,

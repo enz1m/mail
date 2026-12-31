@@ -560,6 +560,12 @@ impl State {
         if let Message::NativeDrop(event) = msg {
             return self.native_drop_event(event);
         }
+        if matches!(msg, Message::PastePicture) {
+            return self.paste_picture();
+        }
+        if let Message::PicturePasted(generation, picture) = msg {
+            return self.picture_pasted(generation, picture);
+        }
         if matches!(msg, Message::DesktopWake) {
             return self.desktop_wake();
         }
@@ -992,6 +998,8 @@ impl State {
             | Message::CloseComposeOverflow
             | Message::AttachParentReady(..)
             | Message::NativeDrop(..)
+            | Message::PastePicture
+            | Message::PicturePasted(..)
             | Message::DroppedAttachment(..)
             | Message::AttachFile
             | Message::AttachFallback(..)

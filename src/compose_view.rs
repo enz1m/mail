@@ -348,6 +348,7 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
             )
             .editor_height(AreaHeight::Fill)
             .editor_id(compose_body_id())
+            .on_paste(Msg::PastePicture)
             .styles(composer_style_toggles())
             // Explicit so a host that stops painting alignment must change this line.
             .paragraph_alignment(true)
@@ -378,6 +379,7 @@ pub(crate) fn compose_pane(s: &State) -> Option<Element<'_, Msg>> {
                         .placeholder(crate::l10n::tr("Write your message..."))
                         .size(FieldSize::Md)
                         .id(compose_body_id())
+                        .on_paste(Msg::PastePicture)
                         .fill()
                         .fill_height(),
                 )

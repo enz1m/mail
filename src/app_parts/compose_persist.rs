@@ -541,6 +541,10 @@ impl State {
                 (pending, &retry),
                 (AttachmentRetry::Stage { .. }, AttachmentRetry::Stage { .. })
                     | (
+                        AttachmentRetry::Picture { .. },
+                        AttachmentRetry::Picture { .. }
+                    )
+                    | (
                         AttachmentRetry::Export { .. },
                         AttachmentRetry::Export { .. }
                     )
@@ -590,7 +594,7 @@ impl State {
         let attachment_retries = std::mem::take(&mut self.attachment_retries);
         for retry in attachment_retries {
             match retry {
-                retry @ AttachmentRetry::Stage { .. } => {
+                retry @ (AttachmentRetry::Stage { .. } | AttachmentRetry::Picture { .. }) => {
                     tasks.push(self.stage_attachments_task(retry));
                 }
                 retry @ AttachmentRetry::Export { .. } => {
@@ -716,23 +720,31 @@ impl State {
     }
 
     pub(crate) fn stage_attachments_task(&mut self, intent: AttachmentRetry) -> Task<Message> {
-        let AttachmentRetry::Stage {
-            generation,
-            paths,
-            existing_count,
-            existing_bytes,
-        } = &intent
+        let (AttachmentRetry::Stage { generation, .. }
+        | AttachmentRetry::Picture { generation, .. }) = intent
         else {
             return Task::none();
         };
-        let generation = *generation;
-        let paths = paths.clone();
-        let existing_count = *existing_count;
-        let existing_bytes = *existing_bytes;
         let retry = intent.clone();
         let store = self.attachment_store.clone();
         Task::perform(
-            self.submit_blocking(move || store.stage_paths(paths, existing_count, existing_bytes)),
+            self.submit_blocking(move || match intent {
+                AttachmentRetry::Stage {
+                    paths,
+                    existing_count,
+                    existing_bytes,
+                    ..
+                } => store.stage_paths(paths, existing_count, existing_bytes),
+                AttachmentRetry::Picture {
+                    picture,
+                    existing_count,
+                    existing_bytes,
+                    ..
+                } => store
+                    .stage_picture(&picture, existing_count, existing_bytes)
+                    .map(|attachment| vec![attachment]),
+                _ => Ok(Vec::new()),
+            }),
             move |settlement| match settlement.into_result() {
                 Ok(result) => Message::AttachmentsStaged(generation, result),
                 Err(enzui_iced_core::blocking_task::BlockingTaskError::Busy) => {

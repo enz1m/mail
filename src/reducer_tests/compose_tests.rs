@@ -82,3 +82,31 @@ fn orphan_cleanup_waits_for_the_mailbox_state_publication() {
     );
     std::fs::remove_dir_all(fixture_dir).expect("remove cleanup fixture directory");
 }
+
+#[test]
+fn a_pasted_picture_is_attached_to_the_open_message() {
+    let mut state = boot_state();
+    state.compose.open = true;
+    let pixels = [255, 0, 0, 255, 0, 0, 255, 128];
+    let picture = iced::advanced::clipboard::Image {
+        rgba: pixels.to_vec().into(),
+        size: iced::Size::new(2, 1),
+    };
+    let task = state.update(Message::PicturePasted(
+        state.attachment_picker_generation,
+        Some(picture),
+    ));
+    let _ = apply_task(&mut state, task);
+    let [attachment] = &state.compose.attachments[..] else {
+        panic!("one attachment");
+    };
+    assert_eq!(attachment.mime, "image/png");
+    let png = state.attachment_store.read(attachment).unwrap();
+    assert_eq!(
+        image::load_from_memory(&png)
+            .unwrap()
+            .into_rgba8()
+            .into_raw(),
+        pixels
+    );
+}

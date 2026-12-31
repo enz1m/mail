@@ -64,13 +64,51 @@ impl State {
             generation: self.attachment_picker_generation,
             paths,
             existing_count: self.compose.attachments.len(),
-            existing_bytes: self
-                .compose
-                .attachments
-                .iter()
-                .fold(0_u64, |total, attachment| {
-                    total.saturating_add(attachment.size)
-                }),
+            existing_bytes: self.attached_bytes(),
+        })
+    }
+
+    fn attached_bytes(&self) -> u64 {
+        self.compose
+            .attachments
+            .iter()
+            .fold(0_u64, |total, attachment| {
+                total.saturating_add(attachment.size)
+            })
+    }
+
+    /// The editor pastes text itself, so a picture counts only when there is no text.
+    pub(crate) fn paste_picture(&self) -> Task<Message> {
+        if !self.accepts_attachment_drop() {
+            return Task::none();
+        }
+        let generation = self.attachment_picker_generation;
+        iced::clipboard::read_text().then(move |text| {
+            if text.is_ok_and(|text| !text.is_empty()) {
+                return Task::none();
+            }
+            iced::clipboard::read_image()
+                .map(move |picture| Message::PicturePasted(generation, picture.ok()))
+        })
+    }
+
+    pub(crate) fn picture_pasted(
+        &mut self,
+        generation: u64,
+        picture: Option<iced::advanced::clipboard::Image>,
+    ) -> Task<Message> {
+        let Some(picture) = picture else {
+            return Task::none();
+        };
+        if !self.accepts_attachment_drop() || generation != self.attachment_picker_generation {
+            return Task::none();
+        }
+        self.attachment_stage_inflight = self.attachment_stage_inflight.saturating_add(1);
+        self.stage_attachments_task(AttachmentRetry::Picture {
+            generation,
+            picture,
+            existing_count: self.compose.attachments.len(),
+            existing_bytes: self.attached_bytes(),
         })
     }
 }

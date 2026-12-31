@@ -203,6 +203,8 @@ pub(crate) enum Message {
     AttachFile,
     DroppedAttachment(std::path::PathBuf),
     NativeDrop(native_drop::Event),
+    PastePicture,
+    PicturePasted(u64, Option<iced::advanced::clipboard::Image>),
     #[cfg_attr(
         test,
         expect(
@@ -601,6 +603,8 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::DroppedAttachment(..) => "DroppedAttachment",
             Self::AttachFile => "AttachFile",
             Self::NativeDrop(..) => "NativeDrop",
+            Self::PastePicture => "PastePicture",
+            Self::PicturePasted(..) => "PicturePasted",
             Self::AttachParentReady(..) => "AttachParentReady",
             Self::DesktopWake => "DesktopWake",
             Self::DesktopActivated => "DesktopActivated",

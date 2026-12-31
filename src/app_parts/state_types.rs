@@ -109,6 +109,12 @@ pub(crate) enum AttachmentRetry {
         existing_count: usize,
         existing_bytes: u64,
     },
+    Picture {
+        generation: u64,
+        picture: iced::advanced::clipboard::Image,
+        existing_count: usize,
+        existing_bytes: u64,
+    },
     Export {
         attachment: model::types::Attachment,
         destination: std::path::PathBuf,
