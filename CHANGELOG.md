@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.43
+
+- Paste pictures that a program offers only as JPEG.
+
 ## 0.1.42
 
 - Paste pictures into an email. Pasted text lands where the caret is in a formatted reply. The Assistant shows which email it wants to change.
