@@ -620,6 +620,7 @@ impl State {
             }
             Message::ComposeColorPicked(color) => {
                 if self.compose.open {
+                    self.follow_shown_caret();
                     self.rich_controller.set_color(color);
                     // A colour applied to a selection edits the document, so the outgoing HTML is
                     // rebuilt; a colour armed at the caret changes nothing yet.

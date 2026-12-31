@@ -110,3 +110,19 @@ fn a_pasted_picture_is_attached_to_the_open_message() {
         pixels
     );
 }
+
+#[test]
+fn a_reply_turned_rich_takes_text_at_the_shown_caret() {
+    use enzui_iced_widgets::rich_edit::RichEditAction;
+    use model::compose::ComposeFormat;
+    let mut state = boot_state();
+    state.compose.open = true;
+    state.compose.format = ComposeFormat::Plain;
+    state.compose.body = "\n\n> Quoted".into();
+    state.sync_body_editor();
+    let _ = state.update(Message::SetComposeFormat(ComposeFormat::Rich));
+    let _ = state.update(Message::ComposeRichEditAction(RichEditAction::Paste(
+        "Hello".into(),
+    )));
+    assert_eq!(state.compose.body, "Hello\n\n> Quoted");
+}

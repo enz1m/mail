@@ -88,6 +88,7 @@ impl Mail {
             Action::Transform(kind) if self.compose.open => {
                 let original = self.compose.body.clone();
                 let mut selection = if self.compose.format.is_rich() {
+                    self.follow_shown_caret();
                     self.rich_controller.selection()
                 } else {
                     let mut controller =

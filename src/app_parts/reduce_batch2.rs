@@ -81,13 +81,13 @@ impl State {
                 let mutated = match &action {
                     RichEditAction::Native(native) => {
                         self.rich_editor.perform(native.clone());
-                        enzui_iced_widgets::rich_edit::sync_selection_from_content(
-                            &mut self.rich_controller,
-                            &self.rich_editor,
-                        );
+                        self.follow_shown_caret();
                         false
                     }
-                    _ => action.apply(&mut self.rich_controller),
+                    _ => {
+                        self.follow_shown_caret();
+                        action.apply(&mut self.rich_controller)
+                    }
                 };
                 if mutated {
                     self.compose.body = self.rich_controller.document().text().to_owned();

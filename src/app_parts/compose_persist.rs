@@ -326,6 +326,14 @@ impl State {
         }
     }
 
+    /// Rebuilding an editor moves its caret, and the caret the person sees is where edits go.
+    pub(crate) fn follow_shown_caret(&mut self) {
+        enzui_iced_widgets::rich_edit::sync_selection_from_content(
+            &mut self.rich_controller,
+            &self.rich_editor,
+        );
+    }
+
     pub(crate) fn position_compose_caret(&mut self, offset: usize) {
         use enzui_iced_widgets::rich_edit::{
             RichEditController, RichEditDocument, sync_content_cursor_from_controller,
