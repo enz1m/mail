@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.44
+
+- Mail catches up after a long absence and follows changes to stars and read status on older messages.
+
 ## 0.1.43
 
 - Paste pictures that a program offers only as JPEG.
