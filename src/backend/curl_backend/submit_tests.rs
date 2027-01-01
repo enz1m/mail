@@ -324,7 +324,7 @@ fn inbox_fixture(count: u32) -> u16 {
                     }
                     ["UID", "FETCH", set, ..] => {
                         for uid in numbers(set) {
-                            out += &format!("* {uid} FETCH (UID {uid} FLAGS ()");
+                            out += &format!("* {uid} FETCH (UID {uid} FLAGS (\\Seen)");
                             if rest.contains("ENVELOPE") {
                                 let raw = format!("Subject: {uid}\r\n\r\nHello\r\n");
                                 out += &format!(
@@ -385,4 +385,22 @@ fn no_mail_is_skipped_after_a_long_absence() {
     )
     .expect("older page");
     assert_eq!(uids(older), (401..=450).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_check_of_older_mail_brings_its_read_and_star_state() {
+    let request = SyncRequest {
+        config: config("acct-older-flags", inbox_fixture(300), 1),
+        secret: Secret::new(b"generated-password".to_vec()),
+        known: (1..=300).map(|uid| (7, uid)).collect(),
+        bodies: Vec::new(),
+        check_older: vec![(7, 5), (7, 300)],
+    };
+    let cancel = AtomicBool::new(false);
+    let inbox = MailboxKind::Inbox;
+    let batch =
+        super::operations::sync_mailbox(1, &request, &cancel, inbox, &Default::default()).unwrap();
+    let older = batch.retained.iter().find(|kept| kept.uid == 5);
+    assert!(older.is_some_and(|kept| kept.seen && !kept.flagged));
+    assert!(batch.missing_older_uids.is_empty());
 }

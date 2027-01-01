@@ -478,7 +478,7 @@ pub(super) fn sync_mailbox(
             })
             .cloned()
     });
-    let retained = if kept.is_empty() {
+    let mut retained = if kept.is_empty() {
         Vec::new()
     } else if let Some(mut last) = previous {
         if Some(last.modseq) != modseq {
@@ -527,6 +527,8 @@ pub(super) fn sync_mailbox(
         .then(|| population.uids.first().copied())
         .flatten();
     let mut missing_older_uids = HashSet::new();
+    // Kept out of the flag checkpoint, which only follows the window.
+    let mut older = Vec::new();
     if let Some(first) = older_than_uid
         && (!check_older.is_empty() || !requested.is_empty())
     {
@@ -538,25 +540,15 @@ pub(super) fn sync_mailbox(
         uids.sort_unstable();
         uids.dedup();
         for page in uids.chunks(500) {
-            let response = session.run(
-                &format!("UID SEARCH UID {}", uid_set(page)),
-                MAX_CONTROL_RESPONSE_BYTES,
-            )?;
-            let present = bounded_uid_population(parse_search_uids(&response)?)?;
-            if !present
-                .uids
-                .iter()
-                .all(|uid| page.binary_search(uid).is_ok())
-            {
-                return Err(MailFailure::new(
-                    MailFailureKind::Protocol,
-                    "IMAP search returned a UID outside the requested set",
-                ));
-            }
-            missing_older_uids.extend(
-                page.iter()
-                    .copied()
-                    .filter(|uid| present.uids.binary_search(uid).is_err()),
+            let present = fetch_uid_flags(&mut session, page)?;
+            let found: HashSet<_> = present.iter().map(|(uid, ..)| *uid).collect();
+            missing_older_uids.extend(page.iter().copied().filter(|uid| !found.contains(uid)));
+            // A message requested whole brings its own flags.
+            older.extend(
+                present
+                    .into_iter()
+                    .filter(|(uid, ..)| !requested.contains(uid))
+                    .map(|(uid, seen, flagged)| RetainedMessage { uid, seen, flagged }),
             );
         }
     }
@@ -613,6 +605,7 @@ pub(super) fn sync_mailbox(
                 .collect(),
         });
     }
+    retained.extend(older);
     let coverage = bounded_sync_coverage(SyncCoverage::Complete, messages.len(), &messages);
     Ok(SyncBatch {
         older_than_uid,
