@@ -162,3 +162,22 @@ fn an_existing_draft_can_be_edited_and_cleared_between_saves() {
     assert!(draft.body.is_empty());
     assert!(state.compose.matches_draft(draft));
 }
+
+#[test]
+fn a_reopened_draft_shows_an_unfinished_group_as_it_was_typed() {
+    let mut state = production_state_for_mail_backend();
+    state.compose.open = true;
+    state.compose.from_account_id = state.active_account_id.clone();
+    state.compose.subject = "Plan".into();
+    state.compose.to = "Design team:".into();
+    state.compose.cc = "a@example.org, b@example.org".into();
+    let id = state.save_compose_draft().unwrap();
+    assert_eq!(state.store.message(&id).unwrap().cc.len(), 2);
+    let _ = state.update(Message::OpenCompose(ComposeMode::EditDraft(id.clone())));
+    assert_eq!(state.compose.to, "Design team:");
+    assert!(
+        state
+            .compose
+            .matches_draft(state.store.message(&id).unwrap())
+    );
+}

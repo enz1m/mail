@@ -179,9 +179,9 @@ impl ComposeState {
             && self.body == draft.body
             && self.body_html == draft.body_html
             && self.attachments == draft.attachments
-            && split_addresses(&self.to) == draft.to
-            && split_addresses(&self.cc) == draft.cc
-            && split_addresses(&self.bcc) == draft.bcc
+            && draft_addresses(&self.to) == draft.to
+            && draft_addresses(&self.cc) == draft.cc
+            && draft_addresses(&self.bcc) == draft.bcc
     }
 
     pub(crate) fn mentions_missing_attachment(&self) -> bool {
@@ -681,7 +681,7 @@ impl ComposeController<'_> {
             return Ok(None);
         }
         let preview = preview_from_body(&self.compose.body);
-        let to_list = split_addresses(&self.compose.to);
+        let to_list = draft_addresses(&self.compose.to);
         let in_reply_to = self.compose.in_reply_to.clone();
         // Without the chain, a sent reply could not be threaded by any client.
         let references = self.compose.references.clone();
@@ -698,8 +698,8 @@ impl ComposeController<'_> {
             m.sender_name = from_name;
             m.sender_email = from_email;
             m.to = to_list;
-            m.cc = split_addresses(&self.compose.cc);
-            m.bcc = split_addresses(&self.compose.bcc);
+            m.cc = draft_addresses(&self.compose.cc);
+            m.bcc = draft_addresses(&self.compose.bcc);
             m.subject.clone_from(&self.compose.subject);
             m.preview = preview;
             m.body.clone_from(&self.compose.body);
@@ -741,8 +741,8 @@ impl ComposeController<'_> {
             snoozed_until: None,
             send_at: None,
             message_id: None,
-            cc: split_addresses(&self.compose.cc),
-            bcc: split_addresses(&self.compose.bcc),
+            cc: draft_addresses(&self.compose.cc),
+            bcc: draft_addresses(&self.compose.bcc),
             unsubscribe: None,
         };
         self.store.messages.push(draft);
@@ -780,7 +780,7 @@ impl ComposeController<'_> {
             return Ok(false);
         }
         let preview = preview_from_body(&self.compose.body);
-        let to_list = split_addresses(&self.compose.to);
+        let to_list = draft_addresses(&self.compose.to);
         let in_reply_to = self.compose.in_reply_to.clone();
         let references = self.compose.references.clone();
         let from_id = self.compose.from_account_id.clone();
@@ -803,8 +803,8 @@ impl ComposeController<'_> {
             m.sender_name = from_name;
             m.sender_email = from_email;
             m.to = to_list;
-            m.cc = split_addresses(&self.compose.cc);
-            m.bcc = split_addresses(&self.compose.bcc);
+            m.cc = draft_addresses(&self.compose.cc);
+            m.bcc = draft_addresses(&self.compose.bcc);
             m.subject.clone_from(&self.compose.subject);
             m.preview = preview;
             m.body.clone_from(&self.compose.body);
@@ -846,8 +846,8 @@ impl ComposeController<'_> {
             snoozed_until: None,
             send_at: None,
             message_id: None,
-            cc: split_addresses(&self.compose.cc),
-            bcc: split_addresses(&self.compose.bcc),
+            cc: draft_addresses(&self.compose.cc),
+            bcc: draft_addresses(&self.compose.bcc),
             unsubscribe: None,
         };
         self.store.messages.push(draft);

@@ -23,6 +23,18 @@ pub(crate) fn split_addresses(s: &str) -> Vec<String> {
     crate::model::address::split_mailbox_text(s)
 }
 
+// The recipients a draft keeps. Splitting drops the name of a group, so a
+// field that names one stays as it was typed.
+pub(crate) fn draft_addresses(s: &str) -> Vec<String> {
+    let colons = |text: &str| text.matches(':').count();
+    let parts = split_addresses(s);
+    if parts.iter().map(|part| colons(part)).sum::<usize>() == colons(s) {
+        parts
+    } else {
+        vec![s.trim().to_owned()]
+    }
+}
+
 // The address of one mailbox entry: the angle address when present,
 // otherwise the text before any comment.
 pub(crate) fn email_token(addr: &str) -> &str {
