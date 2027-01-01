@@ -227,7 +227,9 @@ impl State {
     }
 
     pub(crate) fn known_uids(&self, account_id: &str, mailbox: MailboxKind) -> Vec<(u32, u32)> {
-        self.mailbox_uids(account_id, mailbox, |_| true)
+        self.mailbox_uids(account_id, mailbox, |message| {
+            !self.server_search_ids.contains(&message.id)
+        })
     }
 
     pub(crate) fn mailbox_uids(
@@ -487,6 +489,18 @@ impl State {
                 .filter_map(Self::imap_server_target)
                 .all(|target| target.uid_validity == batch.uid_validity);
         let mailbox = batch.mailbox;
+        let exhausted = batch.older_than_uid.is_none_or(|start| {
+            self.older_mailboxes_exhausted
+                .contains(&(batch.account_id.clone(), mailbox))
+                && batch.retained.iter().any(|kept| kept.uid >= start)
+        });
+        let promoted = batch
+            .messages
+            .iter()
+            .map(|fetched| &fetched.message.id)
+            .filter(|id| self.server_search_ids.contains(*id))
+            .cloned()
+            .collect();
         let fetched_payloads = Self::sync_payloads(&batch);
         let candidate_store = match self.complete_sync_candidate(generation, batch) {
             Ok(candidate) => candidate,
@@ -543,6 +557,8 @@ impl State {
             },
         );
         self.pending_sync_adoption = Some(PendingSyncAdoption {
+            exhausted,
+            promoted,
             announce,
             generation,
             account_id: config.id,

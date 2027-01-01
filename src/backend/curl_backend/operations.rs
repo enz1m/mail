@@ -17,8 +17,8 @@ use super::types::{
     SyncRequest,
 };
 use super::{
-    AccountConfig, Encryption, MAX_CONTROL_RESPONSE_BYTES, MAX_FETCH_RESPONSE_BYTES,
-    MAX_MESSAGE_BODY_BYTES, MAX_MESSAGES_PER_SYNC, SYNC_WINDOW_MESSAGES,
+    AccountConfig, Encryption, MAX_CATCH_UP_MESSAGES, MAX_CONTROL_RESPONSE_BYTES,
+    MAX_FETCH_RESPONSE_BYTES, MAX_MESSAGE_BODY_BYTES, MAX_MESSAGES_PER_SYNC, SYNC_WINDOW_MESSAGES,
 };
 use crate::model::types::MailboxKind;
 use enzui_iced_core::blocking_task::{BlockingTaskDispatcher, BlockingTaskOwner};
@@ -398,7 +398,6 @@ pub(super) fn sync_mailbox(
         .inspect_err(|_| forget_mailbox_names(config))?;
     let uid_validity = parse_uid_validity(&status)?;
     let message_count = parse_message_count(&status)?;
-    let window_search = window_search_command(message_count, SYNC_WINDOW_MESSAGES);
     let capabilities = session.run("CAPABILITY", MAX_CONTROL_RESPONSE_BYTES)?;
     let option = if capabilities
         .split(u8::is_ascii_whitespace)
@@ -413,30 +412,42 @@ pub(super) fn sync_mailbox(
         MAX_CONTROL_RESPONSE_BYTES,
     )?;
     verify_selection(&selected, uid_validity)?;
-    let search_window = |session: &mut ImapSession<'_>| -> MailResult<UidPopulation> {
-        let Some(command) = window_search.as_deref() else {
+    let search_window = |session: &mut ImapSession<'_>, window: u32| -> MailResult<UidPopulation> {
+        let Some(command) = window_search_command(message_count, window) else {
             return bounded_uid_population(Vec::new());
         };
-        let search = session.run(command, MAX_CONTROL_RESPONSE_BYTES)?;
+        let search = session.run(&command, MAX_CONTROL_RESPONSE_BYTES)?;
         bounded_uid_population(parse_search_uids(&search)?)
     };
-    let population = search_window(&mut session)?;
-    if population.uids.len() != message_count.min(SYNC_WINDOW_MESSAGES) as usize {
-        return Err(MailFailure::new(
-            MailFailureKind::Protocol,
-            "incomplete IMAP search window",
-        ));
-    }
+    let known: HashSet<u32> = known
+        .iter()
+        .filter(|(validity, _)| *validity == uid_validity)
+        .map(|(_, uid)| *uid)
+        .collect();
+    // More mail than one window can arrive between two syncs. The window grows
+    // until it meets the mail of the last one, so that none in between is missed.
+    let mut window = SYNC_WINDOW_MESSAGES;
+    let population = loop {
+        let population = search_window(&mut session, window)?;
+        if population.uids.len() != message_count.min(window) as usize {
+            return Err(MailFailure::new(
+                MailFailureKind::Protocol,
+                "incomplete IMAP search window",
+            ));
+        }
+        if known.is_empty()
+            || window >= message_count.min(MAX_CATCH_UP_MESSAGES)
+            || population.uids.iter().any(|uid| known.contains(uid))
+        {
+            break population;
+        }
+        window += SYNC_WINDOW_MESSAGES;
+    };
     // Keep ordinary short messages available offline. A larger literal must
     // never be decoded as a complete MIME part merely because the prefix parses.
     let items = format!(
         "(UID FLAGS INTERNALDATE ENVELOPE RFC822.SIZE BODY.PEEK[]<0.{INITIAL_BODY_BYTES}>)"
     );
-    let known: std::collections::HashSet<u32> = known
-        .iter()
-        .filter(|(validity, _)| *validity == uid_validity)
-        .map(|(_, uid)| *uid)
-        .collect();
     let mut requested: Vec<_> = bodies
         .iter()
         .filter_map(|&(validity, uid)| {
@@ -512,7 +523,7 @@ pub(super) fn sync_mailbox(
             )
         },
     )?;
-    let older_than_uid = (message_count > SYNC_WINDOW_MESSAGES)
+    let older_than_uid = (message_count > window)
         .then(|| population.uids.first().copied())
         .flatten();
     let mut missing_older_uids = HashSet::new();
@@ -573,7 +584,7 @@ pub(super) fn sync_mailbox(
             },
         )?);
     }
-    let verified = search_window(&mut session)?;
+    let verified = search_window(&mut session, window)?;
     let final_status = session.run(&status_command, MAX_CONTROL_RESPONSE_BYTES)?;
     if verified.uids != population.uids
         || parse_message_count(&final_status)? != message_count
@@ -772,6 +783,7 @@ pub(super) fn searchable_message_id(mime: &[u8]) -> Option<String> {
 }
 
 pub(crate) const SERVER_SEARCH_LIMIT: usize = 50;
+pub(crate) const OLDER_MAIL: &str = "X-MAIL-OLDER";
 
 fn session_mailbox_name(
     session: &mut ImapSession<'_>,
@@ -851,44 +863,11 @@ pub(super) fn search_mailbox(
         .ok_or_else(|| {
             MailFailure::new(MailFailureKind::Protocol, "IMAP EXAMINE omitted EXISTS")
         })?;
-    let cursor = criteria.strip_prefix("X-MAIL-OLDER ");
-    let criteria = if let Some(before) = cursor {
-        let uid = before
-            .parse::<u32>()
-            .ok()
-            .filter(|uid| *uid > 0)
-            .ok_or_else(|| {
-                MailFailure::new(MailFailureKind::Configuration, "invalid older-page cursor")
-            })?;
-        let position = session.run(
-            &format!("UID FETCH {uid} (UID)"),
-            MAX_CONTROL_RESPONSE_BYTES,
-        )?;
-        let sequence = parse_responses(&position)?.into_iter().find_map(|response| match response {
-            imap_proto::Response::Fetch(sequence, attributes) if attributes.iter().any(|attribute| matches!(attribute, imap_proto::AttributeValue::Uid(value) if *value == uid)) => Some(sequence),
-            _ => None,
-        }).ok_or_else(|| MailFailure::new(MailFailureKind::Protocol, "older-page cursor was removed; refresh the mailbox"))?;
-        if sequence <= 1 {
-            return Ok(SyncBatch {
-                older_than_uid: None,
-                missing_older_uids: Default::default(),
-                retained: Vec::new(),
-                account_id: config.id.clone(),
-                mailbox,
-                uid_validity,
-                sync_generation,
-                coverage: SyncCoverage::Complete,
-                messages: Vec::new(),
-            });
-        } else {
-            format!(
-                "{}:{}",
-                sequence.saturating_sub(SYNC_WINDOW_MESSAGES).max(1),
-                sequence - 1
-            )
-        }
+    // The newest mail that is not here yet, wherever it is in the mailbox.
+    let criteria = if criteria == OLDER_MAIL {
+        "ALL"
     } else {
-        criteria.to_owned()
+        criteria
     };
     let mut excluded: HashSet<u32> = known
         .iter()
@@ -905,7 +884,7 @@ pub(super) fn search_mailbox(
         65536
     };
     let limit = MAX_CONTROL_RESPONSE_BYTES.max(11 * page as usize + 4096);
-    let paged = cursor.is_none() && end > page;
+    let paged = end > page;
     while end != 0 {
         let start = end.saturating_sub(page - 1).max(1);
         let command = if paged {
@@ -930,7 +909,7 @@ pub(super) fn search_mailbox(
     }
     newest.sort_unstable();
     let population = bounded_uid_population(newest)?;
-    let probe = if search_needs_body(&criteria) {
+    let probe = if search_needs_body(criteria) {
         MAX_MESSAGE_BODY_BYTES + 1
     } else {
         INITIAL_BODY_BYTES

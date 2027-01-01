@@ -48,7 +48,7 @@ impl State {
                     self.narrow_nav.on_select(true);
                     let height = (self.window_size.height
                         - 120.0
-                        - if self.older_mailbox_cursor().is_some() {
+                        - if self.mailbox_with_older_mail().is_some() {
                             36.0
                         } else {
                             0.0
@@ -197,6 +197,15 @@ impl State {
                         });
                         let account_id = pending.account_id.clone();
                         self.store = pending.candidate_store;
+                        for id in pending.promoted {
+                            self.server_search_ids.remove(&id);
+                        }
+                        let scope = (account_id.clone(), mailbox);
+                        if pending.exhausted {
+                            self.older_mailboxes_exhausted.insert(scope);
+                        } else {
+                            self.older_mailboxes_exhausted.remove(&scope);
+                        }
                         self.sync_adoption_revision = pending.candidate_revision;
                         self.local_state_published = token;
                         self.local_state_error = None;

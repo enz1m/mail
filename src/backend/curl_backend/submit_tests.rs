@@ -2,6 +2,7 @@ use super::transport::submit_message;
 use super::types::{AppendRequest, MailFailureKind, SendRequest, SmtpWireState};
 use super::*;
 use crate::backend::{AuthMethod, Encryption, IncomingConfig, MailProtocol, SmtpConfig};
+use crate::model::types::MailboxKind;
 use enzui_services::credential_store::Secret;
 use std::io::{BufRead as _, BufReader, Read as _, Write as _};
 use std::net::TcpListener;
@@ -275,4 +276,113 @@ fn copy_the_server_filed_itself_is_not_appended_again() {
         !commands.iter().any(|command| command.starts_with("APPEND")),
         "{commands:?}"
     );
+}
+
+// An inbox with the messages 1 to `count`, whose UIDs are their numbers.
+fn inbox_fixture(count: u32) -> u16 {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind IMAP fixture");
+    let port = listener.local_addr().expect("fixture address").port();
+    let numbers = move |set: &str| -> Vec<u32> {
+        let number = |text: &str| text.parse().unwrap_or(count);
+        set.split(',')
+            .flat_map(|part| match part.split_once(':') {
+                Some((first, last)) => number(first)..=number(last),
+                None => number(part)..=number(part),
+            })
+            .collect()
+    };
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let stream = stream.expect("the client connects");
+            stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
+            let mut writer = stream.try_clone().expect("clone stream");
+            let mut lines = BufReader::new(stream).lines();
+            let _ = write!(writer, "* OK [CAPABILITY IMAP4rev1 AUTH=PLAIN] ready\r\n");
+            while let Some(Ok(line)) = lines.next() {
+                let (tag, rest) = line.split_once(' ').unwrap_or(("", line.as_str()));
+                let words: Vec<_> = rest.split(' ').collect();
+                let mut out = String::new();
+                match words[..] {
+                    ["AUTHENTICATE", "PLAIN"] => {
+                        writer.write_all(b"+ \r\n").ok();
+                        lines.next();
+                    }
+                    ["CAPABILITY"] => out = "* CAPABILITY IMAP4rev1 AUTH=PLAIN\r\n".into(),
+                    ["STATUS", ..] => {
+                        out = format!("* STATUS INBOX (MESSAGES {count} UIDVALIDITY 7)\r\n");
+                    }
+                    ["EXAMINE", ..] => {
+                        out = format!("* {count} EXISTS\r\n* OK [UIDVALIDITY 7] ready\r\n");
+                    }
+                    ["UID", "SEARCH", ..] => {
+                        let set = words.iter().skip(2).find(|word| **word != "UID");
+                        out = "* SEARCH".into();
+                        for uid in numbers(set.filter(|set| **set != "ALL").unwrap_or(&"1:*")) {
+                            out += &format!(" {uid}");
+                        }
+                        out += "\r\n";
+                    }
+                    ["UID", "FETCH", set, ..] => {
+                        for uid in numbers(set) {
+                            out += &format!("* {uid} FETCH (UID {uid} FLAGS ()");
+                            if rest.contains("ENVELOPE") {
+                                let raw = format!("Subject: {uid}\r\n\r\nHello\r\n");
+                                out += &format!(
+                                    " INTERNALDATE \"01-Jan-2026 10:00:00 +0000\" RFC822.SIZE {size} ENVELOPE (NIL \"{uid}\" NIL NIL NIL NIL NIL NIL NIL NIL) BODY[]<0> {{{size}}}\r\n{raw}",
+                                    size = raw.len()
+                                );
+                            }
+                            out += ")\r\n";
+                        }
+                    }
+                    _ => {}
+                }
+                let _ = write!(writer, "{out}{tag} OK done\r\n");
+            }
+        }
+    });
+    port
+}
+
+#[test]
+fn no_mail_is_skipped_after_a_long_absence() {
+    let port = inbox_fixture(1_450);
+    let known = |last: u32| (1..=last).map(|uid| (7, uid)).collect::<Vec<_>>();
+    let sync = |last| SyncRequest {
+        config: config("acct-absence", port, 1),
+        secret: Secret::new(b"generated-password".to_vec()),
+        known: known(last),
+        bodies: Vec::new(),
+        check_older: Vec::new(),
+    };
+    let uids = |batch: SyncBatch| -> Vec<u32> {
+        let messages = batch.messages.iter();
+        messages.map(|m| m.body_completion.uid).collect()
+    };
+    let run = |last| {
+        let cancel = AtomicBool::new(false);
+        let inbox = MailboxKind::Inbox;
+        super::operations::sync_mailbox(1, &sync(last), &cancel, inbox, &Default::default())
+            .expect("synchronized")
+    };
+    assert_eq!(uids(run(1_000)), (1_001..=1_450).collect::<Vec<_>>());
+
+    // One sync stays bounded; Load Older goes on where it stopped.
+    let batch = run(200);
+    assert_eq!(batch.older_than_uid, Some(451));
+    assert_eq!(batch.messages.len(), MAX_CATCH_UP_MESSAGES as usize);
+    let mut here = known(200);
+    here.extend((451..=1_450).map(|uid| (7, uid)));
+    let request = sync(0);
+    let older = super::operations::search_mailbox(
+        1,
+        &request.config,
+        &request.secret,
+        &AtomicBool::new(false),
+        MailboxKind::Inbox,
+        &here,
+        super::operations::OLDER_MAIL,
+    )
+    .expect("older page");
+    assert_eq!(uids(older), (401..=450).collect::<Vec<_>>());
 }

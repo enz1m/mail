@@ -341,6 +341,8 @@ pub(crate) struct SendHold {
 
 #[derive(Clone, Debug)]
 pub(crate) struct PendingSyncAdoption {
+    pub(crate) exhausted: bool,
+    pub(crate) promoted: Vec<String>,
     pub(crate) announce: bool,
     pub(crate) generation: u64,
     pub(crate) account_id: String,

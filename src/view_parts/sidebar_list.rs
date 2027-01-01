@@ -337,7 +337,7 @@ pub(crate) fn list_pane(s: &State, w: Length) -> Element<'_, Msg> {
         })
         .width(Length::Fill);
 
-    let has_older = s.older_mailbox_cursor().is_some();
+    let has_older = s.mailbox_with_older_mail().is_some();
     let older: Element<Msg> = if has_older {
         enz_button(
             crate::l10n::tr("Load older messages"),

@@ -52,6 +52,12 @@ fn complete_mailbox_snapshot_durably_retires_only_absent_exact_scope_rows() {
     ];
     state.store.mark_dirty();
 
+    state.server_search_ids.insert(present.id.clone());
+    assert!(
+        !state
+            .known_uids(&config.id, MailboxKind::Inbox)
+            .contains(&(77, 1))
+    );
     let mut refreshed = present.clone();
     refreshed.subject = "server subject".to_owned();
     refreshed.unread = true;
@@ -82,6 +88,7 @@ fn complete_mailbox_snapshot_durably_retires_only_absent_exact_scope_rows() {
     );
     assert!(state.store.message(&deleted.id).is_some());
     assert_eq!(apply_task(&mut state, task), 0);
+    state.clear_server_search();
     assert!(state.store.message(&deleted.id).is_none());
     assert!(state.store.message(&stale_generation.id).is_none());
     assert!(state.store.message(&local_only.id).is_some());

@@ -21,6 +21,8 @@ pub(crate) const MAX_MIME_DEPTH: usize = 8;
 pub(crate) const MAX_MESSAGES_PER_SYNC: usize = 50;
 pub(crate) const MAX_UIDS_PER_MAILBOX_SNAPSHOT: usize = 4_096;
 pub(crate) const SYNC_WINDOW_MESSAGES: u32 = 200;
+// The most one sync fetches after a long absence; Load Older reaches the rest.
+pub(crate) const MAX_CATCH_UP_MESSAGES: u32 = 1_000;
 pub(crate) const MAX_CREDENTIAL_BYTES: usize = 16 * 1024;
 pub(crate) const MAX_SMTP_MESSAGE_BYTES: usize = crate::attachment_store::MAX_OUTGOING_MIME_BYTES;
 
@@ -49,7 +51,9 @@ use fetch::{
 use mime::{MimeParseFailure, decode_transfer, parse_mime_message};
 #[cfg(test)]
 pub(crate) use operations::ready_operation;
-pub(crate) use operations::{CurlMailBackend, WatchProgress, search_needs_body, watch_inbox};
+pub(crate) use operations::{
+    CurlMailBackend, OLDER_MAIL, WatchProgress, search_needs_body, watch_inbox,
+};
 #[cfg(test)]
 use operations::{internal_owner, submit_smtp_operation};
 #[cfg(test)]

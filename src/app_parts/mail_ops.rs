@@ -171,7 +171,7 @@ impl State {
                     .is_none_or(|last| now.duration_since(*last) >= OLDER_MAIL_CHECK_INTERVAL)
                 {
                     self.older_mail_checks.insert(key, now);
-                    self.mailbox_uids(&config.id, *mailbox, |_| true)
+                    self.known_uids(&config.id, *mailbox)
                 } else {
                     Vec::new()
                 };
@@ -207,10 +207,23 @@ impl State {
                 backend::curl_backend::SyncRequest {
                     config: config.clone(),
                     secret,
-                    known: self.mailbox_uids(&config.id, *mailbox, |message| {
-                        !message.body_state.is_deferred()
-                            || !backend::curl_backend::search_needs_body(criteria)
-                    }),
+                    known: self
+                        .mailbox_uids(&config.id, *mailbox, |message| {
+                            !message.body_state.is_deferred()
+                                || !backend::curl_backend::search_needs_body(criteria)
+                        })
+                        .into_iter()
+                        // Mail moved or deleted here may still be there for a while.
+                        .chain(
+                            self.pending_server_mutations
+                                .iter()
+                                .flat_map(|mutation| &mutation.server_targets)
+                                .filter(|target| {
+                                    target.account_id == config.id && target.mailbox == *mailbox
+                                })
+                                .map(|target| (target.uid_validity, target.uid)),
+                        )
+                        .collect(),
                     bodies: Vec::new(),
                     check_older: Vec::new(),
                 },
@@ -474,9 +487,7 @@ impl State {
         }
     }
 
-    pub(crate) fn older_mailbox_cursor(
-        &self,
-    ) -> Option<(backend::AccountConfig, MailboxKind, u32)> {
+    pub(crate) fn mailbox_with_older_mail(&self) -> Option<(backend::AccountConfig, MailboxKind)> {
         if !self.search_query.trim().is_empty() {
             return None;
         }
@@ -487,26 +498,26 @@ impl State {
         {
             return None;
         }
-        let uid = self.store.oldest_mailbox_uid(&config.id, mailbox, || {
+        self.store.oldest_mailbox_uid(&config.id, mailbox, || {
             self.known_uids(&config.id, mailbox)
                 .into_iter()
                 .map(|(_, uid)| uid)
                 .min()
         })?;
-        (uid > 1).then_some((config, mailbox, uid))
+        Some((config, mailbox))
     }
 
     pub(crate) fn load_older_mailbox(&mut self) -> Task<Message> {
         if self.mail_intent.is_some() || self.mail_cancel.is_some() || !self.mail_queue.is_empty() {
             return Task::none();
         }
-        let Some((config, mailbox, uid)) = self.older_mailbox_cursor() else {
+        let Some((config, mailbox)) = self.mailbox_with_older_mail() else {
             return Task::none();
         };
         self.mail_queue.push_back(MailIntent::SearchServer {
             config,
             mailbox,
-            criteria: format!("X-MAIL-OLDER {uid}"),
+            criteria: backend::curl_backend::OLDER_MAIL.to_owned(),
             query: String::new(),
         });
         self.start_next_mail_operation()
