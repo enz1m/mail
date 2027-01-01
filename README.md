@@ -88,3 +88,7 @@ boundaries. See [contributing](CONTRIBUTING.md).
 
 Mail is licensed under [MIT](LICENSE). Dependencies carry their upstream
 licenses and notices.
+
+## Community
+
+Questions, ideas or something to show? Join the [enzimOS forum](https://forum.enzim.dev).
