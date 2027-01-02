@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.45
+
+- Mail retries queued messages when your connection returns.
+
 ## 0.1.44
 
 - Mail catches up after a long absence and follows changes to stars and read status on older messages.

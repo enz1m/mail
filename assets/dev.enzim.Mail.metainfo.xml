@@ -30,6 +30,9 @@
   <icon type="stock">dev.enzim.Mail</icon>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.45" date="2027-01-02">
+      <description><p>Mail retries queued messages when your connection returns.</p></description>
+    </release>
     <release version="0.1.44" date="2027-01-01">
       <description><p>Mail catches up after a long absence and follows changes to stars and read status on older messages.</p></description>
     </release>
