@@ -457,6 +457,12 @@ impl State {
                     .map(|(generation, now)| Message::MailboxSyncRetryTick(generation, now)),
             );
         }
+        if self.pending_send.is_some() {
+            subs.push(
+                enzui_iced_core::system_status::network_subscription()
+                    .map(|status| Message::NetworkAvailable(status.available)),
+            );
+        }
         let send_due = self.held_send().and_then(|hold| hold.retry_at);
         if let Some(due) = send_due.into_iter().chain(self.mail_retry_at).min()
             && self.close_settlement.is_none()

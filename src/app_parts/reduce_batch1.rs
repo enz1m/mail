@@ -478,6 +478,23 @@ impl State {
             }
             Message::RetryHeldSend => return self.release_held_send(),
             Message::CancelHeldSend => return self.cancel_held_send(),
+            Message::NetworkAvailable(available) => {
+                let restored = self.network_down && available;
+                self.network_down = !available;
+                if restored
+                    && self.close_settlement.is_none()
+                    && self
+                        .held_send()
+                        .is_some_and(|hold| !hold.busy && hold.retry_at.is_some())
+                    && self
+                        .pending_send
+                        .as_ref()
+                        .is_some_and(|pending| !pending.attempted)
+                {
+                    return self.release_held_send();
+                }
+                return Task::none();
+            }
             Message::MailRetryTick(now) => return self.retry_mail_if_due(now),
             Message::CancelMailOperation => {
                 if self.notice_is_about_send() {

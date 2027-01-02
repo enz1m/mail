@@ -714,6 +714,7 @@ impl State {
             mailbox_sync_retry: None,
             mailbox_sync_generation: 0,
             mailbox_sync_generation_exhausted: false,
+            network_down: false,
             mailbox_sync_retry_at: None,
             mailbox_sync_retry_attempt: 0,
             sign_in_refused: HashMap::new(),

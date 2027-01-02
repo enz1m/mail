@@ -33,12 +33,18 @@ fn mail_backend_failed_submission_retains_durable_outbox_for_retry() {
         toast.id,
         SEND_NOW_ACTION.into(),
     )));
+    // A mailbox change is being saved as the encoded message comes back.
+    state.next_ordinal += 1;
+    let save = state.save_local_state();
     apply_task(&mut state, first_attempt);
+    apply_task(&mut state, save);
     assert!(state.pending_send.is_some());
     assert!(state.held_send().is_some_and(|hold| hold.notice.retryable));
 
-    let retry = state.update(Message::RetryHeldSend);
-    apply_task(&mut state, retry);
+    for online in [false, true, true] {
+        let task = state.update(Message::NetworkAvailable(online));
+        apply_task(&mut state, task);
+    }
     assert!(state.pending_send.is_none());
     assert_eq!(
         backend.submits.load(std::sync::atomic::Ordering::Relaxed),
@@ -112,6 +118,11 @@ fn mail_backend_post_data_cancel_retains_uncertain_outbox_and_stable_message_id(
             && notice.retryable
             && notice.can_cancel_outbox
     }));
+    for online in [false, true] {
+        let task = state.update(Message::NetworkAvailable(online));
+        apply_task(&mut state, task);
+    }
+    assert!(state.held_send().is_some());
     let retry_mime = state
         .attachment_store
         .outgoing_mime_bytes(state.pending_send.as_ref().expect("retained Outbox item"))

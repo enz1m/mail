@@ -264,6 +264,7 @@ pub(crate) struct State {
     mailbox_sync_retry: Option<MailIntent>,
     mailbox_sync_generation: u64,
     mailbox_sync_generation_exhausted: bool,
+    network_down: bool,
     mailbox_sync_retry_at: Option<Instant>,
     mailbox_sync_retry_attempt: usize,
     // Accounts whose sign-in the server refused: they wait for the person.

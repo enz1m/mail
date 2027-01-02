@@ -641,7 +641,6 @@ impl State {
         );
         let payloads_before = self.attachment_payloads();
         let local_state_before = self.local_state_token();
-        let schedule_local_save = !matches!(&msg, Message::LocalStateSaved(..));
         let schedule_payload_cleanup = !matches!(&msg, Message::AttachmentCleanupFinished(..));
 
         let opened = matches!(
@@ -709,7 +708,9 @@ impl State {
             }
         }
         let local_state_changed = local_state_before != self.local_state_token();
-        let local_save = if schedule_local_save && local_state_changed {
+        // A save completion can resume a prepared send. Its attempt must
+        // itself reach disk before SMTP can start.
+        let local_save = if local_state_changed {
             self.save_local_state()
         } else {
             Task::none()
@@ -1094,6 +1095,7 @@ impl State {
             | Message::CancelMailOperation
             | Message::RetryHeldSend
             | Message::CancelHeldSend
+            | Message::NetworkAvailable(..)
             | Message::MailRetryTick(..)
             | Message::PrintMessage(..)
             | Message::PrintFinished(..)
